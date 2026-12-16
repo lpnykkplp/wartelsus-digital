@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "Wbp": {
+      "title": "Warga Binaan Pemasyarakatan",
+      "description": "Data identitas warga binaan pemasyarakatan pengguna layanan wartelsus.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noRegistrasi": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "blok": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E"]
+        },
+        "kamar": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "teleponTujuan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 25
+        },
+        "namaPenerima": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "hubungan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Nonaktif"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "noRegistrasi",
+        "nama",
+        "blok",
+        "kamar",
+        "teleponTujuan",
+        "namaPenerima",
+        "hubungan",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NomorTelepon": {
+      "title": "Nomor Telepon Tujuan",
+      "description": "Daftar nomor telepon keluarga atau kuasa hukum terverifikasi milik WBP.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wbpId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noRegistrasiWbp": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "namaWbp": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "nomorTelepon": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "namaPenerima": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "hubungan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "aktif": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "wbpId",
+        "noRegistrasiWbp",
+        "namaWbp",
+        "nomorTelepon",
+        "namaPenerima",
+        "hubungan",
+        "aktif",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransaksiWartelsus": {
+      "title": "Catatan Penggunaan Wartelsus",
+      "description": "Catatan pencatatan penggunaan wartelsus tanpa pelacakan waktu atau durasi.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "wbpId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noRegistrasi": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "namaWbp": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "blok": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E"]
+        },
+        "kamar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "nomorTeleponId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nomorTujuan": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "namaPenerima": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "hubungan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "petugas": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "keterangan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Tercatat"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "tanggal",
+        "wbpId",
+        "noRegistrasi",
+        "namaWbp",
+        "blok",
+        "kamar",
+        "nomorTeleponId",
+        "nomorTujuan",
+        "namaPenerima",
+        "hubungan",
+        "petugas",
+        "keterangan",
+        "status",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "Pengaturan": {
+      "title": "Pengaturan Sistem Wartelsus",
+      "description": "Konfigurasi instansi Lapas dan daftar petugas pencatat.",
+      "type": "object",
+      "properties": {
+        "namaInstansi": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "kodeLapas": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "daftarPetugas": {
+          "type": "array"
+        },
+        "adminEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "namaInstansi",
+        "kodeLapas",
+        "daftarPetugas",
+        "adminEmail",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/wbp/{wbpId}": {
+      "schema": { "$ref": "#/entities/Wbp" },
+      "description": "Koleksi data warga binaan pemasyarakatan (WBP)."
+    },
+    "/nomor_telepon/{nomorId}": {
+      "schema": { "$ref": "#/entities/NomorTelepon" },
+      "description": "Koleksi nomor telepon tujuan terdaftar milik WBP."
+    },
+    "/transaksi/{transaksiId}": {
+      "schema": { "$ref": "#/entities/TransaksiWartelsus" },
+      "description": "Koleksi log catatan penggunaan wartelsus."
+    },
+    "/pengaturan/{settingId}": {
+      "schema": { "$ref": "#/entities/Pengaturan" },
+      "description": "Koleksi konfigurasi instansi dan administrator."
+    }
+  }
+}

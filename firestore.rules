@@ -1,0 +1,238 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Single Authorized Administrator Gate (Google Sign-In + Verified Email)
+    // Untuk mengunci tambahan berbasis UID, tambahkan: && request.auth.uid == 'UID_ADMIN_ANDA'
+    function isAuthorizedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'benylakz19@gmail.com';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidHubungan(val) {
+      return val is string && val.size() >= 2 && val.size() <= 40;
+    }
+
+    function isValidBlok(val) {
+      return val in ['A', 'B', 'C', 'D', 'E'];
+    }
+
+    function isValidWbp(data, wbpId) {
+      return data.keys().hasAll([
+          'id', 'noRegistrasi', 'nama', 'blok', 'kamar',
+          'teleponTujuan', 'namaPenerima', 'hubungan', 'status',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'noRegistrasi', 'nama', 'blok', 'kamar',
+          'teleponTujuan', 'namaPenerima', 'hubungan', 'status',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == wbpId && isValidId(data.id)
+        && data.noRegistrasi is string && data.noRegistrasi.size() <= 40
+        && data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 100
+        && isValidBlok(data.blok)
+        && data.kamar is string && data.kamar.size() <= 20
+        && data.teleponTujuan is string && data.teleponTujuan.size() <= 25
+        && data.namaPenerima is string && data.namaPenerima.size() <= 100
+        && isValidHubungan(data.hubungan)
+        && data.status in ['Aktif', 'Nonaktif']
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNomorTelepon(data, nomorId) {
+      return data.keys().hasAll([
+          'id', 'wbpId', 'noRegistrasiWbp', 'namaWbp', 'nomorTelepon',
+          'namaPenerima', 'hubungan', 'aktif', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'wbpId', 'noRegistrasiWbp', 'namaWbp', 'nomorTelepon',
+          'namaPenerima', 'hubungan', 'aktif', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == nomorId && isValidId(data.id)
+        && isValidId(data.wbpId)
+        && data.noRegistrasiWbp is string && data.noRegistrasiWbp.size() >= 3 && data.noRegistrasiWbp.size() <= 40
+        && data.namaWbp is string && data.namaWbp.size() >= 2 && data.namaWbp.size() <= 100
+        && data.nomorTelepon is string && data.nomorTelepon.size() >= 6 && data.nomorTelepon.size() <= 25
+        && data.namaPenerima is string && data.namaPenerima.size() >= 2 && data.namaPenerima.size() <= 100
+        && isValidHubungan(data.hubungan)
+        && data.aktif is bool
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaksi(data, transaksiId) {
+      return data.keys().hasAll([
+          'id', 'tanggal', 'wbpId', 'noRegistrasi', 'namaWbp', 'blok', 'kamar',
+          'nomorTeleponId', 'nomorTujuan', 'namaPenerima', 'hubungan', 'petugas',
+          'keterangan', 'status', 'createdByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'tanggal', 'wbpId', 'noRegistrasi', 'namaWbp', 'blok', 'kamar',
+          'nomorTeleponId', 'nomorTujuan', 'namaPenerima', 'hubungan', 'petugas',
+          'keterangan', 'status', 'createdByUid', 'createdAt'
+        ])
+        && data.id is string && data.id == transaksiId && isValidId(data.id)
+        && data.tanggal is string && data.tanggal.size() == 10 && data.tanggal.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isValidId(data.wbpId)
+        && data.noRegistrasi is string && data.noRegistrasi.size() >= 3 && data.noRegistrasi.size() <= 40
+        && data.namaWbp is string && data.namaWbp.size() >= 2 && data.namaWbp.size() <= 100
+        && isValidBlok(data.blok)
+        && data.kamar is string && data.kamar.size() >= 1 && data.kamar.size() <= 20
+        && isValidId(data.nomorTeleponId)
+        && data.nomorTujuan is string && data.nomorTujuan.size() >= 6 && data.nomorTujuan.size() <= 25
+        && data.namaPenerima is string && data.namaPenerima.size() >= 2 && data.namaPenerima.size() <= 100
+        && data.hubungan is string && data.hubungan.size() >= 2 && data.hubungan.size() <= 40
+        && data.petugas is string && data.petugas.size() >= 2 && data.petugas.size() <= 80
+        && data.keterangan is string && data.keterangan.size() <= 250
+        && data.status == 'Tercatat'
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPengaturan(data) {
+      return data.keys().hasAll([
+          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
+        ])
+        && data.namaInstansi is string && data.namaInstansi.size() >= 3 && data.namaInstansi.size() <= 120
+        && data.kodeLapas is string && data.kodeLapas.size() >= 2 && data.kodeLapas.size() <= 30
+        && data.daftarPetugas is list && data.daftarPetugas.size() >= 1 && data.daftarPetugas.size() <= 20
+        && data.daftarPetugas[0] is string && data.daftarPetugas[0].size() >= 2 && data.daftarPetugas[0].size() <= 80
+        && data.adminEmail is string && data.adminEmail.size() >= 5 && data.adminEmail.size() <= 120
+        && data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: wbp ---
+    match /wbp/{wbpId} {
+      allow get: if isAuthorizedAdmin() && isValidId(wbpId);
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if isAuthorizedAdmin()
+        && isValidId(wbpId)
+        && isValidWbp(incoming(), wbpId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthorizedAdmin()
+        && isValidId(wbpId)
+        && isValidWbp(incoming(), wbpId)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'noRegistrasi', 'nama', 'blok', 'kamar',
+          'teleponTujuan', 'namaPenerima', 'hubungan', 'status', 'updatedAt'
+        ]);
+
+      // WBP tidak boleh dihapus agar integritas riwayat transaksi historis tetap terjaga (gunakan status Nonaktif)
+      allow delete: if false;
+    }
+
+    // --- Collection: nomor_telepon ---
+    match /nomor_telepon/{nomorId} {
+      allow get: if isAuthorizedAdmin() && isValidId(nomorId);
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if isAuthorizedAdmin()
+        && isValidId(nomorId)
+        && isValidNomorTelepon(incoming(), nomorId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/wbp/$(incoming().wbpId));
+
+      allow update: if isAuthorizedAdmin()
+        && isValidId(nomorId)
+        && isValidNomorTelepon(incoming(), nomorId)
+        && incoming().id == existing().id
+        && incoming().wbpId == existing().wbpId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'noRegistrasiWbp', 'namaWbp', 'nomorTelepon', 'namaPenerima', 'hubungan', 'aktif', 'updatedAt'
+        ]);
+
+      // Nomor telepon tidak boleh dihapus agar riwayat transaksi historis tetap terjaga (gunakan aktif: false)
+      allow delete: if false;
+    }
+
+    // --- Collection: transaksi ---
+    match /transaksi/{transaksiId} {
+      allow get: if isAuthorizedAdmin() && isValidId(transaksiId);
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if isAuthorizedAdmin()
+        && isValidId(transaksiId)
+        && isValidTransaksi(incoming(), transaksiId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/wbp/$(incoming().wbpId))
+        && get(/databases/$(database)/documents/wbp/$(incoming().wbpId)).data.status == 'Aktif'
+        && exists(/databases/$(database)/documents/nomor_telepon/$(incoming().nomorTeleponId))
+        && get(/databases/$(database)/documents/nomor_telepon/$(incoming().nomorTeleponId)).data.wbpId == incoming().wbpId
+        && get(/databases/$(database)/documents/nomor_telepon/$(incoming().nomorTeleponId)).data.aktif == true;
+
+      // Log pencatatan tidak dapat diubah setelah tersimpan
+      allow update: if false;
+      allow delete: if isAuthorizedAdmin() && isValidId(transaksiId);
+    }
+
+    // --- Collection: pengaturan ---
+    match /pengaturan/{settingId} {
+      allow get: if isAuthorizedAdmin() && isValidId(settingId);
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if isAuthorizedAdmin()
+        && isValidId(settingId)
+        && isValidPengaturan(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthorizedAdmin()
+        && isValidId(settingId)
+        && isValidPengaturan(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

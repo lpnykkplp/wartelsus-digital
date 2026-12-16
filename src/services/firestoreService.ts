@@ -1,0 +1,658 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  DocumentData,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  QueryConstraint,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
+import {
+  INITIAL_TRANSAKSI_DATA,
+  INITIAL_WBP_DATA,
+  PETUGAS_LIST,
+} from '../data/mockData';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  OperationType,
+} from '../firebase';
+import {
+  HubunganType,
+  NomorTeleponRecord,
+  PengaturanRecord,
+  TransaksiWartelsus,
+  WbpRecord,
+} from '../types';
+
+function requireUid(): string {
+  const uid = auth.currentUser?.uid;
+  if (!uid) {
+    throw new Error('Sesi administrator tidak ditemukan. Silakan masuk kembali.');
+  }
+  return uid;
+}
+
+function clamp(val: string, max: number): string {
+  return val.trim().slice(0, max);
+}
+
+export function generateUniqueWbpId(): string {
+  const now = new Date();
+  const yy = String(now.getFullYear()).slice(-2);
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const rand =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()
+      : Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `WBP-${yy}${mm}${dd}-${rand}`;
+}
+
+export function generateUniqueNomorId(): string {
+  const rand =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`.toUpperCase();
+  return `TEL-${rand}`;
+}
+
+export function normalizePhoneNumber(raw: string): string {
+  const stripped = raw.replace(/[\s\-().]/g, '').trim();
+  if (stripped.startsWith('+62')) {
+    return `0${stripped.slice(3)}`;
+  }
+  if (stripped.startsWith('62') && stripped.length >= 10) {
+    return `0${stripped.slice(2)}`;
+  }
+  return stripped;
+}
+
+export interface InitialPhoneInput {
+  nomorTelepon: string;
+  namaPenerima: string;
+  hubungan: HubunganType;
+}
+
+// --- WBP CRUD (Supports 1-to-Many Nomor Telepon, NEVER deletes historical transaksi) ---
+export async function createWbpWithPhonesDoc(
+  payload: Omit<WbpRecord, 'id' | 'createdByUid'>,
+  initialPhones: InitialPhoneInput[],
+  explicitWbpId?: string
+): Promise<string> {
+  const uid = requireUid();
+  const wbpId = explicitWbpId || generateUniqueWbpId();
+  const seenPhones = new Set<string>();
+  const validPhones = initialPhones.filter((p) => {
+    const norm = normalizePhoneNumber(p.nomorTelepon);
+    if (norm.length < 6 || p.namaPenerima.trim().length < 2) return false;
+    if (seenPhones.has(norm)) return false;
+    seenPhones.add(norm);
+    return true;
+  });
+  const primaryPhone = validPhones[0];
+
+  const cleanNoReg = clamp(payload.noRegistrasi || wbpId, 40) || wbpId;
+  const cleanKamar = clamp(payload.kamar || '-', 20) || '-';
+
+  const cleanWbp = {
+    id: wbpId,
+    noRegistrasi: cleanNoReg,
+    nama: clamp(payload.nama, 100),
+    blok: payload.blok,
+    kamar: cleanKamar,
+    teleponTujuan: clamp(
+      primaryPhone?.nomorTelepon ?? payload.teleponTujuan ?? '',
+      25
+    ),
+    namaPenerima: clamp(
+      primaryPhone?.namaPenerima ?? payload.namaPenerima ?? '',
+      100
+    ),
+    hubungan: clamp(primaryPhone?.hubungan ?? payload.hubungan ?? 'Ibu', 40) || 'Ibu',
+    status: payload.status,
+    createdByUid: uid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'wbp', wbpId), cleanWbp);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `wbp/${wbpId}`);
+  }
+
+  if (validPhones.length > 0) {
+    try {
+      const batch = writeBatch(db);
+      for (const phone of validPhones) {
+        const nomorId = generateUniqueNomorId();
+        batch.set(doc(db, 'nomor_telepon', nomorId), {
+          id: nomorId,
+          wbpId,
+          noRegistrasiWbp: cleanNoReg,
+          namaWbp: cleanWbp.nama,
+          nomorTelepon: clamp(phone.nomorTelepon, 25),
+          namaPenerima: clamp(phone.namaPenerima, 100),
+          hubungan: clamp(phone.hubungan, 40) || 'Keluarga',
+          aktif: cleanWbp.status === 'Aktif',
+          createdByUid: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'nomor_telepon (batch)');
+    }
+  }
+
+  return wbpId;
+}
+
+export async function updateWbpDoc(record: WbpRecord): Promise<void> {
+  requireUid();
+  const path = `wbp/${record.id}`;
+  try {
+    await updateDoc(doc(db, 'wbp', record.id), {
+      noRegistrasi: clamp(record.noRegistrasi || record.id, 40) || record.id,
+      nama: clamp(record.nama, 100),
+      blok: record.blok,
+      kamar: clamp(record.kamar || '-', 20) || '-',
+      teleponTujuan: clamp(record.teleponTujuan || '', 25),
+      namaPenerima: clamp(record.namaPenerima || '', 100),
+      hubungan: clamp(record.hubungan || 'Keluarga', 40) || 'Keluarga',
+      status: record.status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// Deactivate/Reactivate WBP without ever touching historical transactions
+export async function toggleWbpStatusDoc(
+  wbp: WbpRecord,
+  nextStatus: 'Aktif' | 'Nonaktif'
+): Promise<void> {
+  requireUid();
+  const path = `wbp/${wbp.id}`;
+  try {
+    await updateDoc(doc(db, 'wbp', wbp.id), {
+      status: nextStatus,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// --- NOMOR TELEPON CRUD ---
+export async function createNomorTeleponDoc(
+  payload: Omit<NomorTeleponRecord, 'id' | 'createdByUid'>,
+  explicitId?: string
+): Promise<string> {
+  const uid = requireUid();
+  const nomorId = explicitId || generateUniqueNomorId();
+  const path = `nomor_telepon/${nomorId}`;
+  try {
+    await setDoc(doc(db, 'nomor_telepon', nomorId), {
+      id: nomorId,
+      wbpId: payload.wbpId,
+      noRegistrasiWbp: clamp(payload.noRegistrasiWbp || payload.wbpId, 40),
+      namaWbp: clamp(payload.namaWbp, 100),
+      nomorTelepon: clamp(payload.nomorTelepon, 25),
+      namaPenerima: clamp(payload.namaPenerima, 100),
+      hubungan: clamp(payload.hubungan, 40) || 'Keluarga',
+      aktif: Boolean(payload.aktif),
+      createdByUid: uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return nomorId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateNomorTeleponDoc(
+  record: NomorTeleponRecord
+): Promise<void> {
+  requireUid();
+  const path = `nomor_telepon/${record.id}`;
+  try {
+    await updateDoc(doc(db, 'nomor_telepon', record.id), {
+      noRegistrasiWbp: clamp(record.noRegistrasiWbp || record.wbpId, 40),
+      namaWbp: clamp(record.namaWbp, 100),
+      nomorTelepon: clamp(record.nomorTelepon, 25),
+      namaPenerima: clamp(record.namaPenerima, 100),
+      hubungan: clamp(record.hubungan, 40) || 'Keluarga',
+      aktif: Boolean(record.aktif),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+function mapWbpDoc(id: string, data: DocumentData): WbpRecord {
+  return {
+    id,
+    noRegistrasi: String(data.noRegistrasi || ''),
+    nama: String(data.nama || ''),
+    blok: data.blok,
+    kamar: String(data.kamar || ''),
+    teleponTujuan: String(data.teleponTujuan || ''),
+    namaPenerima: String(data.namaPenerima || ''),
+    hubungan: String(data.hubungan || ''),
+    status: data.status,
+    createdByUid: data.createdByUid,
+  };
+}
+
+function mapNomorDoc(id: string, data: DocumentData): NomorTeleponRecord {
+  return {
+    id,
+    wbpId: String(data.wbpId || ''),
+    noRegistrasiWbp: String(data.noRegistrasiWbp || ''),
+    namaWbp: String(data.namaWbp || ''),
+    nomorTelepon: String(data.nomorTelepon || ''),
+    namaPenerima: String(data.namaPenerima || ''),
+    hubungan: String(data.hubungan || ''),
+    aktif: Boolean(data.aktif),
+    createdByUid: data.createdByUid,
+  };
+}
+
+export function extractWbpIdFromQrPayload(rawValue: string): string {
+  const trimmed = rawValue.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed) as { id?: unknown };
+      if (parsed && typeof parsed.id === 'string') {
+        return parsed.id.trim();
+      }
+    } catch {
+      // Fall through to plain ID
+    }
+  }
+  return trimmed;
+}
+
+export interface WbpQrLookupResult {
+  wbp: WbpRecord;
+  allPhones: NomorTeleponRecord[];
+  activePhones: NomorTeleponRecord[];
+  totalRegisteredPhones: number;
+}
+
+export async function lookupWbpInFirestoreById(
+  qrOrIdInput: string
+): Promise<WbpQrLookupResult | null> {
+  requireUid();
+  const candidate = extractWbpIdFromQrPayload(qrOrIdInput);
+  if (!candidate) return null;
+
+  let wbp: WbpRecord | null = null;
+  const validDocId = /^[a-zA-Z0-9_-]{1,64}$/.test(candidate);
+
+  if (validDocId) {
+    try {
+      const snap = await getDoc(doc(db, 'wbp', candidate));
+      if (snap.exists()) {
+        wbp = mapWbpDoc(snap.id, snap.data());
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, `wbp/${candidate}`);
+    }
+  }
+
+  // Fallback exact match on noRegistrasi if manual input used registration number
+  if (!wbp) {
+    try {
+      const regSnap = await getDocs(
+        query(collection(db, 'wbp'), where('noRegistrasi', '==', candidate), limit(1))
+      );
+      if (!regSnap.empty) {
+        const first = regSnap.docs[0];
+        wbp = mapWbpDoc(first.id, first.data());
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, 'wbp');
+    }
+  }
+
+  if (!wbp) return null;
+
+  try {
+    const phonesSnap = await getDocs(
+      query(collection(db, 'nomor_telepon'), where('wbpId', '==', wbp.id))
+    );
+    const allPhones = phonesSnap.docs.map((d) => mapNomorDoc(d.id, d.data()));
+    const activePhones = allPhones.filter((p) => p.aktif);
+    return {
+      wbp,
+      allPhones,
+      activePhones,
+      totalRegisteredPhones: allPhones.length,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'nomor_telepon');
+  }
+}
+
+export async function searchWbpInFirestore(keyword: string): Promise<WbpRecord[]> {
+  requireUid();
+  const q = extractWbpIdFromQrPayload(keyword);
+  const qLower = q.toLowerCase();
+  const results: WbpRecord[] = [];
+  const seenIds = new Set<string>();
+
+  if (/^[a-zA-Z0-9_-]{1,64}$/.test(q)) {
+    try {
+      const exactSnap = await getDoc(doc(db, 'wbp', q));
+      if (exactSnap.exists()) {
+        const mapped = mapWbpDoc(exactSnap.id, exactSnap.data());
+        results.push(mapped);
+        seenIds.add(mapped.id);
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, `wbp/${q}`);
+    }
+  }
+
+  try {
+    const listSnap = await getDocs(query(collection(db, 'wbp'), limit(150)));
+    for (const d of listSnap.docs) {
+      if (seenIds.has(d.id)) continue;
+      const item = mapWbpDoc(d.id, d.data());
+      if (
+        !qLower ||
+        item.id.toLowerCase().includes(qLower) ||
+        item.noRegistrasi.toLowerCase().includes(qLower) ||
+        item.nama.toLowerCase().includes(qLower) ||
+        `blok ${item.blok.toLowerCase()}`.includes(qLower)
+      ) {
+        results.push(item);
+        seenIds.add(item.id);
+      }
+    }
+    return results;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'wbp');
+  }
+}
+
+// --- TRANSAKSI CRUD ---
+export async function createTransaksiDoc(
+  payload: Omit<TransaksiWartelsus, 'id' | 'status' | 'createdByUid' | 'createdAtIso'>,
+  transaksiId: string
+): Promise<TransaksiWartelsus> {
+  const uid = requireUid();
+  const path = `transaksi/${transaksiId}`;
+  const cleanKeterangan = clamp(payload.keterangan, 250);
+  const docBody = {
+    id: transaksiId,
+    tanggal: clamp(payload.tanggal, 10),
+    wbpId: payload.wbpId,
+    noRegistrasi: clamp(payload.noRegistrasi || payload.wbpId, 40),
+    namaWbp: clamp(payload.namaWbp, 100),
+    blok: payload.blok,
+    kamar: clamp(payload.kamar || '-', 20) || '-',
+    nomorTeleponId: payload.nomorTeleponId,
+    nomorTujuan: clamp(payload.nomorTujuan, 25),
+    namaPenerima: clamp(payload.namaPenerima, 100),
+    hubungan: clamp(payload.hubungan, 40),
+    petugas: clamp(payload.petugas, 80),
+    keterangan: cleanKeterangan,
+    status: 'Tercatat' as const,
+    createdByUid: uid,
+    createdAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(doc(db, 'transaksi', transaksiId), docBody);
+    return {
+      ...payload,
+      keterangan: cleanKeterangan,
+      id: transaksiId,
+      status: 'Tercatat',
+      createdByUid: uid,
+      createdAtIso: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteTransaksiDoc(transaksiId: string): Promise<void> {
+  requireUid();
+  try {
+    await deleteDoc(doc(db, 'transaksi', transaksiId));
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.DELETE,
+      `transaksi/${transaksiId}`
+    );
+  }
+}
+
+export async function fetchTransaksiByDateRange(
+  startDate?: string,
+  endDate?: string
+): Promise<TransaksiWartelsus[]> {
+  requireUid();
+  if (startDate && endDate && startDate > endDate) {
+    return [];
+  }
+  const constraints: QueryConstraint[] = [];
+  if (startDate) {
+    constraints.push(where('tanggal', '>=', startDate));
+  }
+  if (endDate) {
+    constraints.push(where('tanggal', '<=', endDate));
+  }
+  constraints.push(orderBy('tanggal', 'desc'));
+  constraints.push(limit(500));
+
+  try {
+    const snap = await getDocs(query(collection(db, 'transaksi'), ...constraints));
+    const rows: TransaksiWartelsus[] = snap.docs.map((d) => {
+      const data = d.data();
+      const createdAtIso =
+        data.createdAt && typeof data.createdAt.toDate === 'function'
+          ? data.createdAt.toDate().toISOString()
+          : undefined;
+      return {
+        id: d.id,
+        tanggal: String(data.tanggal || ''),
+        wbpId: String(data.wbpId || ''),
+        noRegistrasi: String(data.noRegistrasi || ''),
+        namaWbp: String(data.namaWbp || ''),
+        blok: data.blok,
+        kamar: String(data.kamar || ''),
+        nomorTeleponId: String(data.nomorTeleponId || ''),
+        nomorTujuan: String(data.nomorTujuan || ''),
+        namaPenerima: String(data.namaPenerima || ''),
+        hubungan: String(data.hubungan || ''),
+        petugas: String(data.petugas || ''),
+        keterangan: String(data.keterangan || ''),
+        status: 'Tercatat',
+        createdByUid: data.createdByUid,
+        createdAtIso,
+      };
+    });
+    return rows.sort((a, b) => {
+      const timeA = a.createdAtIso || a.tanggal;
+      const timeB = b.createdAtIso || b.tanggal;
+      return timeB.localeCompare(timeA);
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'transaksi');
+  }
+}
+
+// --- PENGATURAN ---
+export async function savePengaturanDoc(
+  payload: Omit<PengaturanRecord, 'updatedByUid'>
+): Promise<void> {
+  const uid = requireUid();
+  const cleanPetugas = payload.daftarPetugas
+    .map((p) => clamp(p, 80))
+    .filter((p) => p.length >= 2)
+    .slice(0, 20);
+
+  const path = 'pengaturan/umum';
+  try {
+    await setDoc(doc(db, 'pengaturan', 'umum'), {
+      namaInstansi: clamp(payload.namaInstansi, 120),
+      kodeLapas: clamp(payload.kodeLapas, 30),
+      daftarPetugas: cleanPetugas.length > 0 ? cleanPetugas : [PETUGAS_LIST[0]],
+      adminEmail: clamp(payload.adminEmail, 120),
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// --- INITIAL DATA SEEDING ---
+export async function seedInitialFirestoreData(): Promise<void> {
+  const uid = requireUid();
+  const email = auth.currentUser?.email || 'benylakz19@gmail.com';
+
+  const sampleWbp = INITIAL_WBP_DATA.slice(0, 8);
+  const sampleWbpIds = new Set(sampleWbp.map((w) => w.id));
+
+  try {
+    const wbpBatch = writeBatch(db);
+    for (const w of sampleWbp) {
+      wbpBatch.set(doc(db, 'wbp', w.id), {
+        ...w,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await wbpBatch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'wbp (batch seed)');
+  }
+
+  try {
+    const nomorBatch = writeBatch(db);
+    for (const w of sampleWbp) {
+      const telId = `TEL-${w.id}`;
+      nomorBatch.set(doc(db, 'nomor_telepon', telId), {
+        id: telId,
+        wbpId: w.id,
+        noRegistrasiWbp: w.noRegistrasi,
+        namaWbp: w.nama,
+        nomorTelepon: w.teleponTujuan,
+        namaPenerima: w.namaPenerima,
+        hubungan: w.hubungan,
+        aktif: w.status === 'Aktif',
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Contoh multi-nomor telepon untuk WBP-001 dan WBP-002 (aktif & nonaktif)
+    const wbp1 = sampleWbp[0];
+    if (wbp1) {
+      nomorBatch.set(doc(db, 'nomor_telepon', 'TEL-WBP-001-2'), {
+        id: 'TEL-WBP-001-2',
+        wbpId: wbp1.id,
+        noRegistrasiWbp: wbp1.noRegistrasi,
+        namaWbp: wbp1.nama,
+        nomorTelepon: '0813-9988-1122',
+        namaPenerima: 'H. Mansyur Hidayat',
+        hubungan: 'Bapak',
+        aktif: true,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      nomorBatch.set(doc(db, 'nomor_telepon', 'TEL-WBP-001-3'), {
+        id: 'TEL-WBP-001-3',
+        wbpId: wbp1.id,
+        noRegistrasiWbp: wbp1.noRegistrasi,
+        namaWbp: wbp1.nama,
+        nomorTelepon: '0856-1122-3344',
+        namaPenerima: 'Rudi Hidayat (Nomor Lama)',
+        hubungan: 'Saudara',
+        aktif: false,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    const wbp2 = sampleWbp[1];
+    if (wbp2) {
+      nomorBatch.set(doc(db, 'nomor_telepon', 'TEL-WBP-002-2'), {
+        id: 'TEL-WBP-002-2',
+        wbpId: wbp2.id,
+        noRegistrasiWbp: wbp2.noRegistrasi,
+        namaWbp: wbp2.nama,
+        nomorTelepon: '0812-7700-4545',
+        namaPenerima: 'Adv. Hendri Wijaya, SH',
+        hubungan: 'Kuasa Hukum',
+        aktif: true,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await nomorBatch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'nomor_telepon (batch seed)');
+  }
+
+  try {
+    const thirdBatch = writeBatch(db);
+    const sampleTransaksi = INITIAL_TRANSAKSI_DATA.filter((t) =>
+      sampleWbpIds.has(t.wbpId)
+    ).slice(0, 8);
+
+    for (const t of sampleTransaksi) {
+      thirdBatch.set(doc(db, 'transaksi', t.id), {
+        ...t,
+        nomorTeleponId: t.nomorTeleponId || `TEL-${t.wbpId}`,
+        createdByUid: uid,
+        createdAt: serverTimestamp(),
+      });
+    }
+
+    thirdBatch.set(doc(db, 'pengaturan', 'umum'), {
+      namaInstansi: 'Lembaga Pemasyarakatan Kelas IIA',
+      kodeLapas: 'LAPAS-IIA-01',
+      daftarPetugas: PETUGAS_LIST,
+      adminEmail: email,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+
+    await thirdBatch.commit();
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.WRITE,
+      'transaksi/pengaturan (batch seed)'
+    );
+  }
+}

@@ -1,0 +1,1559 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import jsQR from 'jsqr';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  CameraOff,
+  Check,
+  CheckCircle2,
+  ImageUp,
+  Loader2,
+  Phone,
+  Plus,
+  QrCode,
+  Search,
+  SwitchCamera,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import { getLocalTodayISO } from '../data/mockData';
+import {
+  extractWbpIdFromQrPayload,
+  lookupWbpInFirestoreById,
+  normalizePhoneNumber,
+  searchWbpInFirestore,
+} from '../services/firestoreService';
+import {
+  HUBUNGAN_OPTIONS,
+  NavPage,
+  NomorTeleponRecord,
+  TransaksiWartelsus,
+  WbpRecord,
+} from '../types';
+
+interface ScanQrPageProps {
+  wbpList: WbpRecord[];
+  petugasList: string[];
+  adminUid: string;
+  onAddNomorTelepon: (
+    payload: Omit<NomorTeleponRecord, 'id' | 'createdByUid'>
+  ) => Promise<string>;
+  onRecordTransaction: (
+    payload: Omit<
+      TransaksiWartelsus,
+      'id' | 'status' | 'createdByUid' | 'createdAtIso'
+    >
+  ) => Promise<TransaksiWartelsus>;
+  onNavigate: (page: NavPage) => void;
+}
+
+const LAINNYA_VALUE = 'Lainnya';
+
+const KETERANGAN_PRESETS = [
+  'Komunikasi keluarga rutin',
+  'Konfirmasi jadwal kunjungan besuk',
+  'Koordinasi kuasa hukum',
+  'Kabar kesehatan keluarga',
+];
+
+function formatRecordedTimestamp(iso?: string): string {
+  if (!iso) return 'Otomatis (Server Firestore)';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+function isValidPhoneFormat(raw: string): boolean {
+  const norm = normalizePhoneNumber(raw);
+  const digitsOnly = norm.replace(/\D/g, '');
+  return digitsOnly.length >= 6 && digitsOnly.length <= 20;
+}
+
+export function ScanQrPage({
+  wbpList,
+  petugasList,
+  adminUid,
+  onAddNomorTelepon,
+  onRecordTransaction,
+  onNavigate,
+}: ScanQrPageProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
+  const scanBusyRef = useRef(false);
+  const scanPausedRef = useRef(false);
+  const scanCooldownUntilRef = useRef(0);
+  const keepCameraActiveRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>(
+    'environment'
+  );
+  const facingModeRef = useRef<'environment' | 'user'>('environment');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [scanningQrImage, setScanningQrImage] = useState(false);
+
+  // Manual search fallback state
+  const [manualQuery, setManualQuery] = useState('');
+  const [searchingManual, setSearchingManual] = useState(false);
+  const [manualResults, setManualResults] = useState<WbpRecord[] | null>(null);
+
+  // Firestore WBP + Phones lookup state
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [selectedWbp, setSelectedWbp] = useState<WbpRecord | null>(null);
+  const [allPhones, setAllPhones] = useState<NomorTeleponRecord[]>([]);
+  const [selectedPhone, setSelectedPhone] = useState<NomorTeleponRecord | null>(
+    null
+  );
+
+  // Post-scan 2-step flow: 'identity' (Identitas WBP) -> 'record' (Simpan Pencatatan)
+  const [scanStep, setScanStep] = useState<'identity' | 'record'>('identity');
+
+  // Inline "Tambah Nomor Telepon Manual" state on Identitas WBP screen
+  const [manualPhoneNumber, setManualPhoneNumber] = useState('');
+  const [manualPhoneOwner, setManualPhoneOwner] = useState('');
+  const [manualRelationSelect, setManualRelationSelect] = useState<string>('Ibu');
+  const [manualRelationCustom, setManualRelationCustom] = useState('');
+  const [savingManualPhone, setSavingManualPhone] = useState(false);
+  const [manualPhoneError, setManualPhoneError] = useState<string | null>(null);
+
+  // Recording form state (NO timer, NO durasi, NO jam mulai, NO jam selesai)
+  const [petugas, setPetugas] = useState(petugasList[0] ?? 'Petugas Wartelsus');
+  const [keterangan, setKeterangan] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Notification banner shown after saving & clearing form
+  const [savedNotification, setSavedNotification] =
+    useState<TransaksiWartelsus | null>(null);
+
+  useEffect(() => {
+    if (petugasList.length > 0 && !petugasList.includes(petugas)) {
+      setPetugas(petugasList[0]);
+    }
+  }, [petugasList, petugas]);
+
+  useEffect(() => {
+    facingModeRef.current = facingMode;
+  }, [facingMode]);
+
+  const stopCamera = () => {
+    if (scanTimerRef.current !== null) {
+      window.clearInterval(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  };
+
+  const handleUserStopCamera = () => {
+    keepCameraActiveRef.current = false;
+    stopCamera();
+  };
+
+  useEffect(() => {
+    return () => {
+      keepCameraActiveRef.current = false;
+      if (scanTimerRef.current !== null) {
+        window.clearInterval(scanTimerRef.current);
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
+
+  const resetManualPhoneInputs = () => {
+    setManualPhoneNumber('');
+    setManualPhoneOwner('');
+    setManualRelationSelect('Ibu');
+    setManualRelationCustom('');
+    setManualPhoneError(null);
+  };
+
+  const loadWbpFromFirestore = async (
+    qrOrId: string,
+    preferPhoneId?: string
+  ) => {
+    const cleanId = extractWbpIdFromQrPayload(qrOrId);
+    if (!cleanId) return;
+
+    scanPausedRef.current = true;
+    setLookupLoading(true);
+    setLookupError(null);
+    setSubmitError(null);
+    setManualPhoneError(null);
+
+    try {
+      const result = await lookupWbpInFirestoreById(cleanId);
+      if (!result) {
+        setSelectedWbp(null);
+        setAllPhones([]);
+        setSelectedPhone(null);
+        setScanStep('identity');
+        setLookupError(
+          `Data WBP dengan ID "${cleanId}" tidak ditemukan di Cloud Firestore. Gunakan pencarian manual di bawah.`
+        );
+        return;
+      }
+
+      setSelectedWbp(result.wbp);
+      setAllPhones(result.allPhones);
+
+      // Select preferred phone if provided, or auto-select if exactly 1 active phone exists
+      if (preferPhoneId) {
+        const preferred =
+          result.activePhones.find((p) => p.id === preferPhoneId) ?? null;
+        setSelectedPhone(preferred);
+      } else if (result.activePhones.length === 1) {
+        setSelectedPhone(result.activePhones[0]);
+      } else {
+        setSelectedPhone(null);
+      }
+
+      setScanStep('identity');
+      setSavedNotification(null);
+      setKeterangan('');
+      if (!preferPhoneId) {
+        resetManualPhoneInputs();
+      }
+    } catch (err) {
+      setLookupError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal mengambil data WBP dari Cloud Firestore.'
+      );
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const handleQrDetected = async (rawPayload: string) => {
+    if (
+      scanBusyRef.current ||
+      scanPausedRef.current ||
+      Date.now() < scanCooldownUntilRef.current
+    ) {
+      return;
+    }
+    const extracted = extractWbpIdFromQrPayload(rawPayload);
+    if (!extracted) return;
+
+    scanBusyRef.current = true;
+    scanPausedRef.current = true;
+    await loadWbpFromFirestore(extracted);
+    scanBusyRef.current = false;
+  };
+
+  const startScanLoop = () => {
+    const BarcodeDetectorCtor = (
+      window as unknown as {
+        BarcodeDetector?: new (opts?: { formats?: string[] }) => {
+          detect: (
+            source: ImageBitmapSource
+          ) => Promise<Array<{ rawValue?: string }>>;
+        };
+      }
+    ).BarcodeDetector;
+    const detector = BarcodeDetectorCtor
+      ? new BarcodeDetectorCtor({ formats: ['qr_code'] })
+      : null;
+
+    if (scanTimerRef.current !== null) {
+      window.clearInterval(scanTimerRef.current);
+    }
+    scanTimerRef.current = window.setInterval(() => {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      if (
+        !video ||
+        !canvas ||
+        video.readyState < 2 ||
+        scanBusyRef.current ||
+        scanPausedRef.current ||
+        Date.now() < scanCooldownUntilRef.current
+      ) {
+        return;
+      }
+      const rawW = video.videoWidth;
+      const rawH = video.videoHeight;
+      if (!rawW || !rawH) return;
+
+      if (detector) {
+        detector
+          .detect(video)
+          .then((codes) => {
+            const hit = codes.find((c) => c.rawValue)?.rawValue;
+            if (hit) {
+              void handleQrDetected(hit);
+            }
+          })
+          .catch(() => {
+            // Fallback handled on next tick
+          });
+        return;
+      }
+
+      const maxDim = 720;
+      const scale = rawW > maxDim ? maxDim / rawW : 1;
+      const width = Math.max(1, Math.round(rawW * scale));
+      const height = Math.max(1, Math.round(rawH * scale));
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+
+      ctx.drawImage(video, 0, 0, width, height);
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const code = jsQR(imageData.data, width, height, {
+        inversionAttempts: 'attemptBoth',
+      });
+      if (code && code.data) {
+        void handleQrDetected(code.data);
+      }
+    }, 220);
+  };
+
+  const startCamera = async (overrideMode?: 'environment' | 'user') => {
+    const mode = overrideMode ?? facingModeRef.current;
+    keepCameraActiveRef.current = true;
+    setCameraError(null);
+    setLookupError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      keepCameraActiveRef.current = false;
+      setCameraError(
+        'Kamera tidak tersedia pada peramban ini. Gunakan unggah gambar QR atau pencarian manual di bawah.'
+      );
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: mode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraActive(true);
+      startScanLoop();
+    } catch {
+      keepCameraActiveRef.current = false;
+      setCameraActive(false);
+      setCameraError(
+        'Izin kamera ditolak atau kamera tidak ditemukan. Gunakan pencarian manual WBP di bawah.'
+      );
+    }
+  };
+
+  const resumeCameraIfEnabled = async () => {
+    scanPausedRef.current = false;
+    scanCooldownUntilRef.current = Date.now() + 700;
+    if (!keepCameraActiveRef.current) return;
+
+    const existingStream = streamRef.current;
+    const hasLiveTrack =
+      existingStream !== null &&
+      existingStream
+        .getVideoTracks()
+        .some((track) => track.readyState === 'live');
+
+    if (hasLiveTrack && videoRef.current) {
+      if (videoRef.current.srcObject !== existingStream) {
+        videoRef.current.srcObject = existingStream;
+      }
+      try {
+        await videoRef.current.play();
+      } catch {
+        stopCamera();
+        await startCamera(facingModeRef.current);
+        return;
+      }
+      setCameraActive(true);
+      if (scanTimerRef.current === null) {
+        startScanLoop();
+      }
+    } else {
+      stopCamera();
+      await startCamera(facingModeRef.current);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      !selectedWbp &&
+      !lookupLoading &&
+      !lookupError &&
+      keepCameraActiveRef.current
+    ) {
+      void resumeCameraIfEnabled();
+    }
+  }, [selectedWbp, lookupLoading, lookupError]);
+
+  const handleSwitchCamera = async () => {
+    const nextMode: 'environment' | 'user' =
+      facingMode === 'environment' ? 'user' : 'environment';
+    facingModeRef.current = nextMode;
+    setFacingMode(nextMode);
+    if (cameraActive) {
+      stopCamera();
+      await startCamera(nextMode);
+    }
+  };
+
+  const handleQrImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setCameraError(null);
+    setLookupError(null);
+    setScanningQrImage(true);
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const canvas = canvasRef.current || document.createElement('canvas');
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const maxDim = 1200;
+        const scale =
+          Math.max(natW, natH) > maxDim ? maxDim / Math.max(natW, natH) : 1;
+        canvas.width = Math.max(1, Math.round(natW * scale));
+        canvas.height = Math.max(1, Math.round(natH * scale));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          setCameraError('Gagal membaca gambar QR.');
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, canvas.width, canvas.height, {
+          inversionAttempts: 'attemptBoth',
+        });
+        if (code && code.data) {
+          void handleQrDetected(code.data);
+        } else {
+          setCameraError(
+            'Kode QR tidak terdeteksi pada gambar. Silakan coba lagi atau gunakan pencarian manual.'
+          );
+        }
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+        setScanningQrImage(false);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setScanningQrImage(false);
+      setCameraError('File gambar tidak dapat diproses.');
+    };
+    img.src = objectUrl;
+  };
+
+  const handleManualSearchSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = manualQuery.trim();
+    if (!q) {
+      setManualResults(null);
+      return;
+    }
+
+    setSearchingManual(true);
+    setLookupError(null);
+    try {
+      const results = await searchWbpInFirestore(q);
+      setManualResults(results);
+      if (results.length === 1) {
+        await loadWbpFromFirestore(results[0].id);
+      } else if (results.length === 0) {
+        setLookupError(
+          `WBP dengan kata kunci "${q}" tidak ditemukan di Cloud Firestore.`
+        );
+      }
+    } catch (err) {
+      setLookupError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal mencari data WBP di Firestore.'
+      );
+    } finally {
+      setSearchingManual(false);
+    }
+  };
+
+  const displayedManualList = useMemo(() => {
+    if (manualResults !== null) return manualResults.slice(0, 8);
+    const q = manualQuery.trim().toLowerCase();
+    if (!q) return wbpList.slice(0, 6);
+    return wbpList
+      .filter(
+        (w) =>
+          w.id.toLowerCase().includes(q) ||
+          w.noRegistrasi.toLowerCase().includes(q) ||
+          w.nama.toLowerCase().includes(q)
+      )
+      .slice(0, 8);
+  }, [manualResults, manualQuery, wbpList]);
+
+  const activePhones = useMemo(
+    () => allPhones.filter((p) => p.aktif),
+    [allPhones]
+  );
+
+  const clearFormState = () => {
+    scanPausedRef.current = false;
+    scanCooldownUntilRef.current = Date.now() + 700;
+    setSelectedWbp(null);
+    setAllPhones([]);
+    setSelectedPhone(null);
+    setScanStep('identity');
+    setKeterangan('');
+    setManualQuery('');
+    setManualResults(null);
+    setLookupError(null);
+    setSubmitError(null);
+    resetManualPhoneInputs();
+  };
+
+  const handleSaveManualPhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedWbp) return;
+    setManualPhoneError(null);
+
+    const trimmedPhone = manualPhoneNumber.trim();
+    const resolvedHubungan =
+      manualRelationSelect === LAINNYA_VALUE
+        ? manualRelationCustom.trim()
+        : manualRelationSelect;
+    const trimmedOwner =
+      manualPhoneOwner.trim() || resolvedHubungan || 'Keluarga';
+
+    if (!trimmedPhone) {
+      setManualPhoneError('Nomor telepon baru tidak boleh kosong.');
+      return;
+    }
+    if (!isValidPhoneFormat(trimmedPhone)) {
+      setManualPhoneError(
+        'Format nomor telepon tidak valid. Masukkan minimal 6 digit angka.'
+      );
+      return;
+    }
+    if (manualRelationSelect === LAINNYA_VALUE && resolvedHubungan.length < 2) {
+      setManualPhoneError(
+        'Harap isi keterangan hubungan secara manual untuk pilihan Lainnya.'
+      );
+      return;
+    }
+    if (trimmedOwner.length < 2) {
+      setManualPhoneError('Nama pemilik nomor minimal 2 karakter.');
+      return;
+    }
+
+    const incomingNorm = normalizePhoneNumber(trimmedPhone);
+    const duplicate = allPhones.find(
+      (existing) => normalizePhoneNumber(existing.nomorTelepon) === incomingNorm
+    );
+    if (duplicate) {
+      setManualPhoneError(
+        `Nomor telepon ${trimmedPhone} sudah terdaftar untuk WBP ${selectedWbp.nama} (${duplicate.namaPenerima} · ${duplicate.hubungan}).`
+      );
+      return;
+    }
+
+    setSavingManualPhone(true);
+    try {
+      const createdId = await onAddNomorTelepon({
+        wbpId: selectedWbp.id,
+        noRegistrasiWbp: selectedWbp.noRegistrasi || selectedWbp.id,
+        namaWbp: selectedWbp.nama,
+        nomorTelepon: trimmedPhone,
+        namaPenerima: trimmedOwner,
+        hubungan: resolvedHubungan,
+        aktif: true,
+      });
+      resetManualPhoneInputs();
+      await loadWbpFromFirestore(selectedWbp.id, createdId);
+    } catch (err) {
+      setManualPhoneError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menyimpan nomor telepon ke Cloud Firestore.'
+      );
+    } finally {
+      setSavingManualPhone(false);
+    }
+  };
+
+  const handleProceedToRecord = async () => {
+    if (!selectedWbp || selectedWbp.status !== 'Aktif') return;
+    setSubmitError(null);
+    setManualPhoneError(null);
+
+    // Jika petugas sudah mengetik nomor manual namun belum menekan Tambah Nomor, simpan sekalian jika valid
+    if (!selectedPhone && manualPhoneNumber.trim() !== '') {
+      const trimmedPhone = manualPhoneNumber.trim();
+      const resolvedHubungan =
+        manualRelationSelect === LAINNYA_VALUE
+          ? manualRelationCustom.trim()
+          : manualRelationSelect;
+      const trimmedOwner =
+        manualPhoneOwner.trim() || resolvedHubungan || 'Keluarga';
+
+      if (!isValidPhoneFormat(trimmedPhone)) {
+        setManualPhoneError(
+          'Format nomor telepon tidak valid. Masukkan minimal 6 digit angka.'
+        );
+        return;
+      }
+      if (manualRelationSelect === LAINNYA_VALUE && resolvedHubungan.length < 2) {
+        setManualPhoneError(
+          'Harap isi keterangan hubungan secara manual untuk pilihan Lainnya.'
+        );
+        return;
+      }
+
+      const incomingNorm = normalizePhoneNumber(trimmedPhone);
+      const duplicate = allPhones.find(
+        (existing) =>
+          normalizePhoneNumber(existing.nomorTelepon) === incomingNorm
+      );
+      if (duplicate) {
+        if (duplicate.aktif) {
+          setSelectedPhone(duplicate);
+          resetManualPhoneInputs();
+          setScanStep('record');
+          return;
+        }
+        setManualPhoneError(
+          `Nomor ${trimmedPhone} sudah terdaftar namun berstatus Nonaktif.`
+        );
+        return;
+      }
+
+      setSavingManualPhone(true);
+      try {
+        const createdId = await onAddNomorTelepon({
+          wbpId: selectedWbp.id,
+          noRegistrasiWbp: selectedWbp.noRegistrasi || selectedWbp.id,
+          namaWbp: selectedWbp.nama,
+          nomorTelepon: trimmedPhone,
+          namaPenerima: trimmedOwner,
+          hubungan: resolvedHubungan,
+          aktif: true,
+        });
+        resetManualPhoneInputs();
+        const refreshed = await lookupWbpInFirestoreById(selectedWbp.id);
+        if (refreshed) {
+          setAllPhones(refreshed.allPhones);
+          const createdPhone =
+            refreshed.activePhones.find((p) => p.id === createdId) ??
+            refreshed.activePhones[0] ??
+            null;
+          setSelectedPhone(createdPhone);
+          if (createdPhone) {
+            setScanStep('record');
+          }
+        }
+      } catch (err) {
+        setManualPhoneError(
+          err instanceof Error
+            ? err.message
+            : 'Gagal menyimpan nomor telepon ke Cloud Firestore.'
+        );
+      } finally {
+        setSavingManualPhone(false);
+      }
+      return;
+    }
+
+    if (!selectedPhone || !selectedPhone.aktif) {
+      setManualPhoneError(
+        'Pilih salah satu nomor telepon aktif di atas atau tambahkan nomor telepon baru.'
+      );
+      return;
+    }
+
+    setScanStep('record');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedWbp || selectedWbp.status !== 'Aktif') return;
+    if (!selectedPhone || !selectedPhone.aktif) {
+      setSubmitError('Pilih salah satu nomor telepon aktif sebelum menyimpan.');
+      return;
+    }
+
+    setSubmitError(null);
+    setSubmitting(true);
+
+    try {
+      const created = await onRecordTransaction({
+        tanggal: getLocalTodayISO(),
+        wbpId: selectedWbp.id,
+        noRegistrasi: selectedWbp.noRegistrasi || selectedWbp.id,
+        namaWbp: selectedWbp.nama,
+        blok: selectedWbp.blok,
+        kamar: selectedWbp.kamar || '-',
+        nomorTeleponId: selectedPhone.id,
+        nomorTujuan: selectedPhone.nomorTelepon,
+        namaPenerima: selectedPhone.namaPenerima,
+        hubungan: selectedPhone.hubungan,
+        petugas,
+        keterangan: keterangan.trim(),
+      });
+
+      // Tampilkan notifikasi, kosongkan form, dan kembali ke kamera aktif
+      setSavedNotification(created);
+      clearFormState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menyimpan catatan penggunaan ke Firestore.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const hasSelectedWbp = Boolean(selectedWbp) && !lookupLoading && !lookupError;
+
+  return (
+    <div className="space-y-5">
+      {/* Notifikasi Berhasil Tersimpan (muncul setelah form dikosongkan) */}
+      {savedNotification && (
+        <div
+          role="status"
+          className="bg-emerald-50 border border-emerald-200 rounded-[12px] p-4 sm:p-5 space-y-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-sm sm:text-base font-semibold text-emerald-950">
+                  Pencatatan Wartelsus Berhasil Disimpan
+                </h2>
+                <p className="mt-0.5 text-xs text-emerald-800">
+                  Form telah dikosongkan dan siap untuk pemindaian QR berikutnya.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSavedNotification(null)}
+              aria-label="Tutup notifikasi tersimpan"
+              className="p-1.5 rounded-[8px] text-emerald-700 hover:bg-emerald-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-emerald-200/70 text-xs">
+            <div>
+              <dt className="text-emerald-700">ID Transaksi</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-emerald-950 tabular-nums">
+                {savedNotification.id}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-emerald-700">Timestamp Otomatis</dt>
+              <dd className="mt-0.5 font-medium text-emerald-950 tabular-nums">
+                {formatRecordedTimestamp(savedNotification.createdAtIso)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-emerald-700">ID &amp; Nama WBP</dt>
+              <dd className="mt-0.5 font-medium text-emerald-950">
+                <span className="font-mono">{savedNotification.wbpId}</span> ·{' '}
+                {savedNotification.namaWbp} (Blok {savedNotification.blok})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-emerald-700">Nomor &amp; Pemilik</dt>
+              <dd className="mt-0.5 font-medium text-emerald-950">
+                <span className="font-mono tabular-nums">
+                  {savedNotification.nomorTujuan}
+                </span>{' '}
+                · {savedNotification.namaPenerima}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-emerald-800">
+            <span>
+              ID Nomor:{' '}
+              <span className="font-mono">
+                {savedNotification.nomorTeleponId}
+              </span>{' '}
+              · UID Admin:{' '}
+              <span className="font-mono">{savedNotification.createdByUid}</span>
+              {savedNotification.keterangan
+                ? ` · Ket: ${savedNotification.keterangan}`
+                : ''}
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('riwayat')}
+              className="font-semibold text-emerald-900 underline underline-offset-2 hover:text-emerald-700"
+            >
+              Lihat di Riwayat
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Pemindai QR Kamera & Pencarian Manual (hidden on mobile once WBP scanned so Identitas WBP fills viewport like reference) */}
+        <section
+          className={`lg:col-span-5 bg-white border border-slate-200 rounded-[12px] p-5 sm:p-6 space-y-5 ${
+            hasSelectedWbp ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-[#173B59]">
+                Scan QR WBP
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Pindai QR permanen (ID unik WBP) untuk mencari data di Firestore
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {cameraActive && (
+                <button
+                  type="button"
+                  onClick={() => void handleSwitchCamera()}
+                  title={
+                    facingMode === 'environment'
+                      ? 'Ganti ke Kamera Depan'
+                      : 'Ganti ke Kamera Belakang'
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-[12px] border border-slate-200 bg-[#F4F7FB] text-[#173B59] hover:bg-slate-100 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <SwitchCamera className="w-4 h-4" />
+                  <span>
+                    {facingMode === 'environment'
+                      ? 'Kamera Depan'
+                      : 'Kamera Belakang'}
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={
+                  cameraActive ? handleUserStopCamera : () => void startCamera()
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-[12px] text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  cameraActive
+                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'bg-[#173B59] text-white hover:bg-[#102A40]'
+                }`}
+              >
+                {cameraActive ? (
+                  <>
+                    <CameraOff className="w-4 h-4" />
+                    <span>Matikan</span>
+                  </>
+                ) : (
+                  <>
+                    <Camera className="w-4 h-4" />
+                    <span>Aktifkan Kamera</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="relative aspect-[4/3] w-full rounded-[12px] bg-[#102A40] overflow-hidden border border-slate-200 flex items-center justify-center">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className={`w-full h-full object-cover ${
+                cameraActive ? 'block' : 'hidden'
+              } ${facingMode === 'user' ? 'scale-x-[-1]' : ''}`}
+            />
+            <canvas ref={canvasRef} className="hidden" />
+
+            {!cameraActive && (
+              <div className="text-center px-6 py-8">
+                <div className="w-14 h-14 mx-auto rounded-[12px] bg-white/10 text-white flex items-center justify-center">
+                  <QrCode className="w-7 h-7" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-white">
+                  Kamera Pemindai QR Siap
+                </p>
+                <p className="mt-1 text-xs text-slate-300 max-w-xs mx-auto">
+                  Aktifkan kamera sekali di awal untuk memindai kartu QR, atau
+                  unggah gambar QR / gunakan pencarian manual di bawah.
+                </p>
+              </div>
+            )}
+
+            {cameraActive && hasSelectedWbp && (
+              <div className="absolute inset-0 bg-[#102A40]/75 backdrop-blur-[2px] flex flex-col items-center justify-center text-center px-5">
+                <p className="text-sm font-semibold text-white">
+                  Pemindaian Dijeda Sementara
+                </p>
+                <p className="mt-1 text-xs text-slate-200 max-w-xs">
+                  Kamera akan otomatis memindai kembali setelah pencatatan
+                  selesai disimpan.
+                </p>
+              </div>
+            )}
+
+            <div className="pointer-events-none absolute inset-6 sm:inset-8">
+              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#2563EB] rounded-tl-[6px]" />
+              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#2563EB] rounded-tr-[6px]" />
+              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#2563EB] rounded-bl-[6px]" />
+              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#2563EB] rounded-br-[6px]" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleQrImageUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={scanningQrImage}
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[12px] border border-slate-200 bg-[#F4F7FB] hover:bg-slate-100 text-xs font-medium text-[#173B59] transition-colors"
+            >
+              <ImageUp className="w-4 h-4" />
+              <span>
+                {scanningQrImage
+                  ? 'Membaca Gambar QR...'
+                  : 'Pindai dari Gambar / Foto QR'}
+              </span>
+            </button>
+          </div>
+
+          {cameraError && (
+            <div className="p-3 rounded-[12px] bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{cameraError}</span>
+            </div>
+          )}
+
+          {/* Pencarian Manual jika QR gagal */}
+          <div className="pt-2 border-t border-slate-100 space-y-3">
+            <form onSubmit={handleManualSearchSubmit} className="space-y-2">
+              <label
+                htmlFor="manual-wbp-search"
+                className="block text-xs font-semibold text-[#173B59]"
+              >
+                Pencarian Manual (Jika QR Gagal / Rusak)
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="manual-wbp-search"
+                    type="text"
+                    value={manualQuery}
+                    onChange={(e) => {
+                      setManualQuery(e.target.value);
+                      if (!e.target.value.trim()) setManualResults(null);
+                      if (lookupError) setLookupError(null);
+                    }}
+                    placeholder="Ketik ID WBP, No. Reg, atau Nama..."
+                    className="w-full h-11 pl-9 pr-3 rounded-[12px] border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={searchingManual}
+                  className="px-4 h-11 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  {searchingManual ? 'Mencari...' : 'Cari'}
+                </button>
+              </div>
+            </form>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-600">
+                  {manualResults !== null
+                    ? `Hasil Pencarian Firestore (${manualResults.length})`
+                    : 'Daftar Cepat WBP'}
+                </span>
+                <span className="text-slate-400">Ketuk untuk muat data</span>
+              </div>
+
+              {displayedManualList.length === 0 ? (
+                <div className="p-4 rounded-[12px] border border-slate-200 text-center text-xs text-slate-500">
+                  Tidak ada WBP yang cocok.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-[12px] overflow-hidden max-h-[280px] overflow-y-auto">
+                  {displayedManualList.map((wbp) => {
+                    const isSelected = selectedWbp?.id === wbp.id;
+                    return (
+                      <button
+                        key={wbp.id}
+                        type="button"
+                        onClick={() => void loadWbpFromFirestore(wbp.id)}
+                        className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                          isSelected
+                            ? 'bg-[#2563EB]/10'
+                            : 'bg-white hover:bg-[#F4F7FB]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[#0F172A] truncate">
+                            {wbp.nama}
+                          </div>
+                          <div className="text-xs text-slate-500 font-mono tabular-nums truncate">
+                            {wbp.id} · Blok {wbp.blok} ({wbp.kamar})
+                          </div>
+                        </div>
+                        <span
+                          className={`text-xs font-medium whitespace-nowrap shrink-0 ${
+                            wbp.status === 'Aktif'
+                              ? isSelected
+                                ? 'text-[#2563EB]'
+                                : 'text-emerald-700'
+                              : 'text-rose-600'
+                          }`}
+                        >
+                          {isSelected ? 'Terpilih' : wbp.status}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Right Column: Identitas WBP (Step 1) -> Konfirmasi Pencatatan (Step 2) */}
+        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-[12px] p-5 sm:p-6 space-y-5">
+          {lookupLoading ? (
+            <div className="py-16 text-center space-y-3">
+              <Loader2 className="w-7 h-7 text-[#2563EB] animate-spin mx-auto" />
+              <p className="text-sm font-medium text-[#173B59]">
+                Mencari data WBP dan nomor telepon di Cloud Firestore...
+              </p>
+            </div>
+          ) : lookupError ? (
+            <div className="p-4 rounded-[12px] bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-800 space-y-3">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">WBP Tidak Ditemukan</p>
+                  <p className="mt-0.5">{lookupError}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLookupError(null);
+                  scanPausedRef.current = false;
+                }}
+                className="min-h-[38px] px-3.5 py-1.5 rounded-[10px] border border-rose-200 bg-white hover:bg-rose-100/60 text-xs font-medium text-rose-900"
+              >
+                Pindai QR Ulang
+              </button>
+            </div>
+          ) : !selectedWbp ? (
+            <div className="py-14 px-4 text-center space-y-2.5">
+              <div className="w-12 h-12 mx-auto rounded-[12px] bg-[#F4F7FB] text-[#173B59] flex items-center justify-center">
+                <QrCode className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-semibold text-[#173B59]">
+                Menunggu Pemindaian QR atau Pencarian Manual
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                Arahkan kamera ke QR Code permanen milik WBP atau gunakan
+                pencarian manual untuk menampilkan identitas WBP.
+              </p>
+            </div>
+          ) : scanStep === 'identity' ? (
+            /* STEP 1: IDENTITAS WBP (Matches IMG_8093 reference layout) */
+            <div className="space-y-5">
+              {/* Top Action Bar & Header */}
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <span className="text-xs font-semibold text-slate-500">
+                  Identitas WBP
+                </span>
+                <button
+                  type="button"
+                  onClick={clearFormState}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-slate-200 text-xs font-medium text-[#173B59] hover:bg-[#F4F7FB]"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Pindai Ulang / Ganti WBP</span>
+                </button>
+              </div>
+
+              {/* WBP Identity Row */}
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#173B59]">
+                    {selectedWbp.nama}
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-600 font-mono tabular-nums">
+                    ID: {selectedWbp.id} · Blok {selectedWbp.blok}
+                    {selectedWbp.kamar && selectedWbp.kamar !== '-'
+                      ? ` · Kamar ${selectedWbp.kamar}`
+                      : ''}
+                  </p>
+                </div>
+
+                <span
+                  className={`text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
+                    selectedWbp.status === 'Aktif'
+                      ? 'text-emerald-700'
+                      : 'text-rose-600'
+                  }`}
+                >
+                  {selectedWbp.status === 'Aktif'
+                    ? 'Terdaftar · Aktif'
+                    : 'Nonaktif'}
+                </span>
+              </div>
+
+              {selectedWbp.status !== 'Aktif' && (
+                <div className="p-3.5 rounded-[12px] bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    WBP berstatus Nonaktif tidak dapat melanjutkan pencatatan
+                    wartelsus.
+                  </span>
+                </div>
+              )}
+
+              {/* Section: Nomor Telepon Terdaftar */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm sm:text-base font-semibold text-[#173B59]">
+                    Nomor Telepon Terdaftar
+                  </h3>
+                  <span className="text-xs text-slate-500 tabular-nums">
+                    {activePhones.length} aktif / {allPhones.length} terdaftar
+                  </span>
+                </div>
+
+                {allPhones.length === 0 ? (
+                  <div className="p-4 rounded-[12px] border border-dashed border-slate-200 bg-[#F4F7FB]/60 text-xs text-slate-600">
+                    Belum ada nomor telepon terdaftar untuk WBP ini. Tambahkan
+                    nomor baru melalui formulir di bawah.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {allPhones.map((num) => {
+                      const isChosen = selectedPhone?.id === num.id;
+                      const isSelectable = num.aktif;
+                      return (
+                        <button
+                          key={num.id}
+                          type="button"
+                          disabled={!isSelectable}
+                          onClick={() => {
+                            if (!isSelectable) return;
+                            setSelectedPhone(num);
+                            setManualPhoneError(null);
+                          }}
+                          className={`w-full min-h-[64px] p-4 rounded-[12px] border text-left transition-colors flex items-center justify-between gap-3 ${
+                            !isSelectable
+                              ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
+                              : isChosen
+                              ? 'bg-[#2563EB]/8 border-[#2563EB] ring-1 ring-[#2563EB]/30'
+                              : 'bg-[#F4F7FB]/70 border-slate-200 hover:bg-[#F4F7FB]'
+                          }`}
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2 font-mono text-base font-bold text-[#173B59] tabular-nums">
+                              <Phone className="w-4 h-4 text-[#2563EB] shrink-0" />
+                              <span>{num.nomorTelepon}</span>
+                            </div>
+                            <div className="text-xs sm:text-sm text-slate-600 truncate">
+                              Pemilik: {num.namaPenerima} · {num.hubungan}
+                              {!num.aktif ? ' · Nonaktif' : ''}
+                            </div>
+                          </div>
+
+                          {isSelectable && (
+                            <div
+                              className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 ${
+                                isChosen
+                                  ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                                  : 'border-slate-300 bg-white'
+                              }`}
+                            >
+                              {isChosen && <Check className="w-3.5 h-3.5" />}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Section: Tambah Nomor Telepon Manual */}
+              <div className="pt-4 border-t border-slate-200 space-y-4">
+                <div>
+                  <h3 className="text-sm sm:text-base font-semibold text-[#173B59]">
+                    Tambah Nomor Telepon Manual
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Jika nomor tujuan belum terdaftar, tambahkan dan simpan ke
+                    Firestore sebelum melanjutkan.
+                  </p>
+                </div>
+
+                {manualPhoneError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-[10px] bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2"
+                  >
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{manualPhoneError}</span>
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleSaveManualPhone}
+                  noValidate
+                  className="space-y-3.5"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label
+                        htmlFor="scan-manual-phone"
+                        className="block text-xs font-medium text-slate-700 mb-1.5"
+                      >
+                        Nomor telepon baru
+                      </label>
+                      <input
+                        id="scan-manual-phone"
+                        type="tel"
+                        maxLength={25}
+                        value={manualPhoneNumber}
+                        onChange={(e) => {
+                          setManualPhoneNumber(e.target.value);
+                          if (manualPhoneError) setManualPhoneError(null);
+                        }}
+                        placeholder="Contoh: 085712345678"
+                        className="w-full h-11 px-3.5 rounded-[12px] border border-slate-200 bg-white text-sm font-mono tabular-nums text-[#0F172A] placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="scan-manual-owner"
+                        className="block text-xs font-medium text-slate-700 mb-1.5"
+                      >
+                        Pemilik nomor (Nama)
+                      </label>
+                      <input
+                        id="scan-manual-owner"
+                        type="text"
+                        maxLength={100}
+                        value={manualPhoneOwner}
+                        onChange={(e) => {
+                          setManualPhoneOwner(e.target.value);
+                          if (manualPhoneError) setManualPhoneError(null);
+                        }}
+                        placeholder="Nama pemilik nomor tujuan"
+                        className="w-full h-11 px-3.5 rounded-[12px] border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="block text-xs font-medium text-slate-700">
+                      Pilih hubungan pemilik nomor
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="Pilih hubungan pemilik nomor"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {[...HUBUNGAN_OPTIONS, LAINNYA_VALUE].map((opt) => {
+                        const isActiveRel = manualRelationSelect === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              setManualRelationSelect(opt);
+                              if (manualPhoneError) setManualPhoneError(null);
+                            }}
+                            className={`min-h-[38px] px-3.5 py-1.5 rounded-[10px] border text-xs font-medium transition-colors whitespace-nowrap ${
+                              isActiveRel
+                                ? 'bg-[#173B59] border-[#173B59] text-white'
+                                : 'bg-[#F4F7FB] border-slate-200 text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {manualRelationSelect === LAINNYA_VALUE && (
+                      <input
+                        type="text"
+                        maxLength={40}
+                        value={manualRelationCustom}
+                        onChange={(e) => {
+                          setManualRelationCustom(e.target.value);
+                          if (manualPhoneError) setManualPhoneError(null);
+                        }}
+                        placeholder="Tulis hubungan secara manual (mis. Kuasa Hukum, Paman)"
+                        className="w-full h-11 px-3.5 rounded-[12px] border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={savingManualPhone}
+                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] border border-slate-200 bg-[#F4F7FB] hover:bg-slate-100 disabled:opacity-60 text-xs sm:text-sm font-medium text-[#173B59] transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>
+                        {savingManualPhone
+                          ? 'Menyimpan Nomor...'
+                          : 'Tambah & Simpan Nomor'}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Bottom CTA: Lanjutkan Pencatatan */}
+              <div className="pt-4 border-t border-slate-200 space-y-2">
+                {!selectedPhone && activePhones.length > 0 && (
+                  <p className="text-xs text-slate-500 text-center sm:text-left">
+                    Pilih salah satu nomor telepon aktif di atas (atau isi nomor
+                    baru) untuk melanjutkan pencatatan.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  disabled={
+                    selectedWbp.status !== 'Aktif' ||
+                    savingManualPhone ||
+                    (!selectedPhone && manualPhoneNumber.trim() === '')
+                  }
+                  onClick={() => void handleProceedToRecord()}
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm sm:text-base font-semibold transition-colors"
+                >
+                  <span>
+                    {savingManualPhone
+                      ? 'Menyimpan Nomor...'
+                      : 'Lanjutkan Pencatatan'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* STEP 2: KONFIRMASI & SIMPAN PENCATATAN (NO timer, NO durasi) */
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitError(null);
+                    setScanStep('identity');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-slate-200 text-xs font-medium text-[#173B59] hover:bg-[#F4F7FB]"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Kembali ke Identitas WBP</span>
+                </button>
+                <span className="text-xs font-medium text-slate-500">
+                  Langkah 2 dari 2 · Simpan Pencatatan
+                </span>
+              </div>
+
+              {/* Ringkasan WBP & Nomor Terpilih */}
+              <div className="p-4 rounded-[12px] bg-[#F4F7FB] border border-slate-200 space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-[10px] bg-[#173B59] text-white flex items-center justify-center shrink-0">
+                    <UserCheck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm sm:text-base font-bold text-[#173B59]">
+                      {selectedWbp.nama}
+                    </div>
+                    <div className="text-xs text-slate-600 font-mono tabular-nums">
+                      {selectedWbp.id} · Blok {selectedWbp.blok} · Kamar{' '}
+                      {selectedWbp.kamar || '-'}
+                    </div>
+                  </div>
+                </div>
+
+                {selectedPhone && (
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200/80 text-xs sm:text-sm">
+                    <div>
+                      <dt className="text-xs text-slate-500">Nomor Telepon</dt>
+                      <dd className="mt-0.5 font-mono font-semibold text-[#173B59] tabular-nums">
+                        {selectedPhone.nomorTelepon}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">Pemilik Nomor</dt>
+                      <dd className="mt-0.5 font-semibold text-[#0F172A]">
+                        {selectedPhone.namaPenerima}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-500">
+                        Hubungan Keluarga
+                      </dt>
+                      <dd className="mt-0.5 font-medium text-[#0F172A]">
+                        {selectedPhone.hubungan}
+                      </dd>
+                    </div>
+                  </dl>
+                )}
+              </div>
+
+              {submitError && (
+                <div className="p-3.5 rounded-[12px] bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="petugas-pencatat"
+                      className="block text-xs font-medium text-slate-700 mb-1.5"
+                    >
+                      Petugas Pencatat
+                    </label>
+                    <select
+                      id="petugas-pencatat"
+                      value={petugas}
+                      onChange={(e) => setPetugas(e.target.value)}
+                      className="w-full h-11 px-3.5 rounded-[12px] border border-slate-200 bg-white text-sm text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                    >
+                      {petugasList.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <span className="block text-xs font-medium text-slate-700 mb-1.5">
+                      UID Admin Pencatat
+                    </span>
+                    <div className="h-11 px-3.5 rounded-[12px] border border-slate-200 bg-[#F4F7FB] flex items-center font-mono text-xs text-slate-600 truncate">
+                      {adminUid}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="keterangan-opsional"
+                    className="block text-xs font-medium text-slate-700 mb-1.5"
+                  >
+                    Keterangan (Opsional)
+                  </label>
+                  <input
+                    id="keterangan-opsional"
+                    type="text"
+                    maxLength={250}
+                    value={keterangan}
+                    onChange={(e) => setKeterangan(e.target.value)}
+                    placeholder="Isi catatan tambahan jika diperlukan (boleh dikosongkan)"
+                    className="w-full h-11 px-3.5 rounded-[12px] border border-slate-200 bg-white text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+                  />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {KETERANGAN_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() =>
+                          setKeterangan((prev) =>
+                            prev === preset ? '' : preset
+                          )
+                        }
+                        className={`px-2.5 py-1 text-xs rounded-[8px] border transition-colors ${
+                          keterangan === preset
+                            ? 'bg-[#2563EB]/10 border-[#2563EB]/30 text-[#2563EB] font-medium'
+                            : 'bg-[#F4F7FB] border-slate-200 text-slate-600 hover:text-[#173B59]'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setScanStep('identity')}
+                    className="min-h-[46px] px-4 py-2.5 rounded-[12px] border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700"
+                  >
+                    Kembali
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      selectedWbp.status !== 'Aktif' ||
+                      !selectedPhone ||
+                      submitting
+                    }
+                    className="min-h-[46px] px-6 py-2.5 rounded-[12px] bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                  >
+                    {submitting
+                      ? 'Menyimpan ke Firestore...'
+                      : 'Simpan Pencatatan'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
