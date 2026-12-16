@@ -1,9 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import {
-  getAuth,
-  GoogleAuthProvider,
-  User,
-} from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 import {
   doc,
   getDocFromServer,
@@ -14,29 +10,6 @@ import firebaseConfig from '../firebase-applet-config.json';
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-// Single authorized administrator configuration (Spark Plan compatible, zero billing)
-export const AUTHORIZED_ADMIN_EMAIL = (
-  import.meta.env.VITE_ADMIN_EMAIL || 'benylakz19@gmail.com'
-)
-  .toLowerCase()
-  .trim();
-
-export const AUTHORIZED_ADMIN_UID = (
-  import.meta.env.VITE_ADMIN_UID || ''
-).trim();
-
-export function isUserAuthorizedAdmin(user: User | null): boolean {
-  if (!user) return false;
-  if (!user.emailVerified) return false;
-  const email = (user.email || '').toLowerCase().trim();
-  if (email !== AUTHORIZED_ADMIN_EMAIL) return false;
-  if (AUTHORIZED_ADMIN_UID && user.uid !== AUTHORIZED_ADMIN_UID) return false;
-  return true;
-}
 
 // Startup Firestore connection validation
 async function testConnection() {
@@ -89,11 +62,11 @@ export function handleFirestoreError(
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth.currentUser?.uid ?? null,
+      email: auth.currentUser?.email ?? null,
+      emailVerified: auth.currentUser?.emailVerified ?? null,
+      isAnonymous: auth.currentUser?.isAnonymous ?? null,
+      tenantId: auth.currentUser?.tenantId ?? null,
       providerInfo:
         auth.currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
@@ -111,7 +84,7 @@ export function handleFirestoreError(
 export function formatFirestoreErrorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   if (raw.includes('permission-denied') || raw.includes('insufficient permissions')) {
-    return 'Akses ditolak oleh aturan keamanan Firestore. Pastikan Anda masuk dengan akun administrator terotorisasi dan data sesuai format.';
+    return 'Akses ditolak oleh aturan keamanan Firestore. Periksa format data atau aturan akses Firestore.';
   }
   if (raw.includes('Quota exceeded')) {
     return 'Kuota harian gratis Firestore (Spark Plan) telah tercapai. Kuota akan direset keesokan hari.';

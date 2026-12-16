@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  User,
-} from 'firebase/auth';
-import {
   collection,
   doc,
   limit,
@@ -13,8 +7,6 @@ import {
   orderBy,
   query,
 } from 'firebase/firestore';
-import { ShieldCheck } from 'lucide-react';
-import { AdminLoginScreen } from './components/AdminLoginScreen';
 import { DashboardPage } from './components/DashboardPage';
 import { DataWbpPage } from './components/DataWbpPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -27,13 +19,9 @@ import { RiwayatPage } from './components/RiwayatPage';
 import { ScanQrPage } from './components/ScanQrPage';
 import { PETUGAS_LIST } from './data/mockData';
 import {
-  auth,
-  AUTHORIZED_ADMIN_EMAIL,
   db,
   formatFirestoreErrorMessage,
-  googleProvider,
   handleFirestoreError,
-  isUserAuthorizedAdmin,
   OperationType,
 } from './firebase';
 import {
@@ -60,15 +48,10 @@ const DEFAULT_PENGATURAN: PengaturanRecord = {
   namaInstansi: 'Lembaga Pemasyarakatan',
   kodeLapas: 'LAPAS-01',
   daftarPetugas: PETUGAS_LIST,
-  adminEmail: AUTHORIZED_ADMIN_EMAIL,
+  adminEmail: 'petugas@wartelsus.local',
 };
 
 function WartelsusAppContent() {
-  const [authReady, setAuthReady] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-
   const [activePage, setActivePage] = useState<NavPage>('menu');
   const [selectedKartuWbpId, setSelectedKartuWbpId] = useState<string | null>(
     null
@@ -95,25 +78,6 @@ function WartelsusAppContent() {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setAuthReady(true);
-      if (!user) {
-        setWbpList([]);
-        setNomorTeleponList([]);
-        setTransaksiList([]);
-        setPengaturan(DEFAULT_PENGATURAN);
-      }
-    });
-    return unsubscribe;
-  }, []);
-
-  const authorized = isUserAuthorizedAdmin(currentUser);
-  const authorizedUid = authorized ? currentUser?.uid ?? null : null;
-
-  useEffect(() => {
-    if (!authReady || !authorizedUid) return;
-
     setDataLoading(true);
     let loadedWbp = false;
     let loadedTrx = false;
@@ -244,7 +208,9 @@ function WartelsusAppContent() {
             daftarPetugas: Array.isArray(data.daftarPetugas)
               ? data.daftarPetugas.map(String)
               : DEFAULT_PENGATURAN.daftarPetugas,
-            adminEmail: String(data.adminEmail || AUTHORIZED_ADMIN_EMAIL),
+            adminEmail: String(
+              data.adminEmail || DEFAULT_PENGATURAN.adminEmail
+            ),
             updatedByUid: data.updatedByUid,
           });
         }
@@ -261,39 +227,7 @@ function WartelsusAppContent() {
       unsubTrx();
       unsubPengaturan();
     };
-  }, [authReady, authorizedUid]);
-
-  const handleSignIn = async () => {
-    setAuthError(null);
-    setAuthLoading(true);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Gagal masuk dengan Google. Pastikan pop-up diizinkan.';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Jendela login Google ditutup sebelum proses selesai.');
-      } else {
-        setAuthError(msg);
-      }
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setAuthLoading(true);
-    try {
-      await signOut(auth);
-      setActivePage('menu');
-      setToastMessage(null);
-      setErrorMessage(null);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
+  }, []);
 
   const runWithFeedback = async <T,>(
     action: () => Promise<T>,
@@ -414,45 +348,11 @@ function WartelsusAppContent() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-[12px] px-6 py-5 flex items-center gap-3.5 shadow-xs">
-          <div className="w-9 h-9 rounded-[10px] bg-[#173B59] text-white flex items-center justify-center animate-pulse">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#173B59]">
-              WARTELSUS DIGITAL
-            </p>
-            <p className="text-xs text-slate-500">
-              Memverifikasi sesi administrator...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!authorized || !currentUser) {
-    return (
-      <AdminLoginScreen
-        currentUser={currentUser}
-        authLoading={authLoading}
-        authError={authError}
-        onSignIn={handleSignIn}
-        onSignOut={handleSignOut}
-      />
-    );
-  }
-
   return (
     <Layout
       activePage={activePage}
       onNavigate={handleNavigate}
-      adminEmail={currentUser.email || AUTHORIZED_ADMIN_EMAIL}
       namaInstansi={pengaturan.namaInstansi}
-      onSignOut={() => void handleSignOut()}
       toastMessage={toastMessage}
       errorMessage={errorMessage}
       onDismissToast={() => setToastMessage(null)}
@@ -479,7 +379,7 @@ function WartelsusAppContent() {
         <ScanQrPage
           wbpList={wbpList}
           petugasList={pengaturan.daftarPetugas}
-          adminUid={currentUser.uid}
+          adminUid="operator-wartelsus"
           onAddNomorTelepon={handleAddNomorTelepon}
           onRecordTransaction={handleRecordTransaction}
           onNavigate={handleNavigate}
@@ -531,7 +431,6 @@ function WartelsusAppContent() {
       {activePage === 'pengaturan' && (
         <PengaturanPage
           pengaturan={pengaturan}
-          currentUser={currentUser}
           hasAnyData={wbpList.length > 0 || transaksiList.length > 0}
           onSavePengaturan={handleSavePengaturan}
           onSeedInitialData={handleSeedInitialData}

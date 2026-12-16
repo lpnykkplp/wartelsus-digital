@@ -4,16 +4,12 @@ import {
   Plus,
   Trash2,
   ShieldCheck,
-  Copy,
-  Check,
   Database,
 } from 'lucide-react';
-import { User } from 'firebase/auth';
 import { PengaturanRecord } from '../types';
 
 interface PengaturanPageProps {
   pengaturan: PengaturanRecord;
-  currentUser: User;
   hasAnyData: boolean;
   onSavePengaturan: (
     payload: Omit<PengaturanRecord, 'updatedByUid'>
@@ -23,7 +19,6 @@ interface PengaturanPageProps {
 
 export function PengaturanPage({
   pengaturan,
-  currentUser,
   hasAnyData,
   onSavePengaturan,
   onSeedInitialData,
@@ -36,7 +31,6 @@ export function PengaturanPage({
   const [newPetugas, setNewPetugas] = useState('');
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
-  const [copiedUid, setCopiedUid] = useState(false);
 
   useEffect(() => {
     setNamaInstansi(pengaturan.namaInstansi);
@@ -68,22 +62,12 @@ export function PengaturanPage({
         namaInstansi,
         kodeLapas,
         daftarPetugas,
-        adminEmail: currentUser.email || pengaturan.adminEmail,
+        adminEmail: pengaturan.adminEmail || 'petugas@wartelsus.local',
       });
     } catch {
       // Ditangani oleh banner error global di App
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleCopyUid = async () => {
-    try {
-      await navigator.clipboard.writeText(currentUser.uid);
-      setCopiedUid(true);
-      setTimeout(() => setCopiedUid(false), 2000);
-    } catch {
-      // Clipboard fallback ignored
     }
   };
 
@@ -223,7 +207,7 @@ export function PengaturanPage({
         </form>
       </section>
 
-      {/* Administrator Identity & Seed Card */}
+      {/* Informasi Sistem & Seed Card */}
       <section className="lg:col-span-5 space-y-5">
         <div className="bg-white border border-slate-200 rounded-[12px] p-5 sm:p-6 space-y-4">
           <div className="flex items-start gap-3">
@@ -232,51 +216,32 @@ export function PengaturanPage({
             </div>
             <div>
               <h2 className="text-base font-semibold text-[#173B59]">
-                Otorisasi Administrator Tunggal
+                Informasi Akses &amp; Database
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Hanya akun Google terverifikasi ini yang diizinkan oleh Firebase
-                Authentication dan Firestore Security Rules.
+                Aplikasi dapat langsung digunakan oleh seluruh petugas tanpa
+                perlu masuk menggunakan akun email.
               </p>
             </div>
           </div>
 
           <dl className="space-y-3 pt-3 border-t border-slate-100 text-xs">
             <div>
-              <dt className="text-slate-500">Email Administrator</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-[#0F172A]">
-                {currentUser.email}
+              <dt className="text-slate-500">Mode Akses Aplikasi</dt>
+              <dd className="mt-0.5 font-semibold text-[#0F172A]">
+                Akses Terbuka Langsung (Tanpa Login Email)
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Firebase UID</dt>
-              <dd className="mt-1 flex items-center gap-2">
-                <span className="font-mono text-[11px] bg-[#F4F7FB] border border-slate-200 px-2.5 py-1.5 rounded-[8px] text-[#173B59] truncate flex-1">
-                  {currentUser.uid}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyUid}
-                  className="h-8 px-2.5 rounded-[8px] border border-slate-200 hover:bg-[#F4F7FB] text-slate-600 inline-flex items-center gap-1 shrink-0"
-                >
-                  {copiedUid ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
-                      <span>Disalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin</span>
-                    </>
-                  )}
-                </button>
+              <dt className="text-slate-500">Kode Satker Aktif</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#173B59]">
+                {pengaturan.kodeLapas}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Paket Database</dt>
+              <dt className="text-slate-500">Penyimpanan Database</dt>
               <dd className="mt-0.5 font-medium text-emerald-700">
-                Cloud Firestore (Spark Plan / Tanpa Billing)
+                Cloud Firestore (Tersinkronisasi Real-Time)
               </dd>
             </div>
           </dl>

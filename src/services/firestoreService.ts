@@ -35,11 +35,7 @@ import {
 } from '../types';
 
 function requireUid(): string {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
-    throw new Error('Sesi administrator tidak ditemukan. Silakan masuk kembali.');
-  }
-  return uid;
+  return auth.currentUser?.uid || 'operator-wartelsus';
 }
 
 function clamp(val: string, max: number): string {
@@ -531,7 +527,7 @@ export async function savePengaturanDoc(
 // --- INITIAL DATA SEEDING ---
 export async function seedInitialFirestoreData(): Promise<void> {
   const uid = requireUid();
-  const email = auth.currentUser?.email || 'benylakz19@gmail.com';
+  const email = auth.currentUser?.email || 'petugas@wartelsus.local';
 
   const sampleWbp = INITIAL_WBP_DATA.slice(0, 8);
   const sampleWbpIds = new Set(sampleWbp.map((w) => w.id));

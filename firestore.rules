@@ -21,18 +21,6 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Single Authorized Administrator Gate (Google Sign-In + Verified Email)
-    // Untuk mengunci tambahan berbasis UID, tambahkan: && request.auth.uid == 'UID_ADMIN_ANDA'
-    function isAuthorizedAdmin() {
-      return isSignedIn()
-        && request.auth.token.email_verified == true
-        && request.auth.token.email == 'benylakz19@gmail.com';
-    }
-
     // --- Validation Blueprints ---
     function isValidHubungan(val) {
       return val is string && val.size() >= 2 && val.size() <= 40;
@@ -136,18 +124,15 @@ service cloud.firestore {
 
     // --- Collection: wbp ---
     match /wbp/{wbpId} {
-      allow get: if isAuthorizedAdmin() && isValidId(wbpId);
-      allow list: if isAuthorizedAdmin();
+      allow get: if isValidId(wbpId);
+      allow list: if true;
 
-      allow create: if isAuthorizedAdmin()
-        && isValidId(wbpId)
+      allow create: if isValidId(wbpId)
         && isValidWbp(incoming(), wbpId)
-        && incoming().createdByUid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      allow update: if isAuthorizedAdmin()
-        && isValidId(wbpId)
+      allow update: if isValidId(wbpId)
         && isValidWbp(incoming(), wbpId)
         && incoming().id == existing().id
         && incoming().createdByUid == existing().createdByUid
@@ -164,19 +149,16 @@ service cloud.firestore {
 
     // --- Collection: nomor_telepon ---
     match /nomor_telepon/{nomorId} {
-      allow get: if isAuthorizedAdmin() && isValidId(nomorId);
-      allow list: if isAuthorizedAdmin();
+      allow get: if isValidId(nomorId);
+      allow list: if true;
 
-      allow create: if isAuthorizedAdmin()
-        && isValidId(nomorId)
+      allow create: if isValidId(nomorId)
         && isValidNomorTelepon(incoming(), nomorId)
-        && incoming().createdByUid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && exists(/databases/$(database)/documents/wbp/$(incoming().wbpId));
 
-      allow update: if isAuthorizedAdmin()
-        && isValidId(nomorId)
+      allow update: if isValidId(nomorId)
         && isValidNomorTelepon(incoming(), nomorId)
         && incoming().id == existing().id
         && incoming().wbpId == existing().wbpId
@@ -193,13 +175,11 @@ service cloud.firestore {
 
     // --- Collection: transaksi ---
     match /transaksi/{transaksiId} {
-      allow get: if isAuthorizedAdmin() && isValidId(transaksiId);
-      allow list: if isAuthorizedAdmin();
+      allow get: if isValidId(transaksiId);
+      allow list: if true;
 
-      allow create: if isAuthorizedAdmin()
-        && isValidId(transaksiId)
+      allow create: if isValidId(transaksiId)
         && isValidTransaksi(incoming(), transaksiId)
-        && incoming().createdByUid == request.auth.uid
         && incoming().createdAt == request.time
         && exists(/databases/$(database)/documents/wbp/$(incoming().wbpId))
         && get(/databases/$(database)/documents/wbp/$(incoming().wbpId)).data.status == 'Aktif'
@@ -209,24 +189,20 @@ service cloud.firestore {
 
       // Log pencatatan tidak dapat diubah setelah tersimpan
       allow update: if false;
-      allow delete: if isAuthorizedAdmin() && isValidId(transaksiId);
+      allow delete: if isValidId(transaksiId);
     }
 
     // --- Collection: pengaturan ---
     match /pengaturan/{settingId} {
-      allow get: if isAuthorizedAdmin() && isValidId(settingId);
-      allow list: if isAuthorizedAdmin();
+      allow get: if isValidId(settingId);
+      allow list: if true;
 
-      allow create: if isAuthorizedAdmin()
-        && isValidId(settingId)
+      allow create: if isValidId(settingId)
         && isValidPengaturan(incoming())
-        && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time;
 
-      allow update: if isAuthorizedAdmin()
-        && isValidId(settingId)
+      allow update: if isValidId(settingId)
         && isValidPengaturan(incoming())
-        && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'

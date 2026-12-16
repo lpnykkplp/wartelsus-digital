@@ -8,7 +8,6 @@ import {
   FileBarChart2,
   ShieldCheck,
   Settings,
-  LogOut,
   CheckCircle2,
   AlertTriangle,
   X,
@@ -20,9 +19,7 @@ import { NavPage } from '../types';
 interface LayoutProps {
   activePage: NavPage;
   onNavigate: (page: NavPage) => void;
-  adminEmail: string;
   namaInstansi: string;
-  onSignOut: () => void;
   toastMessage: string | null;
   errorMessage: string | null;
   onDismissToast: () => void;
@@ -83,9 +80,7 @@ const PAGE_TITLES: Record<NavPage, string> = {
 export function Layout({
   activePage,
   onNavigate,
-  adminEmail,
   namaInstansi,
-  onSignOut,
   toastMessage,
   errorMessage,
   onDismissToast,
@@ -158,8 +153,8 @@ export function Layout({
           })}
         </nav>
 
-        {/* Admin & Pengaturan Footer */}
-        <div className="px-3 py-4 border-t border-white/10 space-y-2">
+        {/* Pengaturan Footer */}
+        <div className="px-3 py-4 border-t border-white/10">
           <button
             type="button"
             onClick={() => onNavigate('pengaturan')}
@@ -174,24 +169,6 @@ export function Layout({
               Pengaturan
             </span>
           </button>
-
-          <div className="px-3.5 pt-2 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-[11px] text-slate-300">Administrator</div>
-              <div className="text-xs font-medium text-white truncate">
-                {adminEmail}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onSignOut}
-              title="Keluar"
-              aria-label="Keluar dari akun administrator"
-              className="p-2 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       </aside>
 
@@ -225,17 +202,6 @@ export function Layout({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Mobile Sign Out button */}
-            <button
-              type="button"
-              onClick={onSignOut}
-              aria-label="Keluar"
-              className="lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-600 hover:bg-[#F4F7FB]"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
         </header>
 
         {/* Page Viewport */}

@@ -813,8 +813,8 @@ export function ScanQrPage({
               <span className="font-mono">
                 {savedNotification.nomorTeleponId}
               </span>{' '}
-              · UID Admin:{' '}
-              <span className="font-mono">{savedNotification.createdByUid}</span>
+              · Petugas:{' '}
+              <span className="font-medium">{savedNotification.petugas}</span>
               {savedNotification.keterangan
                 ? ` · Ket: ${savedNotification.keterangan}`
                 : ''}
@@ -1481,7 +1481,7 @@ export function ScanQrPage({
 
                   <div>
                     <span className="block text-xs font-medium text-slate-700 mb-1.5">
-                      UID Admin Pencatat
+                      ID Operator
                     </span>
                     <div className="h-11 px-3.5 rounded-[12px] border border-slate-200 bg-[#F4F7FB] flex items-center font-mono text-xs text-slate-600 truncate">
                       {adminUid}
