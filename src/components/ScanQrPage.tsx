@@ -35,6 +35,7 @@ import {
 
 interface ScanQrPageProps {
   wbpList: WbpRecord[];
+  nomorTeleponList: NomorTeleponRecord[];
   petugasList: string[];
   adminUid: string;
   onAddNomorTelepon: (
@@ -80,6 +81,7 @@ function isValidPhoneFormat(raw: string): boolean {
 
 export function ScanQrPage({
   wbpList,
+  nomorTeleponList,
   petugasList,
   adminUid,
   onAddNomorTelepon,
@@ -181,6 +183,21 @@ export function ScanQrPage({
     };
   }, []);
 
+  useEffect(() => {
+    if (!selectedWbp) return;
+    const syncedPhones = nomorTeleponList.filter(
+      (p) => p.wbpId === selectedWbp.id
+    );
+    if (syncedPhones.length > 0) {
+      setAllPhones((prev) => {
+        const byId = new Map<string, NomorTeleponRecord>();
+        prev.forEach((p) => byId.set(p.id, p));
+        syncedPhones.forEach((p) => byId.set(p.id, p));
+        return Array.from(byId.values());
+      });
+    }
+  }, [nomorTeleponList, selectedWbp]);
+
   const resetManualPhoneInputs = () => {
     setManualPhoneNumber('');
     setManualPhoneOwner('');
@@ -197,11 +214,51 @@ export function ScanQrPage({
     if (!cleanId) return;
 
     scanPausedRef.current = true;
-    setLookupLoading(true);
     setLookupError(null);
     setSubmitError(null);
     setManualPhoneError(null);
 
+    // 1. Instant 0ms lookup from live Firestore onSnapshot cache
+    const cleanLower = cleanId.toLowerCase();
+    const cachedWbp = wbpList.find(
+      (w) =>
+        w.id === cleanId ||
+        w.id.toLowerCase() === cleanLower ||
+        w.noRegistrasi === cleanId ||
+        w.noRegistrasi.toLowerCase() === cleanLower
+    );
+
+    if (cachedWbp) {
+      const cachedPhones = nomorTeleponList.filter(
+        (p) => p.wbpId === cachedWbp.id
+      );
+      const cachedActivePhones = cachedPhones.filter((p) => p.aktif);
+
+      setSelectedWbp(cachedWbp);
+      setAllPhones(cachedPhones);
+
+      if (preferPhoneId) {
+        const preferred =
+          cachedActivePhones.find((p) => p.id === preferPhoneId) ?? null;
+        setSelectedPhone(preferred);
+      } else if (cachedActivePhones.length === 1) {
+        setSelectedPhone(cachedActivePhones[0]);
+      } else {
+        setSelectedPhone(null);
+      }
+
+      setScanStep('identity');
+      setSavedNotification(null);
+      setKeterangan('');
+      if (!preferPhoneId) {
+        resetManualPhoneInputs();
+      }
+      setLookupLoading(false);
+      return;
+    }
+
+    // 2. Fallback parallel network fetch if WBP is not yet in local snapshot
+    setLookupLoading(true);
     try {
       const result = await lookupWbpInFirestoreById(cleanId);
       if (!result) {
@@ -218,7 +275,6 @@ export function ScanQrPage({
       setSelectedWbp(result.wbp);
       setAllPhones(result.allPhones);
 
-      // Select preferred phone if provided, or auto-select if exactly 1 active phone exists
       if (preferPhoneId) {
         const preferred =
           result.activePhones.find((p) => p.id === preferPhoneId) ?? null;
@@ -312,7 +368,7 @@ export function ScanQrPage({
         return;
       }
 
-      const maxDim = 720;
+      const maxDim = 480;
       const scale = rawW > maxDim ? maxDim / rawW : 1;
       const width = Math.max(1, Math.round(rawW * scale));
       const height = Math.max(1, Math.round(rawH * scale));
@@ -330,7 +386,7 @@ export function ScanQrPage({
       if (code && code.data) {
         void handleQrDetected(code.data);
       }
-    }, 220);
+    }, 120);
   };
 
   const startCamera = async (overrideMode?: 'environment' | 'user') => {
@@ -597,8 +653,20 @@ export function ScanQrPage({
         hubungan: resolvedHubungan,
         aktif: true,
       });
+      const newPhoneRecord: NomorTeleponRecord = {
+        id: createdId,
+        wbpId: selectedWbp.id,
+        noRegistrasiWbp: selectedWbp.noRegistrasi || selectedWbp.id,
+        namaWbp: selectedWbp.nama,
+        nomorTelepon: trimmedPhone,
+        namaPenerima: trimmedOwner,
+        hubungan: resolvedHubungan,
+        aktif: true,
+        createdByUid: adminUid,
+      };
+      setAllPhones((prev) => [...prev, newPhoneRecord]);
+      setSelectedPhone(newPhoneRecord);
       resetManualPhoneInputs();
-      await loadWbpFromFirestore(selectedWbp.id, createdId);
     } catch (err) {
       setManualPhoneError(
         err instanceof Error
@@ -667,19 +735,21 @@ export function ScanQrPage({
           hubungan: resolvedHubungan,
           aktif: true,
         });
+        const newPhoneRecord: NomorTeleponRecord = {
+          id: createdId,
+          wbpId: selectedWbp.id,
+          noRegistrasiWbp: selectedWbp.noRegistrasi || selectedWbp.id,
+          namaWbp: selectedWbp.nama,
+          nomorTelepon: trimmedPhone,
+          namaPenerima: trimmedOwner,
+          hubungan: resolvedHubungan,
+          aktif: true,
+          createdByUid: adminUid,
+        };
         resetManualPhoneInputs();
-        const refreshed = await lookupWbpInFirestoreById(selectedWbp.id);
-        if (refreshed) {
-          setAllPhones(refreshed.allPhones);
-          const createdPhone =
-            refreshed.activePhones.find((p) => p.id === createdId) ??
-            refreshed.activePhones[0] ??
-            null;
-          setSelectedPhone(createdPhone);
-          if (createdPhone) {
-            setScanStep('record');
-          }
-        }
+        setAllPhones((prev) => [...prev, newPhoneRecord]);
+        setSelectedPhone(newPhoneRecord);
+        setScanStep('record');
       } catch (err) {
         setManualPhoneError(
           err instanceof Error

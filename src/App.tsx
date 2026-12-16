@@ -90,7 +90,7 @@ function WartelsusAppContent() {
     const wbpQuery = query(
       collection(db, 'wbp'),
       orderBy('nama', 'asc'),
-      limit(150)
+      limit(500)
     );
     const unsubWbp = onSnapshot(
       wbpQuery,
@@ -124,7 +124,7 @@ function WartelsusAppContent() {
     const nomorQuery = query(
       collection(db, 'nomor_telepon'),
       orderBy('namaWbp', 'asc'),
-      limit(300)
+      limit(1000)
     );
     const unsubNomor = onSnapshot(
       nomorQuery,
@@ -378,6 +378,7 @@ function WartelsusAppContent() {
       {activePage === 'scan' && (
         <ScanQrPage
           wbpList={wbpList}
+          nomorTeleponList={nomorTeleponList}
           petugasList={pengaturan.daftarPetugas}
           adminUid="operator-wartelsus"
           onAddNomorTelepon={handleAddNomorTelepon}

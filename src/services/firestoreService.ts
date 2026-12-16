@@ -300,13 +300,25 @@ export async function lookupWbpInFirestoreById(
   if (!candidate) return null;
 
   let wbp: WbpRecord | null = null;
+  let prefetchedPhones: NomorTeleponRecord[] | null = null;
   const validDocId = /^[a-zA-Z0-9_-]{1,64}$/.test(candidate);
 
   if (validDocId) {
     try {
-      const snap = await getDoc(doc(db, 'wbp', candidate));
+      const [snap, phonesSnap] = await Promise.all([
+        getDoc(doc(db, 'wbp', candidate)),
+        getDocs(
+          query(
+            collection(db, 'nomor_telepon'),
+            where('wbpId', '==', candidate)
+          )
+        ),
+      ]);
       if (snap.exists()) {
         wbp = mapWbpDoc(snap.id, snap.data());
+        prefetchedPhones = phonesSnap.docs.map((d) =>
+          mapNomorDoc(d.id, d.data())
+        );
       }
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, `wbp/${candidate}`);
@@ -329,6 +341,16 @@ export async function lookupWbpInFirestoreById(
   }
 
   if (!wbp) return null;
+
+  if (prefetchedPhones !== null) {
+    const activePhones = prefetchedPhones.filter((p) => p.aktif);
+    return {
+      wbp,
+      allPhones: prefetchedPhones,
+      activePhones,
+      totalRegisteredPhones: prefetchedPhones.length,
+    };
+  }
 
   try {
     const phonesSnap = await getDocs(
