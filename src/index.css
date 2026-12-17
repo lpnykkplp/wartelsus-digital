@@ -71,6 +71,9 @@
     size: auto;
     margin: 12mm;
   }
+  html {
+    font-size: 100% !important;
+  }
   body {
     background-color: #FFFFFF !important;
     color: #2F3E46 !important;

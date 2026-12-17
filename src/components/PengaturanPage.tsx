@@ -5,21 +5,36 @@ import {
   Trash2,
   ShieldCheck,
   Database,
+  SlidersHorizontal,
+  Minus,
+  RotateCcw,
 } from 'lucide-react';
 import { PengaturanRecord } from '../types';
 
 interface PengaturanPageProps {
   pengaturan: PengaturanRecord;
   hasAnyData: boolean;
+  pageScale: number;
+  onChangePageScale: (scale: number) => void;
   onSavePengaturan: (
     payload: Omit<PengaturanRecord, 'updatedByUid'>
   ) => Promise<void>;
   onSeedInitialData: () => Promise<void>;
 }
 
+const SCALE_PRESETS = [
+  { value: 85, label: '85%' },
+  { value: 90, label: '90%' },
+  { value: 100, label: '100%' },
+  { value: 110, label: '110%' },
+  { value: 120, label: '120%' },
+];
+
 export function PengaturanPage({
   pengaturan,
   hasAnyData,
+  pageScale,
+  onChangePageScale,
   onSavePengaturan,
   onSeedInitialData,
 }: PengaturanPageProps) {
@@ -209,8 +224,101 @@ export function PengaturanPage({
         </form>
       </section>
 
-      {/* Informasi Sistem & Seed Card */}
+      {/* Skala Halaman, Informasi Sistem & Seed Card */}
       <section className="lg:col-span-5 space-y-5">
+        <div className="mindora-card rounded-[24px] p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-[14px] bg-[#E7F0ED] text-[#5E8B7E] flex items-center justify-center shrink-0">
+                <SlidersHorizontal className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-[#2F3E46]">
+                  Skala Tampilan Halaman
+                </h2>
+                <p className="mt-0.5 text-xs text-[#6B7B76]">
+                  Atur besar kecil tampilan aplikasi pada perangkat ini (80%–125%).
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-[#E7F0ED] text-[#2E5247] text-xs font-bold tabular-nums shrink-0">
+              {pageScale}%
+            </span>
+          </div>
+
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onChangePageScale(pageScale - 5)}
+                disabled={pageScale <= 80}
+                aria-label="Perkecil skala halaman"
+                className="w-10 h-10 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] disabled:opacity-40 text-[#2F3E46] flex items-center justify-center shrink-0 transition-colors"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+
+              <input
+                type="range"
+                min={80}
+                max={125}
+                step={5}
+                value={pageScale}
+                onChange={(e) => onChangePageScale(Number(e.target.value))}
+                aria-label="Pengatur skala tampilan halaman"
+                className="flex-1 h-2 bg-[#E9EFED] rounded-full appearance-none cursor-pointer accent-[#5E8B7E]"
+              />
+
+              <button
+                type="button"
+                onClick={() => onChangePageScale(pageScale + 5)}
+                disabled={pageScale >= 125}
+                aria-label="Perbesar skala halaman"
+                className="w-10 h-10 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] disabled:opacity-40 text-[#2F3E46] flex items-center justify-center shrink-0 transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {SCALE_PRESETS.map((preset) => {
+                const isActive = pageScale === preset.value;
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => onChangePageScale(preset.value)}
+                    className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-medium tabular-nums transition-colors ${
+                      isActive
+                        ? 'bg-[#5E8B7E] text-white shadow-xs'
+                        : 'bg-[#F1F5F4] hover:bg-[#E7F0ED] text-[#52635E] hover:text-[#2F3E46]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+
+              {pageScale !== 100 && (
+                <button
+                  type="button"
+                  onClick={() => onChangePageScale(100)}
+                  className="ml-auto min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] text-xs font-medium text-[#2F3E46] transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#5E8B7E]" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-[16px] bg-[#F8FAFA] border border-[#E2E8E6] flex items-center justify-between gap-3 text-xs">
+            <span className="text-[#52635E]">
+              Skala diterapkan otomatis di perangkat ini tanpa memengaruhi hasil cetak.
+            </span>
+          </div>
+        </div>
+
         <div className="mindora-card rounded-[24px] p-5 sm:p-6 space-y-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-[14px] bg-[#2F3E46] text-[#A7C7E7] flex items-center justify-center shrink-0">

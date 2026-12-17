@@ -51,11 +51,33 @@ const DEFAULT_PENGATURAN: PengaturanRecord = {
   adminEmail: 'petugas@wartelsus.local',
 };
 
+const PAGE_SCALE_STORAGE_KEY = 'wartelsus_page_scale';
+const MIN_PAGE_SCALE = 80;
+const MAX_PAGE_SCALE = 125;
+
+function clampPageScale(value: number): number {
+  if (!Number.isFinite(value)) return 100;
+  return Math.min(MAX_PAGE_SCALE, Math.max(MIN_PAGE_SCALE, Math.round(value)));
+}
+
+function getInitialPageScale(): number {
+  try {
+    const saved = localStorage.getItem(PAGE_SCALE_STORAGE_KEY);
+    if (saved !== null) {
+      return clampPageScale(Number(saved));
+    }
+  } catch {
+    // Ignore storage read failures
+  }
+  return 100;
+}
+
 function WartelsusAppContent() {
   const [activePage, setActivePage] = useState<NavPage>('menu');
   const [selectedKartuWbpId, setSelectedKartuWbpId] = useState<string | null>(
     null
   );
+  const [pageScale, setPageScale] = useState<number>(getInitialPageScale);
 
   const [wbpList, setWbpList] = useState<WbpRecord[]>([]);
   const [nomorTeleponList, setNomorTeleponList] = useState<
@@ -75,6 +97,20 @@ function WartelsusAppContent() {
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 4500);
+  };
+
+  useEffect(() => {
+    const safeScale = clampPageScale(pageScale);
+    document.documentElement.style.fontSize = `${safeScale}%`;
+    try {
+      localStorage.setItem(PAGE_SCALE_STORAGE_KEY, String(safeScale));
+    } catch {
+      // Ignore storage write failures
+    }
+  }, [pageScale]);
+
+  const handleChangePageScale = (nextScale: number) => {
+    setPageScale(clampPageScale(nextScale));
   };
 
   useEffect(() => {
@@ -433,6 +469,8 @@ function WartelsusAppContent() {
         <PengaturanPage
           pengaturan={pengaturan}
           hasAnyData={wbpList.length > 0 || transaksiList.length > 0}
+          pageScale={pageScale}
+          onChangePageScale={handleChangePageScale}
           onSavePengaturan={handleSavePengaturan}
           onSeedInitialData={handleSeedInitialData}
         />

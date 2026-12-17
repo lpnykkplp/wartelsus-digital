@@ -215,6 +215,21 @@ export function Layout({
               </p>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('pengaturan')}
+            aria-label="Pengaturan"
+            title="Pengaturan"
+            aria-current={activePage === 'pengaturan' ? 'page' : undefined}
+            className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+              activePage === 'pengaturan'
+                ? 'bg-[#2F3E46] border-[#2F3E46] text-[#A7C7E7] shadow-[0_4px_14px_rgba(47,62,70,0.18)]'
+                : 'border-[#D5DFDC] bg-white hover:bg-[#E7F0ED] text-[#5E8B7E] shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
+            }`}
+          >
+            <Settings className="w-[18px] h-[18px]" />
+          </button>
         </header>
 
         {/* Page Viewport */}
