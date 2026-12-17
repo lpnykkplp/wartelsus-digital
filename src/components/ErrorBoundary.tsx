@@ -30,23 +30,23 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-[12px] p-6 space-y-4">
-            <div className="w-11 h-11 rounded-[12px] bg-rose-50 text-rose-700 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F1F5F4] flex items-center justify-center p-4">
+          <div className="max-w-md w-full mindora-card rounded-[24px] p-6 space-y-4">
+            <div className="w-11 h-11 rounded-[14px] bg-[#FAEBEE] text-[#9E4F5E] flex items-center justify-center">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base font-semibold text-[#173B59]">
+              <h1 className="text-base font-semibold text-[#2F3E46]">
                 Terjadi Gangguan Koneksi atau Otorisasi
               </h1>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-1.5 text-sm text-[#52635E] leading-relaxed">
                 {this.state.message}
               </p>
             </div>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-[#173B59] hover:bg-[#102A40] text-white text-sm font-medium transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#2F3E46] hover:bg-[#5E8B7E] text-white text-sm font-medium transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Muat Ulang Aplikasi</span>

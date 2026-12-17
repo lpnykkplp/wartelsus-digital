@@ -90,19 +90,19 @@ export function Layout({
   const currentTitle = PAGE_TITLES[activePage];
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-[#0F172A] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F1F5F4] text-[#2F3E46] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#173B59] text-white border-r border-[#102A40] z-30">
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 bg-white border-r border-[#E2E8E6] z-30">
         {/* Brand Header */}
-        <div className="h-16 px-5 flex items-center gap-3 border-b border-white/10 shrink-0">
-          <div className="w-9 h-9 rounded-[12px] bg-[#2563EB] flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-white" />
+        <div className="h-20 px-5 flex items-center gap-3 border-b border-[#E2E8E6] shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#E7F0ED] text-[#5E8B7E] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-bold tracking-tight text-white whitespace-nowrap truncate">
+            <div className="text-sm font-bold tracking-tight text-[#2F3E46] whitespace-nowrap truncate">
               WARTELSUS DIGITAL
             </div>
-            <div className="text-[11px] text-slate-300 whitespace-nowrap truncate">
+            <div className="text-[11px] text-[#6B7B76] whitespace-nowrap truncate">
               {namaInstansi}
             </div>
           </div>
@@ -111,24 +111,28 @@ export function Layout({
         {/* Navigation Links */}
         <nav
           aria-label="Navigasi utama"
-          className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto"
+          className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto"
         >
           <button
             type="button"
             onClick={() => onNavigate('menu')}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#173B59] ${
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E8B7E] ${
               activePage === 'menu'
-                ? 'bg-[#2563EB] text-white font-semibold'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white font-medium'
+                ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
+                : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
             }`}
           >
-            <Home className="w-[18px] h-[18px] shrink-0" />
+            <Home
+              className={`w-[18px] h-[18px] shrink-0 ${
+                activePage === 'menu' ? 'text-[#A7C7E7]' : 'text-[#5E8B7E]'
+              }`}
+            />
             <span className="text-sm whitespace-nowrap truncate">
               Menu Utama
             </span>
           </button>
 
-          <div className="my-2 border-t border-white/10" />
+          <div className="my-2.5 mx-2 border-t border-[#E2E8E6]" />
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -138,13 +142,17 @@ export function Layout({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#173B59] ${
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E8B7E] ${
                   isActive
-                    ? 'bg-[#2563EB] text-white font-semibold'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white font-medium'
+                    ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
+                    : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
                 }`}
               >
-                <Icon className="w-[18px] h-[18px] shrink-0" />
+                <Icon
+                  className={`w-[18px] h-[18px] shrink-0 ${
+                    isActive ? 'text-[#A7C7E7]' : 'text-[#5E8B7E]'
+                  }`}
+                />
                 <span className="text-sm whitespace-nowrap truncate">
                   {item.label}
                 </span>
@@ -154,17 +162,23 @@ export function Layout({
         </nav>
 
         {/* Pengaturan Footer */}
-        <div className="px-3 py-4 border-t border-white/10">
+        <div className="px-3.5 py-4 border-t border-[#E2E8E6]">
           <button
             type="button"
             onClick={() => onNavigate('pengaturan')}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[12px] text-left transition-colors ${
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 ${
               activePage === 'pengaturan'
-                ? 'bg-[#2563EB] text-white font-semibold'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white font-medium'
+                ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
+                : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
             }`}
           >
-            <Settings className="w-[18px] h-[18px] shrink-0" />
+            <Settings
+              className={`w-[18px] h-[18px] shrink-0 ${
+                activePage === 'pengaturan'
+                  ? 'text-[#A7C7E7]'
+                  : 'text-[#5E8B7E]'
+              }`}
+            />
             <span className="text-sm whitespace-nowrap truncate">
               Pengaturan
             </span>
@@ -173,9 +187,9 @@ export function Layout({
       </aside>
 
       {/* Main Content Wrapper */}
-      <div className="flex-1 lg:pl-64 print:pl-0 flex flex-col min-w-0">
-        {/* Top Bar (Desktop + Mobile) */}
-        <header className="no-print sticky top-0 z-20 h-13 lg:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div className="flex-1 lg:pl-68 print:pl-0 flex flex-col min-w-0">
+        {/* Top Bar (Glass Effect matching reference sheet) */}
+        <header className="no-print sticky top-0 z-20 h-14 lg:h-16 mindora-glass px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile Menu / Brand Button */}
             {activePage !== 'menu' ? (
@@ -183,25 +197,24 @@ export function Layout({
                 type="button"
                 onClick={() => onNavigate('menu')}
                 aria-label="Kembali ke menu utama"
-                className="lg:hidden min-h-[40px] min-w-[40px] rounded-[10px] border border-slate-200 bg-white hover:bg-[#F4F7FB] text-[#173B59] flex items-center justify-center shrink-0"
+                className="lg:hidden min-h-[40px] min-w-[40px] rounded-full border border-[#E2E8E6] bg-white hover:bg-[#F1F5F4] text-[#2F3E46] shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex items-center justify-center shrink-0 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             ) : (
-              <div className="lg:hidden w-8 h-8 rounded-[10px] bg-[#173B59] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-white" />
+              <div className="lg:hidden w-9 h-9 rounded-full bg-[#2F3E46] text-white flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4" />
               </div>
             )}
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base lg:text-lg font-semibold text-[#173B59] truncate">
+              <h1 className="text-sm sm:text-base lg:text-lg font-semibold text-[#2F3E46] truncate">
                 {currentTitle}
               </h1>
-              <p className="hidden sm:block text-xs text-slate-500 truncate">
+              <p className="hidden sm:block text-xs text-[#6B7B76] truncate">
                 Wartelsus Digital · {namaInstansi}
               </p>
             </div>
           </div>
-
         </header>
 
         {/* Page Viewport */}
@@ -210,17 +223,17 @@ export function Layout({
           {toastMessage && (
             <div
               role="status"
-              className="no-print p-3.5 rounded-[12px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between gap-3"
+              className="no-print px-4 py-3.5 rounded-[16px] bg-[#E7F0ED] border border-[#C3DAD2] text-[#234239] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#5E8B7E] shrink-0" />
                 <span className="font-medium">{toastMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissToast}
                 aria-label="Tutup notifikasi"
-                className="p-1 rounded-[8px] text-emerald-700 hover:bg-emerald-100 shrink-0"
+                className="p-1.5 rounded-full text-[#4C7569] hover:bg-[#5E8B7E]/15 shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -230,17 +243,17 @@ export function Layout({
           {errorMessage && (
             <div
               role="alert"
-              className="no-print p-3.5 rounded-[12px] bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex items-center justify-between gap-3"
+              className="no-print px-4 py-3.5 rounded-[16px] bg-[#FAEBEE] border border-[#E8AEB7] text-[#78313D] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[#B55B6A] shrink-0" />
                 <span>{errorMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissError}
                 aria-label="Tutup pesan kesalahan"
-                className="p-1 rounded-[8px] text-rose-700 hover:bg-rose-100 shrink-0"
+                className="p-1.5 rounded-full text-[#9B4957] hover:bg-[#E8AEB7]/30 shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
