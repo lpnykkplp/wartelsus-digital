@@ -14,7 +14,7 @@ export const auth = getAuth(app);
 // Startup Firestore connection validation
 async function testConnection() {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'pengaturan', 'umum'));
   } catch (error) {
     if (
       error instanceof Error &&

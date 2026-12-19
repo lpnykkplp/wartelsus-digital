@@ -3,7 +3,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   Printer,
   Search,
-  ShieldCheck,
   Layers,
   Download,
   FileDown,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import { BLOK_LIST } from '../data/mockData';
 import { BlokType, WbpRecord } from '../types';
-import { exportKartuQrPdf } from '../utils/pdfExport';
 
 interface KartuQrPageProps {
   wbpList: WbpRecord[];
@@ -123,6 +121,7 @@ export function KartuQrPage({
     setExportingPdf(true);
     setPrintNotice(null);
     try {
+      const { exportKartuQrPdf } = await import('../utils/pdfExport');
       await exportKartuQrPdf(cardsToRender, namaInstansi);
       setPrintNotice(
         `File PDF untuk ${cardsToRender.length} Kartu QR berhasil dibuat dan diunduh.`
@@ -153,6 +152,7 @@ export function KartuQrPage({
     if (inIframe) {
       setExportingPdf(true);
       try {
+        const { exportKartuQrPdf } = await import('../utils/pdfExport');
         await exportKartuQrPdf(cardsToRender, namaInstansi);
         setPrintNotice(
           'Pratinjau iframe membatasi dialog cetak browser; file PDF Kartu QR siap cetak telah otomatis diunduh.'
@@ -182,20 +182,20 @@ export function KartuQrPage({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Toolbar: Search, Blok Filter, View Mode & Print/PDF */}
-      <section className="no-print mindora-card rounded-[24px] p-4 sm:p-5 space-y-4">
+      <section className="no-print swiss-panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row gap-3 flex-1">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#84948F] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari WBP untuk kartu QR..."
                 aria-label="Cari WBP untuk kartu QR"
-                className="w-full h-11 pl-11 pr-4 rounded-full border border-[#D5DFDC] bg-white text-sm text-[#2F3E46] placeholder:text-[#84948F] focus:outline-none focus:border-[#5E8B7E] focus:ring-2 focus:ring-[#5E8B7E]/20 transition-colors"
+                className="w-full h-11 pl-10 pr-4 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
               />
             </div>
 
@@ -205,7 +205,7 @@ export function KartuQrPage({
               onChange={(e) =>
                 setFilterBlok(e.target.value as 'Semua' | BlokType)
               }
-              className="h-11 px-4 rounded-full border border-[#D5DFDC] bg-white text-sm text-[#2F3E46] focus:outline-none focus:border-[#5E8B7E] focus:ring-2 focus:ring-[#5E8B7E]/20 transition-colors"
+              className="h-11 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
             >
               <option value="Semua">Semua Blok (A–E)</option>
               {BLOK_LIST.map((b) => (
@@ -217,14 +217,14 @@ export function KartuQrPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex p-1 bg-[#F1F5F4] border border-[#E2E8E6] rounded-full">
+            <div className="inline-flex p-0.5 bg-[#F3F2EE] border border-[#D4D4CF] rounded-[2px]">
               <button
                 type="button"
                 onClick={() => setSelectionMode('selected')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap tabular-nums ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap tabular-nums ${
                   selectionMode === 'selected'
-                    ? 'bg-[#5E8B7E] text-white shadow-xs'
-                    : 'text-[#52635E] hover:text-[#2F3E46]'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#404040] hover:text-[#111111]'
                 }`}
               >
                 WBP Terpilih ({selectedWbpList.length})
@@ -232,10 +232,10 @@ export function KartuQrPage({
               <button
                 type="button"
                 onClick={() => setSelectionMode('all')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors whitespace-nowrap tabular-nums ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap tabular-nums ${
                   selectionMode === 'all'
-                    ? 'bg-[#5E8B7E] text-white shadow-xs'
-                    : 'text-[#52635E] hover:text-[#2F3E46]'
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#404040] hover:text-[#111111]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -247,9 +247,9 @@ export function KartuQrPage({
               <button
                 type="button"
                 onClick={() => handleDownloadQrSvg(cardsToRender[0].id)}
-                className="h-11 inline-flex items-center gap-2 px-4 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] text-[#2F3E46] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
               >
-                <Download className="w-4 h-4 text-[#5E8B7E]" />
+                <Download className="w-4 h-4" />
                 <span>Unduh QR</span>
               </button>
             )}
@@ -258,9 +258,9 @@ export function KartuQrPage({
               type="button"
               onClick={() => void handleSavePdf()}
               disabled={cardsToRender.length === 0 || exportingPdf}
-              className="h-11 inline-flex items-center gap-2 px-4 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] disabled:opacity-50 text-[#2F3E46] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+              className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] disabled:opacity-50 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
             >
-              <FileDown className="w-4 h-4 text-[#5E8B7E]" />
+              <FileDown className="w-4 h-4" />
               <span>{exportingPdf ? 'Membuat PDF...' : 'Simpan PDF'}</span>
             </button>
 
@@ -268,7 +268,7 @@ export function KartuQrPage({
               type="button"
               onClick={() => void handlePrint()}
               disabled={cardsToRender.length === 0 || exportingPdf}
-              className="h-11 inline-flex items-center gap-2 px-5 rounded-full bg-[#2F3E46] hover:bg-[#5E8B7E] active:bg-[#233037] disabled:bg-[#EAEEED] disabled:text-[#9FA9A6] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+              className="h-11 inline-flex items-center gap-2 px-5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak Kartu QR</span>
@@ -276,7 +276,7 @@ export function KartuQrPage({
           </div>
         </div>
 
-        <p className="text-xs text-[#6B7B76]">
+        <p className="text-xs text-[#5C5C5C] pt-3 border-t border-[#E8E8E4]">
           Centang satu atau beberapa WBP di daftar untuk mencetak kartu QR
           pilihan tanpa harus memilih semua WBP. Setiap QR hanya menyimpan ID
           unik permanen WBP.
@@ -285,17 +285,17 @@ export function KartuQrPage({
         {printNotice && (
           <div
             role="status"
-            className="p-3.5 rounded-[16px] bg-[#E7F0ED] border border-[#C3DAD2] text-[#234239] text-xs flex items-center justify-between gap-3"
+            className="p-3.5 bg-[#EEF5F1] border border-[#BBD6C6] text-[#165B38] text-xs flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#5E8B7E] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{printNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setPrintNotice(null)}
               aria-label="Tutup pemberitahuan cetak"
-              className="p-1.5 rounded-full text-[#2E5247] hover:bg-[#D5E6E0] transition-colors"
+              className="p-1.5 rounded-[2px] text-[#165B38] hover:bg-[#165B38]/10 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -304,15 +304,15 @@ export function KartuQrPage({
       </section>
 
       {/* Main Split: Selector List + Printable Card Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 print:block gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 print:block gap-6 items-start">
         {/* WBP Multi-Select List (hidden when printing) */}
-        <section className="no-print lg:col-span-5 mindora-card rounded-[24px] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E8EFED] flex flex-wrap items-center justify-between gap-2">
+        <section className="no-print lg:col-span-5 swiss-panel overflow-hidden">
+          <div className="px-5 py-4 border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-[#2F3E46]">
+              <h2 className="font-editorial text-xl font-semibold text-[#111111] leading-tight">
                 Pilih Warga Binaan
               </h2>
-              <p className="text-[11px] text-[#6B7B76] tabular-nums">
+              <p className="text-[11px] font-mono text-[#5C5C5C] tabular-nums mt-0.5">
                 {selectedWbpList.length} dipilih · {filteredWbp.length} WBP
                 tampil
               </p>
@@ -322,7 +322,7 @@ export function KartuQrPage({
                 type="button"
                 onClick={handleSelectAllFiltered}
                 disabled={filteredWbp.length === 0}
-                className="min-h-[36px] px-3 py-1 rounded-full border border-[#C3DAD2] bg-[#E7F0ED] hover:bg-[#5E8B7E] hover:text-white disabled:opacity-40 text-xs font-medium text-[#2E5247] whitespace-nowrap transition-colors"
+                className="min-h-[34px] px-3 py-1 rounded-[2px] border border-[#111111] bg-[#111111] hover:bg-[#C92A2A] hover:border-[#C92A2A] disabled:opacity-40 text-xs font-medium text-white whitespace-nowrap transition-colors"
               >
                 {allFilteredSelected ? 'Batal Tampil' : 'Pilih Semua'}
               </button>
@@ -330,7 +330,7 @@ export function KartuQrPage({
                 type="button"
                 onClick={handleClearSelection}
                 disabled={selectedIds.length === 0}
-                className="min-h-[36px] px-3 py-1 rounded-full border border-[#D5DFDC] bg-white hover:bg-[#F1F5F4] disabled:opacity-40 text-xs font-medium text-[#52635E] whitespace-nowrap transition-colors"
+                className="min-h-[34px] px-3 py-1 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 text-xs font-medium text-[#404040] whitespace-nowrap transition-colors"
               >
                 Kosongkan
               </button>
@@ -338,11 +338,11 @@ export function KartuQrPage({
           </div>
 
           {filteredWbp.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#6B7B76]">
+            <div className="p-8 text-center text-xs text-[#5C5C5C]">
               Tidak ada WBP ditemukan.
             </div>
           ) : (
-            <div className="divide-y divide-[#E8EFED] max-h-[460px] overflow-y-auto">
+            <div className="divide-y divide-[#E8E8E4] max-h-[480px] overflow-y-auto">
               {filteredWbp.map((w) => {
                 const isSelected = selectedIdSet.has(w.id);
                 return (
@@ -352,33 +352,31 @@ export function KartuQrPage({
                     role="checkbox"
                     aria-checked={isSelected}
                     onClick={() => handleToggleSelectWbp(w.id)}
-                    className={`w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors ${
-                      isSelected
-                        ? 'bg-[#E7F0ED]/70'
-                        : 'hover:bg-[#F8FAFA]'
+                    className={`w-full min-h-[58px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors ${
+                      isSelected ? 'bg-[#F3F2EE]' : 'bg-white hover:bg-[#FAFAF8]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
                         aria-hidden="true"
-                        className={`w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-4 h-4 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
-                            ? 'bg-[#5E8B7E] border-[#5E8B7E] text-white'
-                            : 'bg-white border-[#C8D5D1]'
+                            ? 'bg-[#C92A2A] border-[#C92A2A] text-white'
+                            : 'bg-white border-[#999994]'
                         }`}
                       >
-                        {isSelected && <Check className="w-3.5 h-3.5" />}
+                        {isSelected && <Check className="w-3 h-3" />}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-[#2F3E46] truncate">
+                        <div className="text-sm font-medium text-[#111111] truncate">
                           {w.nama}
                         </div>
-                        <div className="text-xs text-[#6B7B76] font-mono tabular-nums truncate">
+                        <div className="text-xs text-[#5C5C5C] font-mono tabular-nums truncate">
                           {w.noRegistrasi} · Blok {w.blok} / {w.kamar}
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-mono text-[#52635E] tabular-nums shrink-0">
+                    <span className="text-xs font-mono text-[#404040] tabular-nums shrink-0">
                       {w.id}
                     </span>
                   </button>
@@ -391,7 +389,7 @@ export function KartuQrPage({
         {/* Card Preview Area */}
         <section className="lg:col-span-7 print:w-full space-y-3">
           {cardsToRender.length > 0 && (
-            <div className="no-print flex items-center justify-between text-xs text-[#6B7B76] px-1">
+            <div className="no-print flex items-center justify-between text-xs font-mono text-[#5C5C5C]">
               <span className="tabular-nums">
                 Pratinjau {cardsToRender.length} Kartu QR siap cetak / ekspor
                 PDF
@@ -400,7 +398,7 @@ export function KartuQrPage({
           )}
 
           {cardsToRender.length === 0 ? (
-            <div className="mindora-card rounded-[24px] p-10 text-center text-sm text-[#6B7B76]">
+            <div className="swiss-panel p-10 text-center text-sm text-[#5C5C5C]">
               Centang satu atau beberapa WBP di daftar untuk menampilkan
               pratinjau Kartu QR.
             </div>
@@ -415,75 +413,70 @@ export function KartuQrPage({
               {cardsToRender.map((wbp) => (
                 <article
                   key={wbp.id}
-                  className="print-card mindora-card rounded-[20px] overflow-hidden"
+                  className="print-card bg-white border border-[#111111] overflow-hidden"
                 >
-                  {/* Card Institutional Header */}
-                  <div className="bg-[#2F3E46] text-white px-5 py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-[10px] bg-[#5E8B7E] flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-4 h-4 text-white" />
+                  {/* Swiss Editorial Institutional Header */}
+                  <div className="bg-[#111111] text-white px-5 py-3.5 border-b-2 border-[#C92A2A] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-editorial text-lg font-semibold leading-none tracking-tight truncate">
+                        Wartelsus Digital
                       </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold tracking-wide truncate">
-                          WARTELSUS DIGITAL
-                        </div>
-                        <div className="text-[11px] text-[#DCE6E3] truncate">
-                          Kartu Identitas Layanan Telekomunikasi
-                        </div>
+                      <div className="mt-1 text-[10px] text-[#D4D4CF] truncate">
+                        Kartu Identitas Layanan Telekomunikasi
                       </div>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-[#A7C7E7] tabular-nums shrink-0">
+                    <span className="font-mono text-xs font-semibold text-white tabular-nums shrink-0">
                       {wbp.id}
                     </span>
                   </div>
 
                   {/* Card Body */}
                   <div className="p-5 flex flex-col sm:flex-row items-center sm:items-stretch gap-5">
-                    <div className="p-3 bg-white border border-[#E2E8E6] rounded-[14px] shrink-0 flex flex-col items-center justify-center">
+                    <div className="p-2.5 bg-white border border-[#111111] shrink-0 flex flex-col items-center justify-center">
                       <QRCodeSVG
                         id={`qr-svg-${wbp.id}`}
                         value={wbp.id}
-                        size={128}
+                        size={124}
                         level="M"
-                        fgColor="#2F3E46"
+                        fgColor="#111111"
                         bgColor="#FFFFFF"
                       />
-                      <span className="mt-1.5 font-mono text-[10px] text-[#6B7B76] tabular-nums">
-                        ID: {wbp.id}
+                      <span className="mt-1.5 font-mono text-[10px] text-[#5C5C5C] tabular-nums">
+                        {wbp.id}
                       </span>
                     </div>
 
                     <div className="flex-1 min-w-0 w-full flex flex-col justify-between space-y-3 text-center sm:text-left">
                       <div>
-                        <div className="text-[11px] font-medium text-[#6B7B76]">
+                        <div className="text-[11px] text-[#5C5C5C]">
                           Nama Warga Binaan
                         </div>
-                        <h3 className="mt-0.5 text-base font-bold text-[#2F3E46] leading-snug">
+                        <h3 className="mt-0.5 font-editorial text-xl font-semibold text-[#111111] leading-tight">
                           {wbp.nama}
                         </h3>
-                        <p className="mt-0.5 font-mono text-xs text-[#52635E] tabular-nums">
-                          No. Reg: {wbp.noRegistrasi}
+                        <p className="mt-1 font-mono text-xs text-[#404040] tabular-nums">
+                          Reg: {wbp.noRegistrasi}
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E8EFED] text-xs">
+                      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#E8E8E4] text-xs">
                         <div>
-                          <div className="text-[11px] text-[#6B7B76]">
+                          <div className="text-[11px] text-[#5C5C5C]">
                             Blok / Kamar
                           </div>
-                          <div className="font-semibold text-[#2F3E46] tabular-nums">
+                          <div className="font-semibold text-[#111111] tabular-nums">
                             Blok {wbp.blok} · {wbp.kamar}
                           </div>
                         </div>
                         <div>
-                          <div className="text-[11px] text-[#6B7B76]">
+                          <div className="text-[11px] text-[#5C5C5C]">
                             Status Kartu
                           </div>
                           <div
                             className={`font-semibold ${
                               wbp.status === 'Aktif'
-                                ? 'text-[#2E5247]'
-                                : 'text-[#9E4F5E]'
+                                ? 'text-[#165B38]'
+                                : 'text-[#A61E1E]'
                             }`}
                           >
                             {wbp.status}
@@ -494,9 +487,9 @@ export function KartuQrPage({
                   </div>
 
                   {/* Card Footer */}
-                  <div className="px-5 py-2.5 bg-[#F8FAFA] border-t border-[#E2E8E6] flex items-center justify-between text-[11px] text-[#52635E]">
+                  <div className="px-5 py-2.5 bg-[#F3F2EE] border-t border-[#D4D4CF] flex items-center justify-between text-[11px] text-[#404040]">
                     <span>QR Permanen (ID Unik WBP)</span>
-                    <span className="font-mono font-medium text-[#2F3E46] tabular-nums">
+                    <span className="font-mono font-semibold text-[#111111] tabular-nums">
                       {wbp.id}
                     </span>
                   </div>

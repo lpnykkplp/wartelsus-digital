@@ -19,8 +19,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -30,7 +30,41 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'firebase-core',
+                test: /node_modules\/(@firebase\/(app|auth|component|installations|logger|util|webchannel-wrapper)|firebase\/(app|auth))/,
+              },
+              {
+                name: 'firebase-firestore',
+                test: /node_modules\/(@firebase\/firestore|firebase\/firestore)/,
+              },
+              {
+                name: 'jspdf-vendor',
+                test: /node_modules\/(jspdf|jspdf-autotable)/,
+              },
+              {
+                name: 'pdf-utils',
+                test: /node_modules\/(canvg|dompurify|rgbcolor|stackblur-canvas|svg-pathdata|fflate|fast-png|iobuffer|pako|core-js)/,
+              },
+              {
+                name: 'react-vendor',
+                test: /node_modules\/(react|react-dom|scheduler)/,
+              },
+              {
+                name: 'ui-vendor',
+                test: /node_modules\/(lucide-react|qrcode\.react|jsqr)/,
+              },
+            ],
+          },
+        },
       },
     },
     server: {

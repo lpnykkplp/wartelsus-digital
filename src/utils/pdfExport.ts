@@ -70,12 +70,12 @@ export async function exportKartuQrPdf(
   const drawPageHeader = (pageNum: number) => {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.setTextColor(23, 59, 89); // #173B59
+    doc.setTextColor(17, 17, 17); // Swiss Ink #111111
     doc.text('WARTELSUS DIGITAL — KARTU IDENTITAS QR WBP', marginX, 13);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    doc.setTextColor(100, 116, 139);
+    doc.setTextColor(92, 92, 92);
     doc.text(
       `${namaInstansi} · Halaman ${pageNum}`,
       pageW - marginX,
@@ -83,8 +83,8 @@ export async function exportKartuQrPdf(
       { align: 'right' }
     );
 
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.3);
+    doc.setDrawColor(17, 17, 17);
+    doc.setLineWidth(0.5);
     doc.line(marginX, 16.5, pageW - marginX, 16.5);
   };
 
@@ -103,16 +103,17 @@ export async function exportKartuQrPdf(
     const x = marginX + col * (cardW + colGap);
     const y = startY + row * (cardH + rowGap);
 
-    // Outer card surface & border
+    // Outer sharp Swiss card surface & ink border
     doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(203, 213, 225);
+    doc.setDrawColor(17, 17, 17);
     doc.setLineWidth(0.35);
-    doc.roundedRect(x, y, cardW, cardH, 2.5, 2.5, 'FD');
+    doc.rect(x, y, cardW, cardH, 'FD');
 
-    // Navy Header Strip
-    doc.setFillColor(23, 59, 89);
-    doc.roundedRect(x, y, cardW, 10.5, 2.5, 2.5, 'F');
-    doc.rect(x, y + 6, cardW, 4.5, 'F'); // square bottom edge of header
+    // Ink Black Header Strip + Swiss Vermilion Accent Rule
+    doc.setFillColor(17, 17, 17);
+    doc.rect(x, y, cardW, 10.5, 'F');
+    doc.setFillColor(201, 42, 42); // #C92A2A
+    doc.rect(x, y + 10.5, cardW, 0.9, 'F');
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
@@ -121,7 +122,7 @@ export async function exportKartuQrPdf(
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.5);
-    doc.setTextColor(203, 213, 225);
+    doc.setTextColor(212, 212, 207);
     doc.text('Kartu Identitas QR', x + 3.5, y + 8.3);
 
     doc.setFont('courier', 'bold');
@@ -132,10 +133,10 @@ export async function exportKartuQrPdf(
     // QR Code Image
     const qrBoxSize = 27;
     const qrX = x + 3.5;
-    const qrY = y + 13.5;
-    doc.setDrawColor(226, 232, 240);
+    const qrY = y + 14;
+    doc.setDrawColor(17, 17, 17);
     doc.setFillColor(255, 255, 255);
-    doc.roundedRect(qrX, qrY, qrBoxSize, qrBoxSize, 1.5, 1.5, 'FD');
+    doc.rect(qrX, qrY, qrBoxSize, qrBoxSize, 'FD');
 
     const svgEl = document.getElementById(`qr-svg-${wbp.id}`);
     if (svgEl instanceof SVGElement) {
@@ -154,7 +155,7 @@ export async function exportKartuQrPdf(
 
     doc.setFont('courier', 'normal');
     doc.setFontSize(6.5);
-    doc.setTextColor(100, 116, 139);
+    doc.setTextColor(92, 92, 92);
     doc.text(wbp.id, qrX + qrBoxSize / 2, qrY + qrBoxSize + 3.5, {
       align: 'center',
     });
@@ -165,24 +166,24 @@ export async function exportKartuQrPdf(
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.8);
-    doc.setTextColor(100, 116, 139);
-    doc.text('Nama Warga Binaan', infoX, y + 16);
+    doc.setTextColor(92, 92, 92);
+    doc.text('Nama Warga Binaan', infoX, y + 16.5);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.5);
-    doc.setTextColor(23, 59, 89);
+    doc.setTextColor(17, 17, 17);
     const wrappedName = doc.splitTextToSize(wbp.nama, infoW).slice(0, 2);
-    doc.text(wrappedName, infoX, y + 20.5);
+    doc.text(wrappedName, infoX, y + 21);
 
-    const regY = y + 20.5 + wrappedName.length * 4 + 1;
+    const regY = y + 21 + wrappedName.length * 4 + 1;
     doc.setFont('courier', 'normal');
     doc.setFontSize(7);
-    doc.setTextColor(71, 85, 105);
+    doc.setTextColor(64, 64, 64);
     doc.text(`Reg: ${wbp.noRegistrasi || wbp.id}`, infoX, regY);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.8);
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(17, 17, 17);
     doc.text(
       `Blok ${wbp.blok} · ${wbp.kamar || '-'}`,
       infoX,
@@ -192,21 +193,21 @@ export async function exportKartuQrPdf(
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.5);
     if (wbp.status === 'Aktif') {
-      doc.setTextColor(4, 120, 87);
+      doc.setTextColor(22, 91, 56);
     } else {
-      doc.setTextColor(190, 18, 60);
+      doc.setTextColor(166, 30, 30);
     }
     doc.text(`Status: ${wbp.status}`, infoX, y + 44);
 
     // Footer Strip
-    doc.setFillColor(244, 247, 251);
+    doc.setFillColor(243, 242, 238);
     doc.rect(x + 0.2, y + cardH - 6.5, cardW - 0.4, 6.3, 'F');
-    doc.setDrawColor(226, 232, 240);
+    doc.setDrawColor(212, 212, 207);
     doc.line(x, y + cardH - 6.5, x + cardW, y + cardH - 6.5);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.5);
-    doc.setTextColor(71, 85, 105);
+    doc.setTextColor(64, 64, 64);
     doc.text('QR Permanen (ID Unik WBP)', x + 3.5, y + cardH - 2.3);
   }
 
@@ -290,15 +291,15 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
   const pageW = doc.internal.pageSize.getWidth();
   const marginX = 14;
 
-  // Institutional Header
+  // Swiss Editorial Institutional Header
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.setTextColor(23, 59, 89);
+  doc.setTextColor(17, 17, 17);
   doc.text('WARTELSUS DIGITAL', marginX, 16);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.setTextColor(71, 85, 105);
+  doc.setTextColor(64, 64, 64);
   doc.text(`Laporan Penggunaan Wartelsus · ${input.namaInstansi}`, marginX, 22);
 
   doc.setFontSize(8.5);
@@ -313,13 +314,16 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
     32.2
   );
 
-  doc.setDrawColor(23, 59, 89);
-  doc.setLineWidth(0.6);
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.7);
   doc.line(marginX, 35.5, pageW - marginX, 35.5);
+  doc.setDrawColor(201, 42, 42);
+  doc.setLineWidth(0.6);
+  doc.line(marginX, 36.5, marginX + 36, 36.5);
 
   // Summary strip
   autoTable(doc, {
-    startY: 39,
+    startY: 40,
     margin: { left: marginX, right: marginX },
     head: [
       [
@@ -338,16 +342,17 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
       ],
     ],
     theme: 'grid',
+    styles: { lineColor: [212, 212, 207], lineWidth: 0.25 },
     headStyles: {
-      fillColor: [244, 247, 251],
-      textColor: [71, 85, 105],
+      fillColor: [243, 242, 238],
+      textColor: [64, 64, 64],
       fontStyle: 'bold',
       fontSize: 8,
     },
     bodyStyles: {
-      textColor: [23, 59, 89],
+      textColor: [17, 17, 17],
       fontStyle: 'bold',
-      fontSize: 10,
+      fontSize: 10.5,
     },
   });
 
@@ -365,7 +370,7 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
     }
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
-    doc.setTextColor(23, 59, 89);
+    doc.setTextColor(17, 17, 17);
     doc.text(title, marginX, y);
     return y + 2.5;
   };
@@ -393,8 +398,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         String(r.total),
         pctStr(r.total),
       ]),
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -419,8 +424,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         String(r.total),
         pctStr(r.total),
       ]),
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -439,8 +444,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         String(r.total),
         pctStr(r.total),
       ]),
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -474,8 +479,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
           '100%',
         ],
       ],
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -500,8 +505,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         String(r.total),
         formatTanggalID(r.terakhir),
       ]),
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -526,8 +531,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         String(r.total),
         formatTanggalID(r.terakhir),
       ]),
-      styles: { fontSize: 8, cellPadding: 2.2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 8, cellPadding: 2.2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 
@@ -556,8 +561,8 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
         r.petugas,
         r.keterangan || '-',
       ]),
-      styles: { fontSize: 7.5, cellPadding: 2 },
-      headStyles: { fillColor: [23, 59, 89], textColor: 255 },
+      styles: { fontSize: 7.5, cellPadding: 2, lineColor: [232, 232, 228] },
+      headStyles: { fillColor: [17, 17, 17], textColor: 255 },
     });
   }
 

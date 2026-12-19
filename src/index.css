@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-editorial: "Cormorant Garamond", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-sage: #5E8B7E;
-  --color-sage-hover: #4C7569;
-  --color-soft-blue: #A7C7E7;
-  --color-dark-slate: #2F3E46;
-  --color-dark-slate-pressed: #233037;
-  --color-light-gray: #F1F5F4;
-  --color-dusty-pink: #E8AEB7;
-  --color-surface: #FFFFFF;
+  --color-swiss-paper: #FAFAF8;
+  --color-swiss-surface: #FFFFFF;
+  --color-swiss-tint: #F3F2EE;
+  --color-swiss-rule: #D4D4CF;
+  --color-swiss-rule-light: #E8E8E4;
+  --color-swiss-ink: #111111;
+  --color-swiss-ink-secondary: #404040;
+  --color-swiss-ink-muted: #5C5C5C;
+  --color-swiss-red: #C92A2A;
+  --color-swiss-red-hover: #A51E1E;
+  --color-swiss-red-tint: #FDF2F2;
+  --color-swiss-red-border: #EAB8B8;
+  --color-swiss-green: #165B38;
+  --color-swiss-green-tint: #EEF5F1;
+  --color-swiss-green-border: #BBD6C6;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F1F5F4;
-    color: #2F3E46;
+    background-color: #FAFAF8;
+    color: #111111;
   }
 
   h1, h2, h3, h4, button {
@@ -36,24 +43,24 @@
   font-family: var(--font-editorial);
 }
 
-.mindora-card {
+.swiss-panel {
   background-color: #FFFFFF;
-  border: 1px solid #E2E8E6;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border: 1px solid #D4D4CF;
 }
 
-.mindora-card-md {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8E6;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+.swiss-header {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid #111111;
 }
 
-.mindora-glass {
-  background-color: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(226, 232, 230, 0.9);
-  box-shadow: 0 8px 32px rgba(47, 62, 70, 0.06);
+.swiss-rule {
+  border-color: #D4D4CF;
+}
+
+.swiss-rule-strong {
+  border-color: #111111;
 }
 
 /* Smooth micro-interactions */
@@ -76,7 +83,7 @@
   }
   body {
     background-color: #FFFFFF !important;
-    color: #2F3E46 !important;
+    color: #111111 !important;
   }
   .no-print {
     display: none !important;
@@ -87,7 +94,7 @@
   .print-card {
     break-inside: avoid;
     box-shadow: none !important;
-    border: 1px solid #D5DFDC !important;
+    border: 1px solid #111111 !important;
   }
   .print-section {
     break-inside: avoid;

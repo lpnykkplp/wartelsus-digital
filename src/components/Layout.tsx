@@ -6,7 +6,6 @@ import {
   IdCard,
   History,
   FileBarChart2,
-  ShieldCheck,
   Settings,
   CheckCircle2,
   AlertTriangle,
@@ -29,6 +28,7 @@ interface LayoutProps {
 
 interface NavItem {
   id: Exclude<NavPage, 'menu' | 'pengaturan'>;
+  index: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }
@@ -36,31 +36,37 @@ interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   {
     id: 'dashboard',
+    index: '01',
     label: 'Dashboard',
     icon: LayoutGrid,
   },
   {
     id: 'scan',
+    index: '02',
     label: 'Scan QR',
     icon: ScanLine,
   },
   {
     id: 'wbp',
+    index: '03',
     label: 'Data WBP',
     icon: Users,
   },
   {
     id: 'kartu',
+    index: '04',
     label: 'Kartu QR',
     icon: IdCard,
   },
   {
     id: 'riwayat',
+    index: '05',
     label: 'Riwayat',
     icon: History,
   },
   {
     id: 'laporan',
+    index: '06',
     label: 'Laporan',
     icon: FileBarChart2,
   },
@@ -74,7 +80,7 @@ const PAGE_TITLES: Record<NavPage, string> = {
   kartu: 'Kartu Identitas QR',
   riwayat: 'Riwayat Penggunaan Wartelsus',
   laporan: 'Laporan & Rekapitulasi',
-  pengaturan: 'Pengaturan Sistem & Admin',
+  pengaturan: 'Pengaturan Sistem',
 };
 
 export function Layout({
@@ -90,19 +96,22 @@ export function Layout({
   const currentTitle = PAGE_TITLES[activePage];
 
   return (
-    <div className="min-h-screen bg-[#F1F5F4] text-[#2F3E46] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 bg-white border-r border-[#E2E8E6] z-30">
-        {/* Brand Header */}
-        <div className="h-20 px-5 flex items-center gap-3 border-b border-[#E2E8E6] shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-[#E7F0ED] text-[#5E8B7E] flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5" />
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 bg-white border-r border-[#D4D4CF] z-30">
+        {/* Swiss Editorial Brand Header */}
+        <div className="h-20 px-6 flex items-center gap-3.5 border-b border-[#111111] shrink-0">
+          <div className="w-8 h-8 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0 relative">
+            <span className="font-editorial text-lg font-semibold leading-none">
+              W
+            </span>
+            <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-[#C92A2A]" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-bold tracking-tight text-[#2F3E46] whitespace-nowrap truncate">
-              WARTELSUS DIGITAL
+            <div className="font-editorial text-lg font-semibold leading-tight tracking-tight text-[#111111] whitespace-nowrap truncate">
+              Wartelsus Digital
             </div>
-            <div className="text-[11px] text-[#6B7B76] whitespace-nowrap truncate">
+            <div className="text-[11px] text-[#5C5C5C] whitespace-nowrap truncate">
               {namaInstansi}
             </div>
           </div>
@@ -111,28 +120,37 @@ export function Layout({
         {/* Navigation Links */}
         <nav
           aria-label="Navigasi utama"
-          className="flex-1 px-3.5 py-5 space-y-1.5 overflow-y-auto"
+          className="flex-1 px-4 py-6 space-y-1 overflow-y-auto"
         >
           <button
             type="button"
             onClick={() => onNavigate('menu')}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E8B7E] ${
+            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
               activePage === 'menu'
-                ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
-                : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
+                ? 'bg-[#111111] text-white font-semibold'
+                : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
             }`}
           >
-            <Home
-              className={`w-[18px] h-[18px] shrink-0 ${
-                activePage === 'menu' ? 'text-[#A7C7E7]' : 'text-[#5E8B7E]'
+            <span className="flex items-center gap-3 min-w-0">
+              <Home
+                className={`w-4 h-4 shrink-0 ${
+                  activePage === 'menu' ? 'text-[#C92A2A]' : 'text-[#5C5C5C]'
+                }`}
+              />
+              <span className="text-sm whitespace-nowrap truncate">
+                Menu Utama
+              </span>
+            </span>
+            <span
+              className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                activePage === 'menu' ? 'text-[#D4D4CF]' : 'text-[#737373]'
               }`}
-            />
-            <span className="text-sm whitespace-nowrap truncate">
-              Menu Utama
+            >
+              00
             </span>
           </button>
 
-          <div className="my-2.5 mx-2 border-t border-[#E2E8E6]" />
+          <div className="my-3 border-t border-[#E8E8E4]" />
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -142,19 +160,28 @@ export function Layout({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E8B7E] ${
+                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
                   isActive
-                    ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
-                    : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
+                    ? 'bg-[#111111] text-white font-semibold'
+                    : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
                 }`}
               >
-                <Icon
-                  className={`w-[18px] h-[18px] shrink-0 ${
-                    isActive ? 'text-[#A7C7E7]' : 'text-[#5E8B7E]'
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? 'text-[#C92A2A]' : 'text-[#5C5C5C]'
+                    }`}
+                  />
+                  <span className="text-sm whitespace-nowrap truncate">
+                    {item.label}
+                  </span>
+                </span>
+                <span
+                  className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                    isActive ? 'text-[#D4D4CF]' : 'text-[#737373]'
                   }`}
-                />
-                <span className="text-sm whitespace-nowrap truncate">
-                  {item.label}
+                >
+                  {item.index}
                 </span>
               </button>
             );
@@ -162,25 +189,27 @@ export function Layout({
         </nav>
 
         {/* Pengaturan Footer */}
-        <div className="px-3.5 py-4 border-t border-[#E2E8E6]">
+        <div className="px-4 py-4 border-t border-[#D4D4CF]">
           <button
             type="button"
             onClick={() => onNavigate('pengaturan')}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-left transition-all duration-150 ${
+            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
               activePage === 'pengaturan'
-                ? 'bg-[#2F3E46] text-white font-semibold shadow-[0_4px_16px_rgba(47,62,70,0.18)]'
-                : 'text-[#52635E] hover:bg-[#F1F5F4] hover:text-[#2F3E46] font-medium'
+                ? 'bg-[#111111] text-white font-semibold'
+                : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
             }`}
           >
-            <Settings
-              className={`w-[18px] h-[18px] shrink-0 ${
-                activePage === 'pengaturan'
-                  ? 'text-[#A7C7E7]'
-                  : 'text-[#5E8B7E]'
-              }`}
-            />
-            <span className="text-sm whitespace-nowrap truncate">
-              Pengaturan
+            <span className="flex items-center gap-3 min-w-0">
+              <Settings
+                className={`w-4 h-4 shrink-0 ${
+                  activePage === 'pengaturan'
+                    ? 'text-[#C92A2A]'
+                    : 'text-[#5C5C5C]'
+                }`}
+              />
+              <span className="text-sm whitespace-nowrap truncate">
+                Pengaturan
+              </span>
             </span>
           </button>
         </div>
@@ -188,29 +217,31 @@ export function Layout({
 
       {/* Main Content Wrapper */}
       <div className="flex-1 lg:pl-68 print:pl-0 flex flex-col min-w-0">
-        {/* Top Bar (Glass Effect matching reference sheet) */}
-        <header className="no-print sticky top-0 z-20 h-14 lg:h-16 mindora-glass px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        {/* Top Bar — Swiss Editorial Masthead Rule */}
+        <header className="no-print sticky top-0 z-20 h-16 swiss-header px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Mobile Menu / Brand Button */}
             {activePage !== 'menu' ? (
               <button
                 type="button"
                 onClick={() => onNavigate('menu')}
                 aria-label="Kembali ke menu utama"
-                className="lg:hidden min-h-[40px] min-w-[40px] rounded-full border border-[#E2E8E6] bg-white hover:bg-[#F1F5F4] text-[#2F3E46] shadow-[0_4px_12px_rgba(0,0,0,0.05)] flex items-center justify-center shrink-0 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111] flex items-center justify-center shrink-0 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             ) : (
-              <div className="lg:hidden w-9 h-9 rounded-full bg-[#2F3E46] text-white flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" />
+              <div className="lg:hidden w-8 h-8 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0 relative">
+                <span className="font-editorial text-lg font-semibold leading-none">
+                  W
+                </span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-[#C92A2A]" />
               </div>
             )}
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base lg:text-lg font-semibold text-[#2F3E46] truncate">
+              <h1 className="font-editorial text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-[#111111] truncate">
                 {currentTitle}
               </h1>
-              <p className="hidden sm:block text-xs text-[#6B7B76] truncate">
+              <p className="hidden sm:block text-[11px] text-[#5C5C5C] truncate">
                 Wartelsus Digital · {namaInstansi}
               </p>
             </div>
@@ -222,10 +253,10 @@ export function Layout({
             aria-label="Pengaturan"
             title="Pengaturan"
             aria-current={activePage === 'pengaturan' ? 'page' : undefined}
-            className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+            className={`w-10 h-10 rounded-[2px] border flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
               activePage === 'pengaturan'
-                ? 'bg-[#2F3E46] border-[#2F3E46] text-[#A7C7E7] shadow-[0_4px_14px_rgba(47,62,70,0.18)]'
-                : 'border-[#D5DFDC] bg-white hover:bg-[#E7F0ED] text-[#5E8B7E] shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
+                ? 'bg-[#111111] border-[#111111] text-white'
+                : 'border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111]'
             }`}
           >
             <Settings className="w-[18px] h-[18px]" />
@@ -233,22 +264,22 @@ export function Layout({
         </header>
 
         {/* Page Viewport */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-5 lg:py-7 pb-8 lg:pb-10 print:p-0 print:max-w-none max-w-[1320px] w-full mx-auto space-y-5">
+        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-8 pb-10 print:p-0 print:max-w-none max-w-[1320px] w-full mx-auto space-y-6">
           {/* Global Save Confirmation / Error Feedback */}
           {toastMessage && (
             <div
               role="status"
-              className="no-print px-4 py-3.5 rounded-[16px] bg-[#E7F0ED] border border-[#C3DAD2] text-[#234239] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
+              className="no-print px-4 py-3 rounded-[2px] bg-[#EEF5F1] border border-[#BBD6C6] text-[#165B38] text-xs sm:text-sm flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="w-4 h-4 text-[#5E8B7E] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#165B38] shrink-0" />
                 <span className="font-medium">{toastMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissToast}
                 aria-label="Tutup notifikasi"
-                className="p-1.5 rounded-full text-[#4C7569] hover:bg-[#5E8B7E]/15 shrink-0 transition-colors"
+                className="p-1.5 rounded-[2px] text-[#165B38] hover:bg-[#165B38]/10 shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -258,17 +289,17 @@ export function Layout({
           {errorMessage && (
             <div
               role="alert"
-              className="no-print px-4 py-3.5 rounded-[16px] bg-[#FAEBEE] border border-[#E8AEB7] text-[#78313D] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-[0_4px_20px_rgba(0,0,0,0.04)]"
+              className="no-print px-4 py-3 rounded-[2px] bg-[#FDF2F2] border border-[#EAB8B8] text-[#8F1D1D] text-xs sm:text-sm flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-[#B55B6A] shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[#C92A2A] shrink-0" />
                 <span>{errorMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissError}
                 aria-label="Tutup pesan kesalahan"
-                className="p-1.5 rounded-full text-[#9B4957] hover:bg-[#E8AEB7]/30 shrink-0 transition-colors"
+                className="p-1.5 rounded-[2px] text-[#8F1D1D] hover:bg-[#C92A2A]/10 shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
