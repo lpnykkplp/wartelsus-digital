@@ -13,25 +13,31 @@ import {
   Printer,
   AlertTriangle,
   Check,
+  Lock,
+  Upload,
 } from 'lucide-react';
-import { BLOK_LIST, formatTanggalID } from '../data/mockData';
+import { formatTanggalID } from '../data/mockData';
 import {
   generateUniqueWbpId,
   InitialPhoneInput,
   normalizePhoneNumber,
 } from '../services/firestoreService';
 import {
-  BlokType,
   HUBUNGAN_OPTIONS,
   NomorTeleponRecord,
   TransaksiWartelsus,
   WbpRecord,
 } from '../types';
+import { ImportWbpModal } from './ImportWbpModal';
 
 interface DataWbpPageProps {
   wbpList: WbpRecord[];
   nomorTeleponList: NomorTeleponRecord[];
   transaksiList: TransaksiWartelsus[];
+  blokList: string[];
+  activePetugas: string;
+  actionPinEnabled: boolean;
+  onImportSuccess: (message: string) => void;
   onAddWbp: (
     payload: Omit<WbpRecord, 'id' | 'createdByUid'>,
     initialPhones: InitialPhoneInput[],
@@ -41,7 +47,7 @@ interface DataWbpPageProps {
   onToggleWbpStatus: (
     record: WbpRecord,
     nextStatus: 'Aktif' | 'Nonaktif'
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   onAddNomorTelepon: (
     payload: Omit<NomorTeleponRecord, 'id' | 'createdByUid'>
   ) => Promise<string | void>;
@@ -74,6 +80,10 @@ export function DataWbpPage({
   wbpList,
   nomorTeleponList,
   transaksiList,
+  blokList,
+  activePetugas,
+  actionPinEnabled,
+  onImportSuccess,
   onAddWbp,
   onUpdateWbp,
   onToggleWbpStatus,
@@ -84,10 +94,19 @@ export function DataWbpPage({
   externalCreateTrigger,
 }: DataWbpPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterBlok, setFilterBlok] = useState<'Semua' | BlokType>('Semua');
+  const [filterBlok, setFilterBlok] = useState<string>('Semua');
   const [filterStatus, setFilterStatus] = useState<
     'Semua' | 'Aktif' | 'Nonaktif'
   >('Semua');
+  const [importOpen, setImportOpen] = useState(false);
+
+  const effectiveBlokList = useMemo(
+    () =>
+      Array.from(
+        new Set([...blokList, ...wbpList.map((w) => w.blok)])
+      ).filter(Boolean),
+    [blokList, wbpList]
+  );
 
   // Detail Page State
   const [detailWbpId, setDetailWbpId] = useState<string | null>(null);
@@ -109,7 +128,7 @@ export function DataWbpPage({
   // WBP Form states
   const [noRegistrasi, setNoRegistrasi] = useState('');
   const [nama, setNama] = useState('');
-  const [blok, setBlok] = useState<BlokType>('A');
+  const [blok, setBlok] = useState<string>(blokList[0] || 'A');
   const [kamar, setKamar] = useState('');
   const [status, setStatus] = useState<'Aktif' | 'Nonaktif'>('Aktif');
   const [initialPhones, setInitialPhones] = useState<InitialPhoneRowState[]>([
@@ -145,7 +164,7 @@ export function DataWbpPage({
     setGeneratedWbpId(generateUniqueWbpId());
     setNoRegistrasi('');
     setNama('');
-    setBlok('A');
+    setBlok(blokList[0] || 'A');
     setKamar('');
     setStatus('Aktif');
     setWbpFormError(null);
@@ -1095,6 +1114,15 @@ export function DataWbpPage({
 
                 <button
                   type="button"
+                  onClick={() => setImportOpen(true)}
+                  className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] text-[#111111] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Import CSV</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={openAddModal}
                   className="h-11 inline-flex items-center gap-2 px-5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
@@ -1121,7 +1149,7 @@ export function DataWbpPage({
                 >
                   Semua Blok
                 </button>
-                {BLOK_LIST.map((b) => (
+                {effectiveBlokList.map((b) => (
                   <button
                     key={b}
                     type="button"
@@ -1502,18 +1530,26 @@ export function DataWbpPage({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-[#404040] mb-1.5">
-                    Blok (A–E)
+                    Blok Hunian
                   </label>
                   <select
                     value={blok}
-                    onChange={(e) => setBlok(e.target.value as BlokType)}
+                    onChange={(e) => setBlok(e.target.value)}
                     className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
                   >
-                    {BLOK_LIST.map((b) => (
-                      <option key={b} value={b}>
-                        Blok {b}
-                      </option>
-                    ))}
+                    {Array.from(
+                      new Set([
+                        ...blokList,
+                        ...(editingWbp?.blok ? [editingWbp.blok] : []),
+                        ...(blok ? [blok] : []),
+                      ])
+                    )
+                      .filter(Boolean)
+                      .map((b) => (
+                        <option key={b} value={b}>
+                          Blok {b}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div>
@@ -1752,6 +1788,15 @@ export function DataWbpPage({
                   tetap tercatat dalam riwayat maupun laporan.
                 </div>
               )}
+
+              {actionPinEnabled && (
+                <div className="p-3 bg-[#EEF5F1] border border-[#BBD6C6] text-xs text-[#165B38] flex items-center gap-2">
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    PIN Aksi akan diminta setelah Anda menekan tombol konfirmasi.
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex items-center justify-end gap-3">
@@ -1785,6 +1830,18 @@ export function DataWbpPage({
           </div>
         </div>
       )}
+
+      <ImportWbpModal
+        open={importOpen}
+        existingWbpList={wbpList}
+        defaultBlok={blokList[0] || 'A'}
+        activePetugas={activePetugas}
+        onClose={() => setImportOpen(false)}
+        onImported={(message) => {
+          setImportOpen(false);
+          onImportSuccess(message);
+        }}
+      />
     </div>
   );
 }

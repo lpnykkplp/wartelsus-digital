@@ -27,7 +27,7 @@ service cloud.firestore {
     }
 
     function isValidBlok(val) {
-      return val in ['A', 'B', 'C', 'D', 'E'];
+      return val is string && val.size() >= 1 && val.size() <= 24;
     }
 
     function isValidWbp(data, wbpId) {
@@ -111,15 +111,46 @@ service cloud.firestore {
           'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
+          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'daftarBlok', 'adminEmail',
+          'actionPinEnabled', 'actionPinHash', 'actionPinSalt',
+          'updatedByUid', 'updatedAt'
         ])
         && data.namaInstansi is string && data.namaInstansi.size() >= 3 && data.namaInstansi.size() <= 120
         && data.kodeLapas is string && data.kodeLapas.size() >= 2 && data.kodeLapas.size() <= 30
         && data.daftarPetugas is list && data.daftarPetugas.size() >= 1 && data.daftarPetugas.size() <= 20
         && data.daftarPetugas[0] is string && data.daftarPetugas[0].size() >= 2 && data.daftarPetugas[0].size() <= 80
+        && (!('daftarBlok' in data) || (data.daftarBlok is list && data.daftarBlok.size() >= 1 && data.daftarBlok.size() <= 20 && data.daftarBlok[0] is string && data.daftarBlok[0].size() >= 1 && data.daftarBlok[0].size() <= 24))
         && data.adminEmail is string && data.adminEmail.size() >= 5 && data.adminEmail.size() <= 120
+        && (!('actionPinEnabled' in data) || data.actionPinEnabled is bool)
+        && (!('actionPinHash' in data) || (data.actionPinHash is string && data.actionPinHash.size() <= 64 && (data.actionPinHash == '' || data.actionPinHash.matches('^[a-fA-F0-9]{64}$'))))
+        && (!('actionPinSalt' in data) || (data.actionPinSalt is string && data.actionPinSalt.size() <= 64 && (data.actionPinSalt == '' || data.actionPinSalt.matches('^[a-fA-F0-9]{32}$'))))
+        && (!('actionPinEnabled' in data) || data.actionPinEnabled == false || (
+          ('actionPinHash' in data) && data.actionPinHash is string && data.actionPinHash.matches('^[a-fA-F0-9]{64}$')
+          && ('actionPinSalt' in data) && data.actionPinSalt is string && data.actionPinSalt.matches('^[a-fA-F0-9]{32}$')
+        ))
         && data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128
         && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll([
+          'id', 'action', 'targetType', 'targetId', 'targetLabel',
+          'reason', 'petugas', 'metadata', 'createdByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'action', 'targetType', 'targetId', 'targetLabel',
+          'reason', 'petugas', 'metadata', 'createdByUid', 'createdAt'
+        ])
+        && data.id is string && data.id == logId && isValidId(data.id)
+        && data.action in ['HAPUS_TRANSAKSI', 'NONAKTIFKAN_WBP', 'AKTIFKAN_WBP', 'UBAH_PENGATURAN', 'IMPORT_WBP']
+        && data.targetType in ['transaksi', 'wbp', 'pengaturan', 'batch']
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80
+        && data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 160
+        && data.reason is string && data.reason.size() >= 2 && data.reason.size() <= 250
+        && data.petugas is string && data.petugas.size() >= 1 && data.petugas.size() <= 80
+        && data.metadata is string && data.metadata.size() <= 300
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && data.createdAt is timestamp;
     }
 
     // --- Collection: wbp ---
@@ -205,10 +236,24 @@ service cloud.firestore {
         && isValidPengaturan(incoming())
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'adminEmail', 'updatedByUid', 'updatedAt'
+          'namaInstansi', 'kodeLapas', 'daftarPetugas', 'daftarBlok', 'adminEmail',
+          'actionPinEnabled', 'actionPinHash', 'actionPinSalt',
+          'updatedByUid', 'updatedAt'
         ]);
 
       allow delete: if false;
+    }
+
+    // --- Collection: audit_logs (Append-only immutable audit trail) ---
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if true;
+
+      allow create: if isValidId(logId)
+        && isValidAuditLog(incoming(), logId)
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
     }
   }
 }

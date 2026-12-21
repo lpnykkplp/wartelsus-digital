@@ -12,13 +12,20 @@ import {
   X,
   Home,
   ArrowLeft,
+  WifiOff,
+  RefreshCw,
 } from 'lucide-react';
 import { NavPage } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LayoutProps {
   activePage: NavPage;
   onNavigate: (page: NavPage) => void;
   namaInstansi: string;
+  isOnline: boolean;
+  offlineCount: number;
+  syncingOffline: boolean;
+  onSyncOffline: () => void;
   toastMessage: string | null;
   errorMessage: string | null;
   onDismissToast: () => void;
@@ -87,6 +94,10 @@ export function Layout({
   activePage,
   onNavigate,
   namaInstansi,
+  isOnline,
+  offlineCount,
+  syncingOffline,
+  onSyncOffline,
   toastMessage,
   errorMessage,
   onDismissToast,
@@ -188,8 +199,9 @@ export function Layout({
           })}
         </nav>
 
-        {/* Pengaturan Footer */}
-        <div className="px-4 py-4 border-t border-[#D4D4CF]">
+        {/* Pengaturan & PWA Footer */}
+        <div className="px-4 py-4 border-t border-[#D4D4CF] space-y-2">
+          <PWAInstallButton variant="sidebar" />
           <button
             type="button"
             onClick={() => onNavigate('pengaturan')}
@@ -265,6 +277,46 @@ export function Layout({
 
         {/* Page Viewport */}
         <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-8 pb-10 print:p-0 print:max-w-none max-w-[1320px] w-full mx-auto space-y-6">
+          {/* Offline Mode / Pending Sync Queue Banner */}
+          {(!isOnline || offlineCount > 0) && (
+            <div
+              role="status"
+              className={`no-print px-4 py-3 rounded-[2px] border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3 ${
+                !isOnline
+                  ? 'bg-[#FAF5EB] border-[#E5D0A8] text-[#8A5308]'
+                  : 'bg-[#F3F2EE] border-[#111111] text-[#111111]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <WifiOff className="w-4 h-4 shrink-0" />
+                <span className="font-medium">
+                  {!isOnline
+                    ? offlineCount > 0
+                      ? `Mode Offline — ${offlineCount} pencatatan menunggu koneksi untuk disinkronkan.`
+                      : 'Mode Offline — Scan QR tetap bisa digunakan dengan data tersimpan di perangkat.'
+                    : `${offlineCount} pencatatan offline siap disinkronkan ke Cloud Firestore.`}
+                </span>
+              </div>
+              {isOnline && offlineCount > 0 && (
+                <button
+                  type="button"
+                  disabled={syncingOffline}
+                  onClick={onSyncOffline}
+                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${
+                      syncingOffline ? 'animate-spin' : ''
+                    }`}
+                  />
+                  <span>
+                    {syncingOffline ? 'Menyinkronkan...' : 'Sinkronkan'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Global Save Confirmation / Error Feedback */}
           {toastMessage && (
             <div

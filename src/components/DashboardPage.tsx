@@ -4,12 +4,13 @@ import {
   ScanLine,
   Database,
 } from 'lucide-react';
-import { BLOK_LIST, formatTanggalID, getLocalTodayISO } from '../data/mockData';
-import { BlokType, NavPage, TransaksiWartelsus, WbpRecord } from '../types';
+import { formatTanggalID, getLocalTodayISO } from '../data/mockData';
+import { NavPage, TransaksiWartelsus, WbpRecord } from '../types';
 
 interface DashboardPageProps {
   wbpList: WbpRecord[];
   transaksiList: TransaksiWartelsus[];
+  blokList: string[];
   dataLoading: boolean;
   onSeedInitialData: () => Promise<void>;
   onNavigate: (page: NavPage) => void;
@@ -20,6 +21,7 @@ type BlokFilterPeriod = 'bulan' | 'hari' | 'semua';
 export function DashboardPage({
   wbpList,
   transaksiList,
+  blokList,
   dataLoading,
   onSeedInitialData,
   onNavigate,
@@ -56,7 +58,15 @@ export function DashboardPage({
       return true;
     });
 
-    const rows = BLOK_LIST.map((blok: BlokType) => {
+    const effectiveBloks = Array.from(
+      new Set([
+        ...blokList,
+        ...wbpList.map((w) => w.blok),
+        ...filteredTransaksi.map((t) => t.blok),
+      ])
+    ).filter(Boolean);
+
+    const rows = effectiveBloks.map((blok) => {
       const jumlahTransaksi = filteredTransaksi.filter(
         (t) => t.blok === blok
       ).length;
@@ -72,7 +82,7 @@ export function DashboardPage({
     const totalFiltered = rows.reduce((acc, r) => acc + r.jumlahTransaksi, 0);
 
     return { rows, maxTransaksi, totalFiltered };
-  }, [transaksiList, wbpList, blokPeriod, todayISO, currentMonthPrefix]);
+  }, [blokList, transaksiList, wbpList, blokPeriod, todayISO, currentMonthPrefix]);
 
   const recentTransaksi = useMemo(
     () => transaksiList.slice(0, 6),
@@ -212,7 +222,7 @@ export function DashboardPage({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-[#111111]">
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
-                Statistik Penggunaan Blok A–E
+                Statistik Penggunaan Per Blok
               </h2>
               <p className="mt-1 text-xs text-[#5C5C5C] tabular-nums">
                 Total {blokStats.totalFiltered} pencatatan pada periode terpilih

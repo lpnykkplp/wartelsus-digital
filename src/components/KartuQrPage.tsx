@@ -10,22 +10,31 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { BLOK_LIST } from '../data/mockData';
-import { BlokType, WbpRecord } from '../types';
+import { WbpRecord } from '../types';
 
 interface KartuQrPageProps {
   wbpList: WbpRecord[];
+  blokList: string[];
   namaInstansi: string;
   initialSelectedWbpId?: string | null;
 }
 
 export function KartuQrPage({
   wbpList,
+  blokList,
   namaInstansi,
   initialSelectedWbpId,
 }: KartuQrPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterBlok, setFilterBlok] = useState<'Semua' | BlokType>('Semua');
+  const [filterBlok, setFilterBlok] = useState<string>('Semua');
+
+  const effectiveBlokList = useMemo(
+    () =>
+      Array.from(
+        new Set([...blokList, ...wbpList.map((w) => w.blok)])
+      ).filter(Boolean),
+    [blokList, wbpList]
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>(() => {
     if (initialSelectedWbpId) return [initialSelectedWbpId];
     return wbpList[0]?.id ? [wbpList[0].id] : [];
@@ -202,13 +211,11 @@ export function KartuQrPage({
             <select
               aria-label="Filter blok kartu QR"
               value={filterBlok}
-              onChange={(e) =>
-                setFilterBlok(e.target.value as 'Semua' | BlokType)
-              }
+              onChange={(e) => setFilterBlok(e.target.value)}
               className="h-11 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
             >
-              <option value="Semua">Semua Blok (A–E)</option>
-              {BLOK_LIST.map((b) => (
+              <option value="Semua">Semua Blok</option>
+              {effectiveBlokList.map((b) => (
                 <option key={b} value={b}>
                   Blok {b}
                 </option>

@@ -37,6 +37,8 @@ interface ScanQrPageProps {
   wbpList: WbpRecord[];
   nomorTeleponList: NomorTeleponRecord[];
   petugasList: string[];
+  activePetugas: string;
+  onChangeActivePetugas: (name: string) => void;
   adminUid: string;
   onAddNomorTelepon: (
     payload: Omit<NomorTeleponRecord, 'id' | 'createdByUid'>
@@ -83,6 +85,8 @@ export function ScanQrPage({
   wbpList,
   nomorTeleponList,
   petugasList,
+  activePetugas,
+  onChangeActivePetugas,
   adminUid,
   onAddNomorTelepon,
   onRecordTransaction,
@@ -132,7 +136,9 @@ export function ScanQrPage({
   const [manualPhoneError, setManualPhoneError] = useState<string | null>(null);
 
   // Recording form state (NO timer, NO durasi, NO jam mulai, NO jam selesai)
-  const [petugas, setPetugas] = useState(petugasList[0] ?? 'Petugas Wartelsus');
+  const [petugas, setPetugas] = useState(
+    activePetugas || petugasList[0] || 'Petugas Wartelsus'
+  );
   const [keterangan, setKeterangan] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -142,10 +148,12 @@ export function ScanQrPage({
     useState<TransaksiWartelsus | null>(null);
 
   useEffect(() => {
-    if (petugasList.length > 0 && !petugasList.includes(petugas)) {
+    if (activePetugas && petugasList.includes(activePetugas)) {
+      setPetugas(activePetugas);
+    } else if (petugasList.length > 0 && !petugasList.includes(petugas)) {
       setPetugas(petugasList[0]);
     }
-  }, [petugasList, petugas]);
+  }, [activePetugas, petugasList, petugas]);
 
   useEffect(() => {
     facingModeRef.current = facingMode;
@@ -542,7 +550,30 @@ export function ScanQrPage({
 
     setSearchingManual(true);
     setLookupError(null);
+    const localMatch = () => {
+      const lower = q.toLowerCase();
+      return wbpList.filter(
+        (w) =>
+          w.id.toLowerCase().includes(lower) ||
+          w.noRegistrasi.toLowerCase().includes(lower) ||
+          w.nama.toLowerCase().includes(lower)
+      );
+    };
+
     try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const results = localMatch();
+        setManualResults(results);
+        if (results.length === 1) {
+          await loadWbpFromFirestore(results[0].id);
+        } else if (results.length === 0) {
+          setLookupError(
+            `Mode offline: WBP "${q}" tidak ditemukan di data lokal yang tersimpan.`
+          );
+        }
+        return;
+      }
+
       const results = await searchWbpInFirestore(q);
       setManualResults(results);
       if (results.length === 1) {
@@ -552,12 +583,16 @@ export function ScanQrPage({
           `WBP dengan kata kunci "${q}" tidak ditemukan di Cloud Firestore.`
         );
       }
-    } catch (err) {
-      setLookupError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal mencari data WBP di Firestore.'
-      );
+    } catch {
+      const fallback = localMatch();
+      setManualResults(fallback);
+      if (fallback.length === 1) {
+        await loadWbpFromFirestore(fallback[0].id);
+      } else if (fallback.length === 0) {
+        setLookupError(
+          `Tidak dapat terhubung ke server dan WBP "${q}" tidak ditemukan di cache lokal.`
+        );
+      }
     } finally {
       setSearchingManual(false);
     }
@@ -909,6 +944,37 @@ export function ScanQrPage({
             hasSelectedWbp ? 'hidden lg:block' : 'block'
           }`}
         >
+          {/* Compact Shift / Petugas Aktif Bar */}
+          <div className="p-3 bg-[#FAFAF8] border border-[#D4D4CF] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <UserCheck className="w-4 h-4 text-[#C92A2A] shrink-0" />
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C5C5C]">
+                  Shift / Petugas Aktif
+                </div>
+                <div className="text-xs font-semibold text-[#111111] truncate">
+                  {petugas}
+                </div>
+              </div>
+            </div>
+            <select
+              aria-label="Pilih petugas shift aktif"
+              value={petugas}
+              onChange={(e) => {
+                const next = e.target.value;
+                setPetugas(next);
+                onChangeActivePetugas(next);
+              }}
+              className="h-9 px-2.5 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111] shrink-0"
+            >
+              {petugasList.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-[#111111]">
             <div>
               <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
@@ -1554,7 +1620,11 @@ export function ScanQrPage({
                     <select
                       id="petugas-pencatat"
                       value={petugas}
-                      onChange={(e) => setPetugas(e.target.value)}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setPetugas(next);
+                        onChangeActivePetugas(next);
+                      }}
                       className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
                     >
                       {petugasList.map((p) => (

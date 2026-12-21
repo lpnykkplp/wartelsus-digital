@@ -3,14 +3,17 @@ import {
   deleteDoc,
   doc,
   DocumentData,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
   orderBy,
   query,
   QueryConstraint,
+  QueryDocumentSnapshot,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
   where,
   writeBatch,
@@ -27,6 +30,8 @@ import {
   OperationType,
 } from '../firebase';
 import {
+  AuditActionType,
+  AuditLogRecord,
   HubunganType,
   NomorTeleponRecord,
   PengaturanRecord,
@@ -466,14 +471,67 @@ export async function deleteTransaksiDoc(transaksiId: string): Promise<void> {
   }
 }
 
-export async function fetchTransaksiByDateRange(
-  startDate?: string,
-  endDate?: string
-): Promise<TransaksiWartelsus[]> {
+function mapTransaksiDoc(id: string, data: DocumentData): TransaksiWartelsus {
+  const createdAtIso =
+    data.createdAt && typeof data.createdAt.toDate === 'function'
+      ? data.createdAt.toDate().toISOString()
+      : undefined;
+  return {
+    id,
+    tanggal: String(data.tanggal || ''),
+    wbpId: String(data.wbpId || ''),
+    noRegistrasi: String(data.noRegistrasi || ''),
+    namaWbp: String(data.namaWbp || ''),
+    blok: data.blok,
+    kamar: String(data.kamar || ''),
+    nomorTeleponId: String(data.nomorTeleponId || ''),
+    nomorTujuan: String(data.nomorTujuan || ''),
+    namaPenerima: String(data.namaPenerima || ''),
+    hubungan: String(data.hubungan || ''),
+    petugas: String(data.petugas || ''),
+    keterangan: String(data.keterangan || ''),
+    status: 'Tercatat',
+    createdByUid: data.createdByUid,
+    createdAtIso,
+  };
+}
+
+function sortTransaksiDesc(rows: TransaksiWartelsus[]): TransaksiWartelsus[] {
+  return [...rows].sort((a, b) => {
+    const dateCmp = b.tanggal.localeCompare(a.tanggal);
+    if (dateCmp !== 0) return dateCmp;
+    const timeA = a.createdAtIso || a.tanggal;
+    const timeB = b.createdAtIso || b.tanggal;
+    if (timeB !== timeA) return timeB.localeCompare(timeA);
+    return b.id.localeCompare(a.id);
+  });
+}
+
+export interface TransaksiPageResult {
+  rows: TransaksiWartelsus[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
+
+export interface FetchTransaksiPageParams {
+  pageSize?: number;
+  startDate?: string;
+  endDate?: string;
+  cursor?: QueryDocumentSnapshot<DocumentData> | null;
+}
+
+export async function fetchTransaksiPage({
+  pageSize = 50,
+  startDate,
+  endDate,
+  cursor = null,
+}: FetchTransaksiPageParams = {}): Promise<TransaksiPageResult> {
   requireUid();
   if (startDate && endDate && startDate > endDate) {
-    return [];
+    return { rows: [], lastDoc: null, hasMore: false };
   }
+
+  const safePageSize = Math.min(250, Math.max(10, Math.round(pageSize)));
   const constraints: QueryConstraint[] = [];
   if (startDate) {
     constraints.push(where('tanggal', '>=', startDate));
@@ -482,40 +540,97 @@ export async function fetchTransaksiByDateRange(
     constraints.push(where('tanggal', '<=', endDate));
   }
   constraints.push(orderBy('tanggal', 'desc'));
-  constraints.push(limit(500));
+  if (cursor) {
+    constraints.push(startAfter(cursor));
+  }
+  // Request one extra document to accurately determine whether more pages exist
+  constraints.push(limit(safePageSize + 1));
 
   try {
     const snap = await getDocs(query(collection(db, 'transaksi'), ...constraints));
-    const rows: TransaksiWartelsus[] = snap.docs.map((d) => {
-      const data = d.data();
-      const createdAtIso =
-        data.createdAt && typeof data.createdAt.toDate === 'function'
-          ? data.createdAt.toDate().toISOString()
-          : undefined;
-      return {
-        id: d.id,
-        tanggal: String(data.tanggal || ''),
-        wbpId: String(data.wbpId || ''),
-        noRegistrasi: String(data.noRegistrasi || ''),
-        namaWbp: String(data.namaWbp || ''),
-        blok: data.blok,
-        kamar: String(data.kamar || ''),
-        nomorTeleponId: String(data.nomorTeleponId || ''),
-        nomorTujuan: String(data.nomorTujuan || ''),
-        namaPenerima: String(data.namaPenerima || ''),
-        hubungan: String(data.hubungan || ''),
-        petugas: String(data.petugas || ''),
-        keterangan: String(data.keterangan || ''),
-        status: 'Tercatat',
-        createdByUid: data.createdByUid,
-        createdAtIso,
-      };
-    });
-    return rows.sort((a, b) => {
-      const timeA = a.createdAtIso || a.tanggal;
-      const timeB = b.createdAtIso || b.tanggal;
-      return timeB.localeCompare(timeA);
-    });
+    const hasMore = snap.docs.length > safePageSize;
+    const pageDocs = hasMore ? snap.docs.slice(0, safePageSize) : snap.docs;
+    const lastDoc =
+      pageDocs.length > 0 ? pageDocs[pageDocs.length - 1] : null;
+    const rows = sortTransaksiDesc(
+      pageDocs.map((d) => mapTransaksiDoc(d.id, d.data()))
+    );
+    return { rows, lastDoc, hasMore };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'transaksi');
+  }
+}
+
+export async function countTransaksiByFilter(
+  startDate?: string,
+  endDate?: string
+): Promise<number | null> {
+  requireUid();
+  if (startDate && endDate && startDate > endDate) {
+    return 0;
+  }
+  const constraints: QueryConstraint[] = [];
+  if (startDate) {
+    constraints.push(where('tanggal', '>=', startDate));
+  }
+  if (endDate) {
+    constraints.push(where('tanggal', '<=', endDate));
+  }
+  try {
+    const agg = await getCountFromServer(
+      query(collection(db, 'transaksi'), ...constraints)
+    );
+    return agg.data().count;
+  } catch {
+    // Gracefully hide server total count if aggregation is unsupported/denied
+    return null;
+  }
+}
+
+export async function fetchTransaksiByDateRange(
+  startDate?: string,
+  endDate?: string,
+  maxDocs = 2500
+): Promise<TransaksiWartelsus[]> {
+  requireUid();
+  if (startDate && endDate && startDate > endDate) {
+    return [];
+  }
+
+  const allRows: TransaksiWartelsus[] = [];
+  let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
+  const batchSize = 500;
+
+  try {
+    while (allRows.length < maxDocs) {
+      const constraints: QueryConstraint[] = [];
+      if (startDate) {
+        constraints.push(where('tanggal', '>=', startDate));
+      }
+      if (endDate) {
+        constraints.push(where('tanggal', '<=', endDate));
+      }
+      constraints.push(orderBy('tanggal', 'desc'));
+      if (cursor) {
+        constraints.push(startAfter(cursor));
+      }
+      const remaining = maxDocs - allRows.length;
+      constraints.push(limit(Math.min(batchSize, remaining)));
+
+      const snap = await getDocs(query(collection(db, 'transaksi'), ...constraints));
+      if (snap.empty) break;
+
+      for (const d of snap.docs) {
+        allRows.push(mapTransaksiDoc(d.id, d.data()));
+      }
+
+      if (snap.docs.length < Math.min(batchSize, remaining)) {
+        break;
+      }
+      cursor = snap.docs[snap.docs.length - 1];
+    }
+
+    return sortTransaksiDesc(allRows);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'transaksi');
   }
@@ -531,19 +646,259 @@ export async function savePengaturanDoc(
     .filter((p) => p.length >= 2)
     .slice(0, 20);
 
+  const cleanBlok = Array.isArray(payload.daftarBlok)
+    ? Array.from(
+        new Set(
+          payload.daftarBlok
+            .map((b) => clamp(String(b || ''), 24))
+            .filter((b) => b.length >= 1)
+        )
+      ).slice(0, 20)
+    : [];
+
+  const pinEnabled = Boolean(
+    payload.actionPinEnabled && payload.actionPinHash && payload.actionPinSalt
+  );
+
   const path = 'pengaturan/umum';
   try {
     await setDoc(doc(db, 'pengaturan', 'umum'), {
       namaInstansi: clamp(payload.namaInstansi, 120),
       kodeLapas: clamp(payload.kodeLapas, 30),
       daftarPetugas: cleanPetugas.length > 0 ? cleanPetugas : [PETUGAS_LIST[0]],
+      daftarBlok:
+        cleanBlok.length > 0 ? cleanBlok : ['A', 'B', 'C', 'D', 'E'],
       adminEmail: clamp(payload.adminEmail, 120),
+      actionPinEnabled: pinEnabled,
+      actionPinHash: pinEnabled ? String(payload.actionPinHash) : '',
+      actionPinSalt: pinEnabled ? String(payload.actionPinSalt) : '',
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+// --- AUDIT LOGS (Append-only immutable trail) ---
+export interface CreateAuditLogInput {
+  action: AuditActionType;
+  targetType: AuditLogRecord['targetType'];
+  targetId: string;
+  targetLabel: string;
+  reason: string;
+  petugas: string;
+  metadata?: string;
+}
+
+export async function createAuditLogDoc(
+  input: CreateAuditLogInput
+): Promise<AuditLogRecord> {
+  const uid = requireUid();
+  const suffix =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()
+      : Math.random().toString(36).slice(2, 10).toUpperCase();
+  const logId = `AUD-${Date.now().toString(36).toUpperCase()}-${suffix}`.slice(
+    0,
+    64
+  );
+
+  const cleanReason = clamp(input.reason, 250) || 'Tidak disebutkan';
+  const cleanPetugas = clamp(input.petugas, 80) || 'Petugas Wartelsus';
+  const cleanTargetId = clamp(input.targetId, 80) || '-';
+  const cleanTargetLabel = clamp(input.targetLabel, 160) || cleanTargetId;
+  const cleanMetadata = clamp(input.metadata || '', 300);
+
+  const path = `audit_logs/${logId}`;
+  try {
+    await setDoc(doc(db, 'audit_logs', logId), {
+      id: logId,
+      action: input.action,
+      targetType: input.targetType,
+      targetId: cleanTargetId,
+      targetLabel: cleanTargetLabel,
+      reason: cleanReason,
+      petugas: cleanPetugas,
+      metadata: cleanMetadata,
+      createdByUid: uid,
+      createdAt: serverTimestamp(),
+    });
+    return {
+      id: logId,
+      action: input.action,
+      targetType: input.targetType,
+      targetId: cleanTargetId,
+      targetLabel: cleanTargetLabel,
+      reason: cleanReason,
+      petugas: cleanPetugas,
+      metadata: cleanMetadata,
+      createdByUid: uid,
+      createdAtIso: new Date().toISOString(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export interface AuditLogPageResult {
+  rows: AuditLogRecord[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
+
+export async function fetchAuditLogsPage(
+  pageSize = 50,
+  cursor: QueryDocumentSnapshot<DocumentData> | null = null
+): Promise<AuditLogPageResult> {
+  requireUid();
+  const safeSize = Math.min(200, Math.max(10, Math.round(pageSize)));
+  const constraints: QueryConstraint[] = [orderBy('createdAt', 'desc')];
+  if (cursor) {
+    constraints.push(startAfter(cursor));
+  }
+  constraints.push(limit(safeSize + 1));
+
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'audit_logs'), ...constraints)
+    );
+    const hasMore = snap.docs.length > safeSize;
+    const docs = hasMore ? snap.docs.slice(0, safeSize) : snap.docs;
+    const lastDoc = docs.length > 0 ? docs[docs.length - 1] : null;
+    const rows: AuditLogRecord[] = docs.map((d) => {
+      const data = d.data();
+      const createdAtIso =
+        data.createdAt && typeof data.createdAt.toDate === 'function'
+          ? data.createdAt.toDate().toISOString()
+          : undefined;
+      return {
+        id: d.id,
+        action: data.action,
+        targetType: data.targetType,
+        targetId: String(data.targetId || ''),
+        targetLabel: String(data.targetLabel || ''),
+        reason: String(data.reason || ''),
+        petugas: String(data.petugas || ''),
+        metadata: String(data.metadata || ''),
+        createdByUid: data.createdByUid,
+        createdAtIso,
+      };
+    });
+    return { rows, lastDoc, hasMore };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'audit_logs');
+  }
+}
+
+// --- BULK CSV IMPORT (Chunked writeBatch) ---
+export interface BulkImportWbpEntry {
+  wbpId: string;
+  noRegistrasi: string;
+  nama: string;
+  blok: string;
+  kamar: string;
+  status: 'Aktif' | 'Nonaktif';
+  phones: InitialPhoneInput[];
+}
+
+export async function importWbpBatchDocs(
+  entries: BulkImportWbpEntry[],
+  petugas: string,
+  onProgress?: (done: number, total: number) => void
+): Promise<{ importedWbp: number; importedPhones: number }> {
+  const uid = requireUid();
+  if (entries.length === 0) {
+    return { importedWbp: 0, importedPhones: 0 };
+  }
+
+  let importedWbp = 0;
+  let importedPhones = 0;
+
+  // Build flat operations: WBP docs first so rules `exists(wbp)` pass cleanly
+  const wbpChunks: BulkImportWbpEntry[][] = [];
+  const MAX_OPS = 380;
+  for (let i = 0; i < entries.length; i += MAX_OPS) {
+    wbpChunks.push(entries.slice(i, i + MAX_OPS));
+  }
+
+  try {
+    for (const chunk of wbpChunks) {
+      const batch = writeBatch(db);
+      for (const entry of chunk) {
+        const primary = entry.phones[0];
+        const cleanNoReg = clamp(entry.noRegistrasi || entry.wbpId, 40) || entry.wbpId;
+        batch.set(doc(db, 'wbp', entry.wbpId), {
+          id: entry.wbpId,
+          noRegistrasi: cleanNoReg,
+          nama: clamp(entry.nama, 100),
+          blok: clamp(entry.blok, 24) || 'A',
+          kamar: clamp(entry.kamar || '-', 20) || '-',
+          teleponTujuan: clamp(primary?.nomorTelepon || '', 25),
+          namaPenerima: clamp(primary?.namaPenerima || '', 100),
+          hubungan: clamp(primary?.hubungan || 'Keluarga', 40) || 'Keluarga',
+          status: entry.status,
+          createdByUid: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      importedWbp += chunk.length;
+      onProgress?.(importedWbp, entries.length);
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'wbp (batch import)');
+  }
+
+  // Commit phone documents after parent WBP documents exist
+  const phoneOps: Array<{ entry: BulkImportWbpEntry; phone: InitialPhoneInput }> = [];
+  for (const entry of entries) {
+    for (const phone of entry.phones) {
+      phoneOps.push({ entry, phone });
+    }
+  }
+
+  try {
+    for (let i = 0; i < phoneOps.length; i += MAX_OPS) {
+      const slice = phoneOps.slice(i, i + MAX_OPS);
+      const batch = writeBatch(db);
+      for (const { entry, phone } of slice) {
+        const nomorId = generateUniqueNomorId();
+        const cleanNoReg = clamp(entry.noRegistrasi || entry.wbpId, 40) || entry.wbpId;
+        batch.set(doc(db, 'nomor_telepon', nomorId), {
+          id: nomorId,
+          wbpId: entry.wbpId,
+          noRegistrasiWbp: cleanNoReg,
+          namaWbp: clamp(entry.nama, 100),
+          nomorTelepon: clamp(phone.nomorTelepon, 25),
+          namaPenerima: clamp(phone.namaPenerima, 100),
+          hubungan: clamp(phone.hubungan || 'Keluarga', 40) || 'Keluarga',
+          aktif: entry.status === 'Aktif',
+          createdByUid: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      importedPhones += slice.length;
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'nomor_telepon (batch import)');
+  }
+
+  // Record audit log for bulk import
+  await createAuditLogDoc({
+    action: 'IMPORT_WBP',
+    targetType: 'batch',
+    targetId: `IMPORT-${entries.length}`,
+    targetLabel: `Import CSV (${importedWbp} WBP, ${importedPhones} nomor)`,
+    reason: 'Import massal data WBP & nomor telepon melalui CSV',
+    petugas,
+    metadata: `${importedWbp} WBP baru dan ${importedPhones} nomor telepon ditambahkan.`,
+  });
+
+  return { importedWbp, importedPhones };
 }
 
 // --- INITIAL DATA SEEDING ---

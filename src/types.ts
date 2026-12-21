@@ -1,4 +1,4 @@
-export type BlokType = 'A' | 'B' | 'C' | 'D' | 'E';
+export type BlokType = string;
 
 export type NavPage =
   | 'menu'
@@ -71,6 +71,30 @@ export interface PengaturanRecord {
   namaInstansi: string;
   kodeLapas: string;
   daftarPetugas: string[];
+  daftarBlok?: string[];
   adminEmail: string;
+  actionPinEnabled?: boolean;
+  actionPinHash?: string;
+  actionPinSalt?: string;
   updatedByUid?: string;
+}
+
+export type AuditActionType =
+  | 'HAPUS_TRANSAKSI'
+  | 'NONAKTIFKAN_WBP'
+  | 'AKTIFKAN_WBP'
+  | 'UBAH_PENGATURAN'
+  | 'IMPORT_WBP';
+
+export interface AuditLogRecord {
+  id: string;
+  action: AuditActionType;
+  targetType: 'transaksi' | 'wbp' | 'pengaturan' | 'batch';
+  targetId: string;
+  targetLabel: string;
+  reason: string;
+  petugas: string;
+  metadata?: string;
+  createdByUid?: string;
+  createdAtIso?: string;
 }

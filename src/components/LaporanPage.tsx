@@ -11,9 +11,8 @@ import {
   fetchTransaksiByDateRange,
   normalizePhoneNumber,
 } from '../services/firestoreService';
-import { BlokType, TransaksiWartelsus } from '../types';
+import { TransaksiWartelsus } from '../types';
 import {
-  BLOK_LIST,
   formatBulanID,
   formatTanggalID,
   formatTimestampID,
@@ -24,6 +23,7 @@ import {
 
 interface LaporanPageProps {
   transaksiList: TransaksiWartelsus[];
+  blokList: string[];
   namaInstansi: string;
   dataLoading: boolean;
 }
@@ -41,6 +41,7 @@ type RecapTab =
 
 export function LaporanPage({
   transaksiList,
+  blokList,
   namaInstansi,
   dataLoading,
 }: LaporanPageProps) {
@@ -48,7 +49,7 @@ export function LaporanPage({
   const [preset, setPreset] = useState<ReportPreset>('bulan');
   const [startDate, setStartDate] = useState(offsetDateISO(30));
   const [endDate, setEndDate] = useState(todayISO);
-  const [filterBlok, setFilterBlok] = useState<'Semua' | BlokType>('Semua');
+  const [filterBlok, setFilterBlok] = useState<string>('Semua');
   const [activeTab, setActiveTab] = useState<RecapTab>('semua');
 
   // Authoritative Firestore query for selected date range
@@ -241,9 +242,24 @@ export function LaporanPage({
       .sort((a, b) => b.bulan.localeCompare(a.bulan));
   }, [reportData]);
 
-  // 4. Rekap Per Blok (A-E)
+  const effectiveBlokList = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...blokList,
+          ...transaksiList.map((t) => t.blok),
+          ...(firestoreRangeData ?? []).map((t) => t.blok),
+        ])
+      ).filter(Boolean),
+    [blokList, transaksiList, firestoreRangeData]
+  );
+
+  // 4. Rekap Per Blok
   const blokSummary = useMemo(() => {
-    const counts = BLOK_LIST.map((blok) => {
+    const blocks = Array.from(
+      new Set([...effectiveBlokList, ...reportData.map((r) => r.blok)])
+    ).filter(Boolean);
+    const counts = blocks.map((blok) => {
       const rows = reportData.filter((r) => r.blok === blok);
       const wbpUnik = new Set(rows.map((r) => r.wbpId)).size;
       const nomorUnik = new Set(
@@ -261,7 +277,7 @@ export function LaporanPage({
       rows: counts,
       topBlok: top && top.total > 0 ? `Blok ${top.blok} (${top.total})` : '-',
     };
-  }, [reportData]);
+  }, [effectiveBlokList, reportData]);
 
   // 5. Rekap Per WBP
   const wbpSummary = useMemo(() => {
@@ -271,7 +287,7 @@ export function LaporanPage({
         wbpId: string;
         namaWbp: string;
         noRegistrasi: string;
-        blok: BlokType;
+        blok: string;
         kamar: string;
         total: number;
         phoneSet: Set<string>;
@@ -537,8 +553,7 @@ export function LaporanPage({
   const buildPdfPayload = () => ({
     namaInstansi,
     periodeLabel,
-    blokLabel:
-      filterBlok === 'Semua' ? 'Semua Blok (A–E)' : `Blok ${filterBlok}`,
+    blokLabel: filterBlok === 'Semua' ? 'Semua Blok' : `Blok ${filterBlok}`,
     tanggalPembuatan,
     dateStart: dateRange.start,
     dateEnd: dateRange.end,
@@ -641,13 +656,11 @@ export function LaporanPage({
             <select
               aria-label="Filter blok laporan"
               value={filterBlok}
-              onChange={(e) =>
-                setFilterBlok(e.target.value as 'Semua' | BlokType)
-              }
+              onChange={(e) => setFilterBlok(e.target.value)}
               className="h-11 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
             >
-              <option value="Semua">Semua Blok (A–E)</option>
-              {BLOK_LIST.map((b) => (
+              <option value="Semua">Semua Blok</option>
+              {effectiveBlokList.map((b) => (
                 <option key={b} value={b}>
                   Blok {b}
                 </option>
@@ -795,9 +808,7 @@ export function LaporanPage({
                 Periode:
               </span>{' '}
               {periodeLabel} ·{' '}
-              {filterBlok === 'Semua'
-                ? 'Semua Blok (A–E)'
-                : `Blok ${filterBlok}`}
+              {filterBlok === 'Semua' ? 'Semua Blok' : `Blok ${filterBlok}`}
             </div>
             <div>
               <span className="font-sans font-medium text-[#111111]">
@@ -1053,7 +1064,7 @@ export function LaporanPage({
             <section className="print-section swiss-panel overflow-hidden">
               <div className="px-6 py-4 border-b-2 border-[#111111]">
                 <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
-                  Rekapitulasi Per Blok (A–E)
+                  Rekapitulasi Per Blok
                 </h3>
               </div>
 

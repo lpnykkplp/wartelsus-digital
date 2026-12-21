@@ -23,7 +23,8 @@
         },
         "blok": {
           "type": "string",
-          "enum": ["A", "B", "C", "D", "E"]
+          "minLength": 1,
+          "maxLength": 24
         },
         "kamar": {
           "type": "string",
@@ -186,7 +187,8 @@
         },
         "blok": {
           "type": "string",
-          "enum": ["A", "B", "C", "D", "E"]
+          "minLength": 1,
+          "maxLength": 24
         },
         "kamar": {
           "type": "string",
@@ -275,10 +277,26 @@
         "daftarPetugas": {
           "type": "array"
         },
+        "daftarBlok": {
+          "type": "array"
+        },
         "adminEmail": {
           "type": "string",
           "minLength": 5,
           "maxLength": 120
+        },
+        "actionPinEnabled": {
+          "type": "boolean"
+        },
+        "actionPinHash": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "actionPinSalt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
         },
         "updatedByUid": {
           "type": "string",
@@ -298,6 +316,79 @@
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "AuditLog": {
+      "title": "Log Audit Aktivitas",
+      "description": "Catatan permanen alasan penghapusan transaksi, perubahan status WBP, perubahan pengaturan, dan import massal.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "HAPUS_TRANSAKSI",
+            "NONAKTIFKAN_WBP",
+            "AKTIFKAN_WBP",
+            "UBAH_PENGATURAN",
+            "IMPORT_WBP"
+          ]
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["transaksi", "wbp", "pengaturan", "batch"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 250
+        },
+        "petugas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "metadata": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "targetType",
+        "targetId",
+        "targetLabel",
+        "reason",
+        "petugas",
+        "metadata",
+        "createdByUid",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -316,6 +407,10 @@
     "/pengaturan/{settingId}": {
       "schema": { "$ref": "#/entities/Pengaturan" },
       "description": "Koleksi konfigurasi instansi dan administrator."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Koleksi permanen log audit alasan perubahan sensitif dan import data."
     }
   }
 }

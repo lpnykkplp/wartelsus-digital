@@ -8,17 +8,36 @@ import {
   SlidersHorizontal,
   Minus,
   RotateCcw,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertTriangle,
+  KeyRound,
+  Building2,
+  UserCheck,
+  Smartphone,
 } from 'lucide-react';
 import { PengaturanRecord } from '../types';
+import {
+  generatePinSalt,
+  hashActionPin,
+  isValidPinFormat,
+} from '../utils/pinCrypto';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface PengaturanPageProps {
   pengaturan: PengaturanRecord;
+  blokList: string[];
+  activePetugas: string;
+  onChangeActivePetugas: (name: string) => void;
   hasAnyData: boolean;
   pageScale: number;
   onChangePageScale: (scale: number) => void;
   onSavePengaturan: (
-    payload: Omit<PengaturanRecord, 'updatedByUid'>
-  ) => Promise<void>;
+    payload: Omit<PengaturanRecord, 'updatedByUid'>,
+    actionLabel?: string,
+    skipPinCheck?: boolean
+  ) => Promise<boolean>;
   onSeedInitialData: () => Promise<void>;
 }
 
@@ -32,6 +51,9 @@ const SCALE_PRESETS = [
 
 export function PengaturanPage({
   pengaturan,
+  blokList,
+  activePetugas,
+  onChangeActivePetugas,
   hasAnyData,
   pageScale,
   onChangePageScale,
@@ -44,14 +66,31 @@ export function PengaturanPage({
     pengaturan.daftarPetugas
   );
   const [newPetugas, setNewPetugas] = useState('');
+  const [daftarBlok, setDaftarBlok] = useState<string[]>(blokList);
+  const [newBlok, setNewBlok] = useState('');
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
+
+  // Action PIN management state
+  const [pinMode, setPinMode] = useState<'idle' | 'setup' | 'change'>('idle');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [showNewPin, setShowNewPin] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [savingPin, setSavingPin] = useState(false);
+
+  const isPinActive = Boolean(
+    pengaturan.actionPinEnabled &&
+      pengaturan.actionPinHash &&
+      pengaturan.actionPinSalt
+  );
 
   useEffect(() => {
     setNamaInstansi(pengaturan.namaInstansi);
     setKodeLapas(pengaturan.kodeLapas);
     setDaftarPetugas(pengaturan.daftarPetugas);
-  }, [pengaturan]);
+    setDaftarBlok(blokList);
+  }, [pengaturan, blokList]);
 
   const handleAddPetugas = () => {
     const clean = newPetugas.trim();
@@ -69,20 +108,130 @@ export function PengaturanPage({
     setDaftarPetugas((prev) => prev.filter((_, idx) => idx !== index));
   };
 
+  const handleAddBlok = () => {
+    const clean = newBlok.trim().replace(/^blok\s+/i, '').trim();
+    if (clean.length < 1 || clean.length > 24 || daftarBlok.length >= 20) {
+      return;
+    }
+    if (daftarBlok.some((b) => b.toLowerCase() === clean.toLowerCase())) {
+      setNewBlok('');
+      return;
+    }
+    setDaftarBlok((prev) => [...prev, clean]);
+    setNewBlok('');
+  };
+
+  const handleRemoveBlok = (index: number) => {
+    if (daftarBlok.length <= 1) return;
+    setDaftarBlok((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await onSavePengaturan({
-        namaInstansi,
-        kodeLapas,
-        daftarPetugas,
-        adminEmail: pengaturan.adminEmail || 'petugas@wartelsus.local',
-      });
+      await onSavePengaturan(
+        {
+          namaInstansi,
+          kodeLapas,
+          daftarPetugas,
+          daftarBlok,
+          adminEmail: pengaturan.adminEmail || 'petugas@wartelsus.local',
+          actionPinEnabled: isPinActive,
+          actionPinHash: isPinActive ? pengaturan.actionPinHash || '' : '',
+          actionPinSalt: isPinActive ? pengaturan.actionPinSalt || '' : '',
+        },
+        'Simpan perubahan Pengaturan'
+      );
     } catch {
       // Ditangani oleh banner error global di App
     } finally {
       setSaving(false);
+    }
+  };
+
+  const resetPinForm = () => {
+    setPinMode('idle');
+    setNewPin('');
+    setConfirmPin('');
+    setShowNewPin(false);
+    setPinError(null);
+  };
+
+  const handleSubmitPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPinError(null);
+
+    if (!isValidPinFormat(newPin)) {
+      setPinError('PIN baru harus terdiri dari 4 hingga 6 digit angka.');
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setPinError('Konfirmasi PIN tidak sama dengan PIN baru.');
+      return;
+    }
+
+    setSavingPin(true);
+    try {
+      const salt = generatePinSalt();
+      const hash = await hashActionPin(newPin, salt);
+      const saved = await onSavePengaturan(
+        {
+          namaInstansi: pengaturan.namaInstansi,
+          kodeLapas: pengaturan.kodeLapas,
+          daftarPetugas: pengaturan.daftarPetugas,
+          daftarBlok: blokList,
+          adminEmail: pengaturan.adminEmail || 'petugas@wartelsus.local',
+          actionPinEnabled: true,
+          actionPinHash: hash,
+          actionPinSalt: salt,
+        },
+        isPinActive ? 'Perubahan PIN Aksi' : 'Aktivasi PIN Aksi',
+        !isPinActive
+      );
+      if (saved) {
+        resetPinForm();
+      }
+    } catch (err) {
+      setPinError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menyimpan PIN Aksi ke Firestore.'
+      );
+    } finally {
+      setSavingPin(false);
+    }
+  };
+
+  const handleDisablePin = async () => {
+    if (!isPinActive) return;
+    setPinError(null);
+    setSavingPin(true);
+    try {
+      const saved = await onSavePengaturan(
+        {
+          namaInstansi: pengaturan.namaInstansi,
+          kodeLapas: pengaturan.kodeLapas,
+          daftarPetugas: pengaturan.daftarPetugas,
+          daftarBlok: blokList,
+          adminEmail: pengaturan.adminEmail || 'petugas@wartelsus.local',
+          actionPinEnabled: false,
+          actionPinHash: '',
+          actionPinSalt: '',
+        },
+        'Penonaktifan PIN Aksi'
+      );
+      if (saved) {
+        resetPinForm();
+      }
+    } catch (err) {
+      setPinError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal menonaktifkan PIN Aksi di Firestore.'
+      );
+    } finally {
+      setSavingPin(false);
     }
   };
 
@@ -99,133 +248,472 @@ export function PengaturanPage({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Form Pengaturan Instansi & Petugas */}
-      <section className="lg:col-span-7 swiss-panel p-6">
-        <div className="pb-4 border-b-2 border-[#111111]">
-          <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
-            Konfigurasi Instansi &amp; Petugas
-          </h2>
-          <p className="mt-1 text-xs text-[#5C5C5C]">
-            Disimpan permanen ke koleksi Firestore{' '}
-            <span className="font-mono text-[#111111]">pengaturan/umum</span>.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="nama-instansi"
-                className="block text-xs font-medium text-[#404040] mb-1.5"
-              >
-                Nama Instansi Lapas
-              </label>
-              <input
-                id="nama-instansi"
-                type="text"
-                required
-                minLength={3}
-                maxLength={120}
-                value={namaInstansi}
-                onChange={(e) => setNamaInstansi(e.target.value)}
-                className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="kode-lapas"
-                className="block text-xs font-medium text-[#404040] mb-1.5"
-              >
-                Kode Satker / Lapas
-              </label>
-              <input
-                id="kode-lapas"
-                type="text"
-                required
-                minLength={2}
-                maxLength={30}
-                value={kodeLapas}
-                onChange={(e) => setKodeLapas(e.target.value)}
-                className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
-              />
-            </div>
+      {/* Kolom Kiri: Konfigurasi Instansi & PIN Aksi Sensitif */}
+      <div className="lg:col-span-7 space-y-6">
+        <section className="swiss-panel p-6">
+          <div className="pb-4 border-b-2 border-[#111111]">
+            <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              Konfigurasi Instansi &amp; Petugas
+            </h2>
+            <p className="mt-1 text-xs text-[#5C5C5C]">
+              Disimpan permanen ke koleksi Firestore{' '}
+              <span className="font-mono text-[#111111]">pengaturan/umum</span>.
+            </p>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-[#404040]">
-                Daftar Petugas Pencatat ({daftarPetugas.length}/20)
-              </label>
-              <span className="text-[11px] text-[#5C5C5C]">
-                Minimal 1 petugas aktif
-              </span>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="nama-instansi"
+                  className="block text-xs font-medium text-[#404040] mb-1.5"
+                >
+                  Nama Instansi Lapas
+                </label>
+                <input
+                  id="nama-instansi"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={120}
+                  value={namaInstansi}
+                  onChange={(e) => setNamaInstansi(e.target.value)}
+                  className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="kode-lapas"
+                  className="block text-xs font-medium text-[#404040] mb-1.5"
+                >
+                  Kode Satker / Lapas
+                </label>
+                <input
+                  id="kode-lapas"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={30}
+                  value={kodeLapas}
+                  onChange={(e) => setKodeLapas(e.target.value)}
+                  className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+                />
+              </div>
             </div>
 
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={newPetugas}
-                onChange={(e) => setNewPetugas(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddPetugas();
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-[#404040]">
+                  Daftar Petugas Pencatat ({daftarPetugas.length}/20)
+                </label>
+                <span className="text-[11px] text-[#5C5C5C]">
+                  Minimal 1 petugas aktif
+                </span>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newPetugas}
+                  onChange={(e) => setNewPetugas(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddPetugas();
+                    }
+                  }}
+                  placeholder="Tambah nama petugas pencatat..."
+                  maxLength={80}
+                  className="flex-1 h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddPetugas}
+                  disabled={
+                    newPetugas.trim().length < 2 || daftarPetugas.length >= 20
                   }
-                }}
-                placeholder="Tambah nama petugas pencatat..."
-                maxLength={80}
-                className="flex-1 h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
-              />
+                  className="h-11 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white disabled:opacity-40 text-[#111111] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah</span>
+                </button>
+              </div>
+
+              <div className="divide-y divide-[#E8E8E4] border border-[#D4D4CF]">
+                {daftarPetugas.map((petugas, idx) => (
+                  <div
+                    key={petugas}
+                    className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm bg-white"
+                  >
+                    <span className="text-[#111111] font-medium">{petugas}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePetugas(idx)}
+                      disabled={daftarPetugas.length <= 1}
+                      title="Hapus petugas"
+                      className="p-1.5 rounded-[2px] text-[#737373] hover:text-[#C92A2A] hover:bg-[#FDF2F2] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Manajemen Blok Hunian Dinamis */}
+            <div className="space-y-3 pt-2 border-t border-[#E8E8E4]">
+              <div className="flex items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#404040]">
+                  <Building2 className="w-3.5 h-3.5 text-[#111111]" />
+                  <span>Manajemen Blok Hunian ({daftarBlok.length}/20)</span>
+                </label>
+                <span className="text-[11px] text-[#5C5C5C]">
+                  Minimal 1 blok aktif · 1–24 karakter
+                </span>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newBlok}
+                  onChange={(e) => setNewBlok(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddBlok();
+                    }
+                  }}
+                  placeholder="Contoh: F, Wanita, Tipikor, Isolasi..."
+                  maxLength={24}
+                  className="flex-1 h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddBlok}
+                  disabled={
+                    newBlok.trim().length < 1 || daftarBlok.length >= 20
+                  }
+                  className="h-11 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white disabled:opacity-40 text-[#111111] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {daftarBlok.map((b, idx) => (
+                  <div
+                    key={b}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] bg-[#FAFAF8] text-xs font-medium text-[#111111]"
+                  >
+                    <span>Blok {b}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBlok(idx)}
+                      disabled={daftarBlok.length <= 1}
+                      title={`Hapus Blok ${b}`}
+                      aria-label={`Hapus Blok ${b}`}
+                      className="text-[#737373] hover:text-[#C92A2A] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-[11px] text-[#5C5C5C]">
+                Blok yang dihapus tidak akan menghilangkan riwayat transaksi
+                lama yang sudah tercatat pada blok tersebut.
+              </p>
+            </div>
+
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {isPinActive ? (
+                <p className="inline-flex items-center gap-1.5 text-[11px] text-[#5C5C5C]">
+                  <Lock className="w-3.5 h-3.5 text-[#C92A2A]" />
+                  <span>Menyimpan pengaturan akan meminta PIN Aksi.</span>
+                </p>
+              ) : (
+                <span />
+              )}
               <button
-                type="button"
-                onClick={handleAddPetugas}
-                disabled={
-                  newPetugas.trim().length < 2 || daftarPetugas.length >= 20
-                }
-                className="h-11 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white disabled:opacity-40 text-[#111111] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                type="submit"
+                disabled={saving}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-sm font-medium transition-colors"
               >
-                <Plus className="w-4 h-4" />
-                <span>Tambah</span>
+                <Save className="w-4 h-4" />
+                <span>{saving ? 'Menyimpan...' : 'Simpan Pengaturan'}</span>
               </button>
             </div>
+          </form>
+        </section>
 
-            <div className="divide-y divide-[#E8E8E4] border border-[#D4D4CF]">
-              {daftarPetugas.map((petugas, idx) => (
-                <div
-                  key={petugas}
-                  className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm bg-white"
-                >
-                  <span className="text-[#111111] font-medium">{petugas}</span>
+        {/* PIN Aksi Sensitif */}
+        <section className="swiss-panel border-t-4 border-t-[#111111] p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#D4D4CF]">
+            <div className="flex items-start gap-3">
+              <div
+                className={`w-9 h-9 rounded-[2px] flex items-center justify-center shrink-0 ${
+                  isPinActive
+                    ? 'bg-[#111111] text-white'
+                    : 'bg-[#F3F2EE] text-[#5C5C5C] border border-[#D4D4CF]'
+                }`}
+              >
+                <KeyRound
+                  className={`w-4 h-4 ${isPinActive ? 'text-[#C92A2A]' : ''}`}
+                />
+              </div>
+              <div>
+                <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+                  PIN Aksi Sensitif
+                </h2>
+                <p className="mt-1 text-xs text-[#5C5C5C] leading-relaxed">
+                  Layanan Scan QR tetap terbuka cepat tanpa login. Bila aktif,
+                  PIN diminta hanya saat menghapus riwayat, menonaktifkan atau
+                  mengaktifkan WBP, serta mengubah pengaturan.
+                </p>
+              </div>
+            </div>
+            <span
+              className={`self-start px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider border whitespace-nowrap ${
+                isPinActive
+                  ? 'bg-[#EEF5F1] border-[#BBD6C6] text-[#165B38]'
+                  : 'bg-[#F3F2EE] border-[#D4D4CF] text-[#5C5C5C]'
+              }`}
+            >
+              {isPinActive ? 'Aktif' : 'Nonaktif'}
+            </span>
+          </div>
+
+          {pinMode === 'idle' ? (
+            <div className="space-y-4">
+              <div className="p-3.5 bg-[#FAFAF8] border border-[#D4D4CF] text-xs text-[#404040] space-y-1">
+                <div className="font-semibold text-[#111111]">
+                  Aksi yang dilindungi saat PIN aktif:
+                </div>
+                <p>
+                  1. Hapus catatan riwayat transaksi · 2. Nonaktifkan / aktifkan
+                  kembali WBP · 3. Simpan perubahan Pengaturan · 4. Ubah atau
+                  nonaktifkan PIN ini.
+                </p>
+                <p className="text-[#5C5C5C] pt-1">
+                  PIN disimpan dalam bentuk hash teracak (SHA-256) di Cloud
+                  Firestore sehingga berlaku seragam di semua perangkat petugas.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {!isPinActive ? (
                   <button
                     type="button"
-                    onClick={() => handleRemovePetugas(idx)}
-                    disabled={daftarPetugas.length <= 1}
-                    title="Hapus petugas"
-                    className="p-1.5 rounded-[2px] text-[#737373] hover:text-[#C92A2A] hover:bg-[#FDF2F2] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    onClick={() => {
+                      setPinMode('setup');
+                      setPinError(null);
+                    }}
+                    className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs sm:text-sm font-medium transition-colors"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Lock className="w-4 h-4" />
+                    <span>Aktifkan PIN Aksi</span>
                   </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={savingPin}
+                      onClick={() => {
+                        setPinMode('change');
+                        setPinError(null);
+                      }}
+                      className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs sm:text-sm font-medium transition-colors disabled:opacity-50"
+                    >
+                      <KeyRound className="w-4 h-4" />
+                      <span>Ubah PIN</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingPin}
+                      onClick={() => void handleDisablePin()}
+                      className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] border border-[#EAB8B8] bg-[#FDF2F2] hover:bg-[#C92A2A] text-[#8F1D1D] hover:text-white text-xs sm:text-sm font-medium transition-colors disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>
+                        {savingPin ? 'Memproses...' : 'Nonaktifkan PIN'}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmitPin} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="new-action-pin"
+                    className="block text-xs font-medium text-[#404040] mb-1.5"
+                  >
+                    PIN Baru (4–6 digit angka)
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="new-action-pin"
+                      type={showNewPin ? 'text' : 'password'}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="new-password"
+                      maxLength={6}
+                      required
+                      value={newPin}
+                      onChange={(e) => {
+                        setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        if (pinError) setPinError(null);
+                      }}
+                      placeholder="Contoh: 1234"
+                      className="w-full h-11 pl-3 pr-10 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-sm tracking-[0.25em] text-[#111111] placeholder:tracking-normal placeholder:font-sans placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPin((prev) => !prev)}
+                      aria-label={showNewPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                      className="p-2 text-[#5C5C5C] hover:text-[#111111] absolute right-1 top-1/2 -translate-y-1/2"
+                    >
+                      {showNewPin ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
-              ))}
+
+                <div>
+                  <label
+                    htmlFor="confirm-action-pin"
+                    className="block text-xs font-medium text-[#404040] mb-1.5"
+                  >
+                    Ulangi PIN Baru
+                  </label>
+                  <input
+                    id="confirm-action-pin"
+                    type={showNewPin ? 'text' : 'password'}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete="new-password"
+                    maxLength={6}
+                    required
+                    value={confirmPin}
+                    onChange={(e) => {
+                      setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6));
+                      if (pinError) setPinError(null);
+                    }}
+                    placeholder="Ketik ulang PIN"
+                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-sm tracking-[0.25em] text-[#111111] placeholder:tracking-normal placeholder:font-sans placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                  />
+                </div>
+              </div>
+
+              {pinMode === 'change' && (
+                <p className="text-[11px] text-[#5C5C5C]">
+                  Saat menyimpan, sistem akan meminta verifikasi PIN lama Anda.
+                </p>
+              )}
+
+              {pinError && (
+                <div className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                  <span>{pinError}</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingPin}
+                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-50 text-white text-xs sm:text-sm font-medium transition-colors"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>
+                    {savingPin
+                      ? 'Menyimpan...'
+                      : pinMode === 'change'
+                      ? 'Simpan PIN Baru'
+                      : 'Aktifkan PIN'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={savingPin}
+                  onClick={resetPinForm}
+                  className="min-h-[42px] px-5 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] text-xs sm:text-sm font-medium text-[#111111] transition-colors"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
+
+      {/* Shift Aktif, Skala Halaman, PWA, Informasi Sistem & Seed Card */}
+      <section className="lg:col-span-5 space-y-6">
+        <div className="swiss-panel border-t-4 border-t-[#C92A2A] p-6 space-y-4">
+          <div className="flex items-start gap-3 pb-3 border-b border-[#D4D4CF]">
+            <div className="w-9 h-9 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0">
+              <UserCheck className="w-4 h-4 text-[#C92A2A]" />
+            </div>
+            <div>
+              <h2 className="font-editorial text-xl font-semibold text-[#111111] leading-tight">
+                Shift / Petugas Aktif
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5C5C5C]">
+                Tersimpan di perangkat ini dan otomatis terisi saat Scan QR
+                serta pencatatan Audit Log.
+              </p>
             </div>
           </div>
 
-          <div className="pt-2 flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-sm font-medium transition-colors"
+          <div className="space-y-2">
+            <label
+              htmlFor="shift-aktif-select"
+              className="block text-xs font-medium text-[#404040]"
             >
-              <Save className="w-4 h-4" />
-              <span>{saving ? 'Menyimpan...' : 'Simpan Pengaturan'}</span>
-            </button>
+              Petugas Bertugas Saat Ini
+            </label>
+            <select
+              id="shift-aktif-select"
+              value={activePetugas}
+              onChange={(e) => onChangeActivePetugas(e.target.value)}
+              className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-medium text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+            >
+              {pengaturan.daftarPetugas.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
           </div>
-        </form>
-      </section>
+        </div>
 
-      {/* Skala Halaman, Informasi Sistem & Seed Card */}
-      <section className="lg:col-span-5 space-y-6">
+        <div className="swiss-panel p-6 space-y-4">
+          <div className="flex items-start gap-3 pb-3 border-b border-[#D4D4CF]">
+            <div className="w-9 h-9 rounded-[2px] bg-[#F3F2EE] border border-[#D4D4CF] text-[#111111] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-editorial text-xl font-semibold text-[#111111] leading-tight">
+                Pasang Aplikasi Offline (PWA)
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5C5C5C] leading-relaxed">
+                Pasang ke layar utama perangkat agar dapat dibuka cepat tanpa
+                sinyal. Transaksi yang dicatat saat offline otomatis masuk
+                antrean dan tersinkron saat koneksi kembali.
+              </p>
+            </div>
+          </div>
+          <PWAInstallButton variant="panel" />
+        </div>
+
         <div className="swiss-panel p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 pb-4 border-b-2 border-[#111111]">
             <div className="flex items-start gap-3">
@@ -340,15 +828,31 @@ export function PengaturanPage({
               </dd>
             </div>
             <div className="pb-2.5 border-b border-[#E8E8E4]">
+              <dt className="text-[#5C5C5C]">Proteksi PIN Aksi</dt>
+              <dd
+                className={`mt-0.5 font-semibold ${
+                  isPinActive ? 'text-[#165B38]' : 'text-[#5C5C5C]'
+                }`}
+              >
+                {isPinActive ? 'Aktif (Hash SHA-256)' : 'Belum Diaktifkan'}
+              </dd>
+            </div>
+            <div className="pb-2.5 border-b border-[#E8E8E4]">
+              <dt className="text-[#5C5C5C]">Blok Hunian Aktif</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#111111]">
+                {blokList.length} blok ({blokList.join(', ')})
+              </dd>
+            </div>
+            <div className="pb-2.5 border-b border-[#E8E8E4]">
               <dt className="text-[#5C5C5C]">Kode Satker Aktif</dt>
               <dd className="mt-0.5 font-mono font-semibold text-[#111111]">
                 {pengaturan.kodeLapas}
               </dd>
             </div>
             <div>
-              <dt className="text-[#5C5C5C]">Penyimpanan Database</dt>
+              <dt className="text-[#5C5C5C]">Penyimpanan &amp; Mode Offline</dt>
               <dd className="mt-0.5 font-semibold text-[#165B38]">
-                Cloud Firestore (Tersinkronisasi Real-Time)
+                Cloud Firestore Real-Time + Antrean Offline PWA
               </dd>
             </div>
           </dl>

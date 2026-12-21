@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#111111"/>
+  <rect x="44" y="44" width="424" height="424" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+  <!-- Crisp Swiss geometric W monogram -->
+  <path d="M108 152 L162 152 L202 316 L240 186 L272 186 L310 316 L350 152 L404 152 L342 368 L286 368 L256 266 L226 368 L170 368 Z" fill="#FFFFFF"/>
+  <!-- Vermilion corner square -->
+  <rect x="364" y="364" width="52" height="52" fill="#C92A2A"/>
+</svg>
