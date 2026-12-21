@@ -34,6 +34,8 @@ import {
   createWbpWithPhonesDoc,
   deleteTransaksiDoc,
   InitialPhoneInput,
+  markWbpQrPrintedBatchDocs,
+  resetWbpQrPrintedBatchDocs,
   savePengaturanDoc,
   seedInitialFirestoreData,
   toggleWbpStatusDoc,
@@ -53,6 +55,10 @@ import {
   removeOfflineQueueIds,
 } from './utils/offlineQueue';
 import { verifyActionPin } from './utils/pinCrypto';
+import {
+  exportMasterDataCsv,
+  exportMasterDataJson,
+} from './utils/backupExport';
 
 const DEFAULT_PENGATURAN: PengaturanRecord = {
   namaInstansi: 'Lembaga Pemasyarakatan',
@@ -63,6 +69,16 @@ const DEFAULT_PENGATURAN: PengaturanRecord = {
   actionPinEnabled: false,
   actionPinHash: '',
   actionPinSalt: '',
+  instansiInduk: '',
+  alamatInstansi: '',
+  kotaInstansi: '',
+  kontakInstansi: '',
+  nomorDokumenPrefix: 'WLS',
+  jabatanPejabat: 'Kepala Seksi Binadik',
+  namaPejabat: '',
+  nipPejabat: '',
+  jabatanPetugasLabel: 'Petugas Wartelsus',
+  nipPetugas: '',
 };
 
 interface PendingPinRequest {
@@ -288,6 +304,7 @@ function WartelsusAppContent() {
       (snapshot) => {
         const items: WbpRecord[] = snapshot.docs.map((d) => {
           const data = d.data();
+          const rawCount = Number(data.qrPrintCount);
           return {
             id: d.id,
             noRegistrasi: String(data.noRegistrasi || ''),
@@ -299,6 +316,14 @@ function WartelsusAppContent() {
             hubungan: data.hubungan,
             status: data.status,
             createdByUid: data.createdByUid,
+            qrPrintedAtIso:
+              typeof data.qrPrintedAtIso === 'string' && data.qrPrintedAtIso
+                ? data.qrPrintedAtIso
+                : undefined,
+            qrPrintCount:
+              Number.isFinite(rawCount) && rawCount >= 0
+                ? Math.floor(rawCount)
+                : 0,
           };
         });
         setWbpList(items);
@@ -409,6 +434,20 @@ function WartelsusAppContent() {
             actionPinEnabled: Boolean(data.actionPinEnabled),
             actionPinHash: String(data.actionPinHash || ''),
             actionPinSalt: String(data.actionPinSalt || ''),
+            instansiInduk: String(data.instansiInduk || ''),
+            alamatInstansi: String(data.alamatInstansi || ''),
+            kotaInstansi: String(data.kotaInstansi || ''),
+            kontakInstansi: String(data.kontakInstansi || ''),
+            nomorDokumenPrefix: String(data.nomorDokumenPrefix || 'WLS'),
+            jabatanPejabat: String(
+              data.jabatanPejabat || DEFAULT_PENGATURAN.jabatanPejabat
+            ),
+            namaPejabat: String(data.namaPejabat || ''),
+            nipPejabat: String(data.nipPejabat || ''),
+            jabatanPetugasLabel: String(
+              data.jabatanPetugasLabel || DEFAULT_PENGATURAN.jabatanPetugasLabel
+            ),
+            nipPetugas: String(data.nipPetugas || ''),
             updatedByUid: data.updatedByUid,
           });
         }
@@ -690,6 +729,40 @@ function WartelsusAppContent() {
     );
   };
 
+  const handleMarkQrPrinted = async (cards: WbpRecord[]) => {
+    if (cards.length === 0) return;
+    await runWithFeedback(
+      () => markWbpQrPrintedBatchDocs(cards),
+      `${cards.length} kartu QR WBP ditandai sudah dicetak.`
+    );
+  };
+
+  const handleResetQrPrinted = async (wbpIds: string[]) => {
+    if (wbpIds.length === 0) return;
+    await runWithFeedback(
+      () => resetWbpQrPrintedBatchDocs(wbpIds),
+      `Status cetak kartu QR untuk ${wbpIds.length} WBP direset ke belum dicetak.`
+    );
+  };
+
+  const handleBackupMasterCsv = () => {
+    const res = exportMasterDataCsv(
+      wbpList,
+      nomorTeleponList,
+      pengaturan.kodeLapas
+    );
+    showToast(
+      `Backup CSV berhasil diunduh (${res.wbpCount} WBP, ${res.phoneCount} nomor telepon).`
+    );
+  };
+
+  const handleBackupMasterJson = () => {
+    const res = exportMasterDataJson(wbpList, nomorTeleponList, pengaturan);
+    showToast(
+      `Backup JSON berhasil diunduh (${res.wbpCount} WBP, ${res.phoneCount} nomor telepon).`
+    );
+  };
+
   const handleOpenKartuForWbp = (wbpId: string) => {
     setSelectedKartuWbpId(wbpId);
     setActivePage('kartu');
@@ -762,6 +835,8 @@ function WartelsusAppContent() {
           onToggleNomorTelepon={handleToggleNomorTelepon}
           onOpenKartu={handleOpenKartuForWbp}
           onImportSuccess={showToast}
+          onBackupCsv={handleBackupMasterCsv}
+          onBackupJson={handleBackupMasterJson}
           externalCreateTrigger={0}
         />
       )}
@@ -772,6 +847,8 @@ function WartelsusAppContent() {
           blokList={blokList}
           namaInstansi={pengaturan.namaInstansi}
           initialSelectedWbpId={selectedKartuWbpId}
+          onMarkPrinted={handleMarkQrPrinted}
+          onResetPrinted={handleResetQrPrinted}
         />
       )}
 
@@ -792,6 +869,8 @@ function WartelsusAppContent() {
           transaksiList={transaksiList}
           blokList={blokList}
           namaInstansi={pengaturan.namaInstansi}
+          pengaturan={pengaturan}
+          activePetugas={activePetugas}
           dataLoading={dataLoading}
         />
       )}
@@ -803,6 +882,10 @@ function WartelsusAppContent() {
           activePetugas={activePetugas}
           onChangeActivePetugas={handleChangeActivePetugas}
           hasAnyData={wbpList.length > 0 || transaksiList.length > 0}
+          wbpCount={wbpList.length}
+          phoneCount={nomorTeleponList.length}
+          onBackupCsv={handleBackupMasterCsv}
+          onBackupJson={handleBackupMasterJson}
           pageScale={pageScale}
           onChangePageScale={handleChangePageScale}
           onSavePengaturan={handleSavePengaturan}

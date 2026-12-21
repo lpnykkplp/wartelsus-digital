@@ -34,7 +34,11 @@ export interface WbpRecord {
   hubungan: HubunganType;
   status: 'Aktif' | 'Nonaktif';
   createdByUid?: string;
+  qrPrintedAtIso?: string;
+  qrPrintCount?: number;
 }
+
+export type KartuQrLayoutOption = 6 | 8 | 10;
 
 export interface NomorTeleponRecord {
   id: string;
@@ -76,6 +80,17 @@ export interface PengaturanRecord {
   actionPinEnabled?: boolean;
   actionPinHash?: string;
   actionPinSalt?: string;
+  // Kop instansi & tanda tangan laporan resmi
+  instansiInduk?: string;
+  alamatInstansi?: string;
+  kotaInstansi?: string;
+  kontakInstansi?: string;
+  nomorDokumenPrefix?: string;
+  jabatanPejabat?: string;
+  namaPejabat?: string;
+  nipPejabat?: string;
+  jabatanPetugasLabel?: string;
+  nipPetugas?: string;
   updatedByUid?: string;
 }
 

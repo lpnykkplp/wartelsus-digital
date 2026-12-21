@@ -16,6 +16,8 @@ import {
   Building2,
   UserCheck,
   Smartphone,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { PengaturanRecord } from '../types';
 import {
@@ -31,6 +33,10 @@ interface PengaturanPageProps {
   activePetugas: string;
   onChangeActivePetugas: (name: string) => void;
   hasAnyData: boolean;
+  wbpCount: number;
+  phoneCount: number;
+  onBackupCsv: () => void;
+  onBackupJson: () => void;
   pageScale: number;
   onChangePageScale: (scale: number) => void;
   onSavePengaturan: (
@@ -55,6 +61,10 @@ export function PengaturanPage({
   activePetugas,
   onChangeActivePetugas,
   hasAnyData,
+  wbpCount,
+  phoneCount,
+  onBackupCsv,
+  onBackupJson,
   pageScale,
   onChangePageScale,
   onSavePengaturan,
@@ -68,6 +78,31 @@ export function PengaturanPage({
   const [newPetugas, setNewPetugas] = useState('');
   const [daftarBlok, setDaftarBlok] = useState<string[]>(blokList);
   const [newBlok, setNewBlok] = useState('');
+  // Kop instansi & tanda tangan laporan resmi
+  const [instansiInduk, setInstansiInduk] = useState(
+    pengaturan.instansiInduk || ''
+  );
+  const [alamatInstansi, setAlamatInstansi] = useState(
+    pengaturan.alamatInstansi || ''
+  );
+  const [kotaInstansi, setKotaInstansi] = useState(
+    pengaturan.kotaInstansi || ''
+  );
+  const [kontakInstansi, setKontakInstansi] = useState(
+    pengaturan.kontakInstansi || ''
+  );
+  const [nomorDokumenPrefix, setNomorDokumenPrefix] = useState(
+    pengaturan.nomorDokumenPrefix || 'WLS'
+  );
+  const [jabatanPetugasLabel, setJabatanPetugasLabel] = useState(
+    pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus'
+  );
+  const [nipPetugas, setNipPetugas] = useState(pengaturan.nipPetugas || '');
+  const [jabatanPejabat, setJabatanPejabat] = useState(
+    pengaturan.jabatanPejabat || 'Kepala Seksi Binadik'
+  );
+  const [namaPejabat, setNamaPejabat] = useState(pengaturan.namaPejabat || '');
+  const [nipPejabat, setNipPejabat] = useState(pengaturan.nipPejabat || '');
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
 
@@ -90,6 +125,18 @@ export function PengaturanPage({
     setKodeLapas(pengaturan.kodeLapas);
     setDaftarPetugas(pengaturan.daftarPetugas);
     setDaftarBlok(blokList);
+    setInstansiInduk(pengaturan.instansiInduk || '');
+    setAlamatInstansi(pengaturan.alamatInstansi || '');
+    setKotaInstansi(pengaturan.kotaInstansi || '');
+    setKontakInstansi(pengaturan.kontakInstansi || '');
+    setNomorDokumenPrefix(pengaturan.nomorDokumenPrefix || 'WLS');
+    setJabatanPetugasLabel(
+      pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus'
+    );
+    setNipPetugas(pengaturan.nipPetugas || '');
+    setJabatanPejabat(pengaturan.jabatanPejabat || 'Kepala Seksi Binadik');
+    setNamaPejabat(pengaturan.namaPejabat || '');
+    setNipPejabat(pengaturan.nipPejabat || '');
   }, [pengaturan, blokList]);
 
   const handleAddPetugas = () => {
@@ -126,6 +173,19 @@ export function PengaturanPage({
     setDaftarBlok((prev) => prev.filter((_, idx) => idx !== index));
   };
 
+  const getOfficialFields = () => ({
+    instansiInduk: pengaturan.instansiInduk || '',
+    alamatInstansi: pengaturan.alamatInstansi || '',
+    kotaInstansi: pengaturan.kotaInstansi || '',
+    kontakInstansi: pengaturan.kontakInstansi || '',
+    nomorDokumenPrefix: pengaturan.nomorDokumenPrefix || 'WLS',
+    jabatanPejabat: pengaturan.jabatanPejabat || 'Kepala Seksi Binadik',
+    namaPejabat: pengaturan.namaPejabat || '',
+    nipPejabat: pengaturan.nipPejabat || '',
+    jabatanPetugasLabel: pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus',
+    nipPetugas: pengaturan.nipPetugas || '',
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -140,6 +200,16 @@ export function PengaturanPage({
           actionPinEnabled: isPinActive,
           actionPinHash: isPinActive ? pengaturan.actionPinHash || '' : '',
           actionPinSalt: isPinActive ? pengaturan.actionPinSalt || '' : '',
+          instansiInduk,
+          alamatInstansi,
+          kotaInstansi,
+          kontakInstansi,
+          nomorDokumenPrefix,
+          jabatanPetugasLabel,
+          nipPetugas,
+          jabatanPejabat,
+          namaPejabat,
+          nipPejabat,
         },
         'Simpan perubahan Pengaturan'
       );
@@ -185,6 +255,7 @@ export function PengaturanPage({
           actionPinEnabled: true,
           actionPinHash: hash,
           actionPinSalt: salt,
+          ...getOfficialFields(),
         },
         isPinActive ? 'Perubahan PIN Aksi' : 'Aktivasi PIN Aksi',
         !isPinActive
@@ -218,6 +289,7 @@ export function PengaturanPage({
           actionPinEnabled: false,
           actionPinHash: '',
           actionPinSalt: '',
+          ...getOfficialFields(),
         },
         'Penonaktifan PIN Aksi'
       );
@@ -426,6 +498,164 @@ export function PengaturanPage({
                 Blok yang dihapus tidak akan menghilangkan riwayat transaksi
                 lama yang sudah tercatat pada blok tersebut.
               </p>
+            </div>
+
+            {/* Kop Instansi & Tanda Tangan Laporan Resmi */}
+            <div className="space-y-4 pt-4 border-t border-[#D4D4CF]">
+              <div className="flex items-start gap-2.5">
+                <FileText className="w-4 h-4 text-[#C92A2A] shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-sm font-semibold text-[#111111]">
+                    Kop Surat &amp; Pejabat Tanda Tangan Laporan
+                  </h3>
+                  <p className="text-[11px] text-[#5C5C5C]">
+                    Otomatis ditampilkan pada header dan blok tanda tangan saat
+                    mencetak atau mengunduh PDF Laporan resmi.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Instansi Induk / Kementerian (Baris Atas Kop)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={instansiInduk}
+                    onChange={(e) => setInstansiInduk(e.target.value)}
+                    placeholder="Contoh: Kementerian Imigrasi dan Pemasyarakatan RI"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Alamat Instansi
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={180}
+                    value={alamatInstansi}
+                    onChange={(e) => setAlamatInstansi(e.target.value)}
+                    placeholder="Jl. Pemasyarakatan No. 1"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Kota (Untuk Tanggal TTD)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={kotaInstansi}
+                    onChange={(e) => setKotaInstansi(e.target.value)}
+                    placeholder="Contoh: Bandung"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Telepon / Kontak Instansi
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={kontakInstansi}
+                    onChange={(e) => setKontakInstansi(e.target.value)}
+                    placeholder="Telp. (022) 000-0000"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Prefix Nomor Dokumen
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={20}
+                    value={nomorDokumenPrefix}
+                    onChange={(e) => setNomorDokumenPrefix(e.target.value)}
+                    placeholder="WLS"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Jabatan Petugas (TTD Kiri)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={jabatanPetugasLabel}
+                    onChange={(e) => setJabatanPetugasLabel(e.target.value)}
+                    placeholder="Petugas Wartelsus"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    NIP Petugas (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={nipPetugas}
+                    onChange={(e) => setNipPetugas(e.target.value)}
+                    placeholder="19900101 201503 1 001"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Jabatan Pejabat (TTD Kanan)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={jabatanPejabat}
+                    onChange={(e) => setJabatanPejabat(e.target.value)}
+                    placeholder="Kepala Seksi Binadik"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    Nama Pejabat Mengetahui
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={namaPejabat}
+                    onChange={(e) => setNamaPejabat(e.target.value)}
+                    placeholder="Nama lengkap & gelar"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">
+                    NIP Pejabat
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={nipPejabat}
+                    onChange={(e) => setNipPejabat(e.target.value)}
+                    placeholder="19800101 200501 1 001"
+                    className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -801,6 +1031,51 @@ export function PengaturanPage({
           <div className="p-3.5 bg-[#FAFAF8] border border-[#D4D4CF] text-xs text-[#5C5C5C]">
             Skala diterapkan otomatis di perangkat ini tanpa memengaruhi hasil
             cetak.
+          </div>
+        </div>
+
+        {/* Cadangan & Ekspor Data Master (WBP + Nomor Telepon) */}
+        <div className="swiss-panel border-t-4 border-t-[#111111] p-6 space-y-4">
+          <div className="flex items-start gap-3 pb-3 border-b border-[#D4D4CF]">
+            <div className="w-9 h-9 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4 text-[#C92A2A]" />
+            </div>
+            <div>
+              <h2 className="font-editorial text-xl font-semibold text-[#111111] leading-tight">
+                Backup &amp; Ekspor Data Master
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5C5C5C] leading-relaxed">
+                Unduh cadangan lengkap seluruh data WBP dan nomor telepon
+                tujuan. Hash PIN tidak pernah disertakan dalam file backup.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-3 bg-[#FAFAF8] border border-[#E8E8E4] font-mono text-xs text-[#404040] flex items-center justify-between tabular-nums">
+            <span>{wbpCount} data WBP</span>
+            <span>·</span>
+            <span>{phoneCount} nomor telepon</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={onBackupCsv}
+              disabled={wbpCount === 0}
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-40 text-white text-xs font-medium transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              <span>Backup CSV (Excel)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onBackupJson}
+              disabled={wbpCount === 0}
+              className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] disabled:opacity-40 text-[#111111] text-xs font-medium transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              <span>Backup JSON</span>
+            </button>
           </div>
         </div>
 

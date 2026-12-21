@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { formatTanggalID, formatTimestampID } from '../utils/formatters';
-import { TransaksiWartelsus, WbpRecord } from '../types';
+import { KartuQrLayoutOption, TransaksiWartelsus, WbpRecord } from '../types';
 
 function savePdfBlob(doc: jsPDF, filename: string): void {
   const blob = doc.output('blob');
@@ -46,9 +46,79 @@ async function svgElementToPngDataUrl(
   }
 }
 
+interface QrLayoutMetrics {
+  cols: number;
+  rows: number;
+  marginX: number;
+  startY: number;
+  colGap: number;
+  rowGap: number;
+  cardH: number;
+  headerH: number;
+  footerH: number;
+  qrBoxSize: number;
+  nameFontSize: number;
+  metaFontSize: number;
+  titleFontSize: number;
+}
+
+function getQrLayoutMetrics(layout: KartuQrLayoutOption): QrLayoutMetrics {
+  if (layout === 6) {
+    return {
+      cols: 2,
+      rows: 3,
+      marginX: 13,
+      startY: 23,
+      colGap: 8,
+      rowGap: 8,
+      cardH: 79,
+      headerH: 13,
+      footerH: 7.5,
+      qrBoxSize: 38,
+      nameFontSize: 11.5,
+      metaFontSize: 8.2,
+      titleFontSize: 9,
+    };
+  }
+  if (layout === 10) {
+    return {
+      cols: 2,
+      rows: 5,
+      marginX: 12,
+      startY: 21,
+      colGap: 7,
+      rowGap: 5,
+      cardH: 48,
+      headerH: 9,
+      footerH: 5.5,
+      qrBoxSize: 22,
+      nameFontSize: 8.5,
+      metaFontSize: 6.8,
+      titleFontSize: 7.2,
+    };
+  }
+  // Default: 8 kartu / lembar A4 (2 x 4)
+  return {
+    cols: 2,
+    rows: 4,
+    marginX: 13,
+    startY: 23,
+    colGap: 8,
+    rowGap: 7,
+    cardH: 56,
+    headerH: 10.5,
+    footerH: 6.5,
+    qrBoxSize: 27,
+    nameFontSize: 9.5,
+    metaFontSize: 7.5,
+    titleFontSize: 8,
+  };
+}
+
 export async function exportKartuQrPdf(
   cards: WbpRecord[],
-  namaInstansi: string
+  namaInstansi: string,
+  layoutPerPage: KartuQrLayoutOption = 8
 ): Promise<void> {
   if (cards.length === 0) return;
 
@@ -58,34 +128,31 @@ export async function exportKartuQrPdf(
     format: 'a4',
   });
 
+  const m = getQrLayoutMetrics(layoutPerPage);
   const pageW = doc.internal.pageSize.getWidth();
-  const marginX = 13;
-  const startY = 24;
-  const colGap = 8;
-  const rowGap = 7;
-  const cardW = (pageW - marginX * 2 - colGap) / 2; // ~88mm
-  const cardH = 56;
-  const cardsPerPage = 8; // 2 cols x 4 rows
+  const cardW = (pageW - m.marginX * 2 - m.colGap * (m.cols - 1)) / m.cols;
+  const cardsPerPage = m.cols * m.rows;
+  const totalPages = Math.ceil(cards.length / cardsPerPage);
 
   const drawPageHeader = (pageNum: number) => {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(17, 17, 17); // Swiss Ink #111111
-    doc.text('WARTELSUS DIGITAL — KARTU IDENTITAS QR WBP', marginX, 13);
+    doc.setFontSize(11);
+    doc.setTextColor(17, 17, 17);
+    doc.text('WARTELSUS DIGITAL — KARTU IDENTITAS QR WBP', m.marginX, 12.5);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setTextColor(92, 92, 92);
     doc.text(
-      `${namaInstansi} · Halaman ${pageNum}`,
-      pageW - marginX,
-      13,
+      `${namaInstansi} · Layout ${cardsPerPage}/A4 · Hal. ${pageNum}/${totalPages}`,
+      pageW - m.marginX,
+      12.5,
       { align: 'right' }
     );
 
     doc.setDrawColor(17, 17, 17);
     doc.setLineWidth(0.5);
-    doc.line(marginX, 16.5, pageW - marginX, 16.5);
+    doc.line(m.marginX, 15.8, pageW - m.marginX, 15.8);
   };
 
   drawPageHeader(1);
@@ -98,45 +165,51 @@ export async function exportKartuQrPdf(
 
     const wbp = cards[i];
     const indexOnPage = i % cardsPerPage;
-    const col = indexOnPage % 2;
-    const row = Math.floor(indexOnPage / 2);
-    const x = marginX + col * (cardW + colGap);
-    const y = startY + row * (cardH + rowGap);
+    const col = indexOnPage % m.cols;
+    const row = Math.floor(indexOnPage / m.cols);
+    const x = m.marginX + col * (cardW + m.colGap);
+    const y = m.startY + row * (m.cardH + m.rowGap);
 
     // Outer sharp Swiss card surface & ink border
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(17, 17, 17);
     doc.setLineWidth(0.35);
-    doc.rect(x, y, cardW, cardH, 'FD');
+    doc.rect(x, y, cardW, m.cardH, 'FD');
 
     // Ink Black Header Strip + Swiss Vermilion Accent Rule
     doc.setFillColor(17, 17, 17);
-    doc.rect(x, y, cardW, 10.5, 'F');
-    doc.setFillColor(201, 42, 42); // #C92A2A
-    doc.rect(x, y + 10.5, cardW, 0.9, 'F');
+    doc.rect(x, y, cardW, m.headerH, 'F');
+    doc.setFillColor(201, 42, 42);
+    doc.rect(x, y + m.headerH, cardW, 0.8, 'F');
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
+    doc.setFontSize(m.titleFontSize);
     doc.setTextColor(255, 255, 255);
-    doc.text('WARTELSUS DIGITAL', x + 3.5, y + 4.8);
+    doc.text('WARTELSUS DIGITAL', x + 3.5, y + m.headerH * 0.48);
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.5);
-    doc.setTextColor(212, 212, 207);
-    doc.text('Kartu Identitas QR', x + 3.5, y + 8.3);
+    if (layoutPerPage !== 10) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.2);
+      doc.setTextColor(212, 212, 207);
+      doc.text('Kartu Identitas QR', x + 3.5, y + m.headerH * 0.8);
+    } else {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(5.4);
+      doc.setTextColor(212, 212, 207);
+      doc.text('Identitas QR', x + 3.5, y + m.headerH * 0.83);
+    }
 
     doc.setFont('courier', 'bold');
-    doc.setFontSize(7.5);
+    doc.setFontSize(layoutPerPage === 10 ? 6.6 : 7.5);
     doc.setTextColor(255, 255, 255);
-    doc.text(wbp.id, x + cardW - 3.5, y + 6.4, { align: 'right' });
+    doc.text(wbp.id, x + cardW - 3.5, y + m.headerH * 0.62, { align: 'right' });
 
     // QR Code Image
-    const qrBoxSize = 27;
     const qrX = x + 3.5;
-    const qrY = y + 14;
+    const qrY = y + m.headerH + (layoutPerPage === 10 ? 2.6 : 3.8);
     doc.setDrawColor(17, 17, 17);
     doc.setFillColor(255, 255, 255);
-    doc.rect(qrX, qrY, qrBoxSize, qrBoxSize, 'FD');
+    doc.rect(qrX, qrY, m.qrBoxSize, m.qrBoxSize, 'FD');
 
     const svgEl = document.getElementById(`qr-svg-${wbp.id}`);
     if (svgEl instanceof SVGElement) {
@@ -145,77 +218,112 @@ export async function exportKartuQrPdf(
         doc.addImage(
           pngDataUrl,
           'PNG',
-          qrX + 1.5,
-          qrY + 1.5,
-          qrBoxSize - 3,
-          qrBoxSize - 3
+          qrX + 1.2,
+          qrY + 1.2,
+          m.qrBoxSize - 2.4,
+          m.qrBoxSize - 2.4
         );
       }
     }
 
     doc.setFont('courier', 'normal');
-    doc.setFontSize(6.5);
+    doc.setFontSize(layoutPerPage === 10 ? 5.6 : 6.4);
     doc.setTextColor(92, 92, 92);
-    doc.text(wbp.id, qrX + qrBoxSize / 2, qrY + qrBoxSize + 3.5, {
-      align: 'center',
-    });
+    doc.text(
+      wbp.id,
+      qrX + m.qrBoxSize / 2,
+      qrY + m.qrBoxSize + (layoutPerPage === 10 ? 2.8 : 3.5),
+      { align: 'center' }
+    );
 
     // Identity Details
-    const infoX = qrX + qrBoxSize + 4;
+    const infoX = qrX + m.qrBoxSize + 3.8;
     const infoW = cardW - (infoX - x) - 3.5;
+    const topInfoY = qrY + (layoutPerPage === 10 ? 2.2 : 3);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.8);
+    doc.setFontSize(layoutPerPage === 10 ? 5.8 : 6.8);
     doc.setTextColor(92, 92, 92);
-    doc.text('Nama Warga Binaan', infoX, y + 16.5);
+    doc.text('Nama Warga Binaan', infoX, topInfoY);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
+    doc.setFontSize(m.nameFontSize);
     doc.setTextColor(17, 17, 17);
     const wrappedName = doc.splitTextToSize(wbp.nama, infoW).slice(0, 2);
-    doc.text(wrappedName, infoX, y + 21);
+    const nameY = topInfoY + (layoutPerPage === 10 ? 3.8 : 4.6);
+    doc.text(wrappedName, infoX, nameY);
 
-    const regY = y + 21 + wrappedName.length * 4 + 1;
+    const lineStep = layoutPerPage === 10 ? 3.5 : layoutPerPage === 6 ? 5 : 4.1;
+    const regY = nameY + wrappedName.length * lineStep + (layoutPerPage === 10 ? 0.8 : 1.5);
     doc.setFont('courier', 'normal');
-    doc.setFontSize(7);
+    doc.setFontSize(layoutPerPage === 10 ? 6.2 : 7.1);
     doc.setTextColor(64, 64, 64);
     doc.text(`Reg: ${wbp.noRegistrasi || wbp.id}`, infoX, regY);
 
+    const blokY = regY + (layoutPerPage === 10 ? 4.2 : layoutPerPage === 6 ? 8 : 6);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.8);
+    doc.setFontSize(m.metaFontSize);
     doc.setTextColor(17, 17, 17);
-    doc.text(
-      `Blok ${wbp.blok} · ${wbp.kamar || '-'}`,
-      infoX,
-      y + 39.5
-    );
+    doc.text(`Blok ${wbp.blok} · ${wbp.kamar || '-'}`, infoX, blokY);
 
+    const statusY = blokY + (layoutPerPage === 10 ? 3.8 : 4.8);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
+    doc.setFontSize(layoutPerPage === 10 ? 6.4 : 7.5);
     if (wbp.status === 'Aktif') {
       doc.setTextColor(22, 91, 56);
     } else {
       doc.setTextColor(166, 30, 30);
     }
-    doc.text(`Status: ${wbp.status}`, infoX, y + 44);
+    doc.text(`Status: ${wbp.status}`, infoX, statusY);
 
     // Footer Strip
     doc.setFillColor(243, 242, 238);
-    doc.rect(x + 0.2, y + cardH - 6.5, cardW - 0.4, 6.3, 'F');
+    doc.rect(x + 0.2, y + m.cardH - m.footerH, cardW - 0.4, m.footerH - 0.2, 'F');
     doc.setDrawColor(212, 212, 207);
-    doc.line(x, y + cardH - 6.5, x + cardW, y + cardH - 6.5);
+    doc.line(x, y + m.cardH - m.footerH, x + cardW, y + m.cardH - m.footerH);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.5);
+    doc.setFontSize(layoutPerPage === 10 ? 5.6 : 6.4);
     doc.setTextColor(64, 64, 64);
-    doc.text('QR Permanen (ID Unik WBP)', x + 3.5, y + cardH - 2.3);
+    doc.text(
+      'QR Permanen (ID Unik WBP)',
+      x + 3.5,
+      y + m.cardH - m.footerH * 0.34
+    );
+
+    if (layoutPerPage === 6) {
+      doc.setFont('courier', 'normal');
+      doc.setFontSize(6.2);
+      doc.setTextColor(92, 92, 92);
+      doc.text(
+        namaInstansi.slice(0, 32),
+        x + cardW - 3.5,
+        y + m.cardH - m.footerH * 0.34,
+        { align: 'right' }
+      );
+    }
   }
 
   const filename =
     cards.length === 1
       ? `kartu-qr-${cards[0].id}.pdf`
-      : `kartu-qr-wbp-${cards.length}-kartu.pdf`;
+      : `kartu-qr-wbp-${cards.length}-layout${cardsPerPage}.pdf`;
   savePdfBlob(doc, filename);
+}
+
+export interface LaporanOfficialMeta {
+  instansiInduk?: string;
+  alamatInstansi?: string;
+  kotaInstansi?: string;
+  kontakInstansi?: string;
+  nomorDokumen?: string;
+  tanggalSurat?: string;
+  jabatanPetugas?: string;
+  namaPetugas?: string;
+  nipPetugas?: string;
+  jabatanPejabat?: string;
+  namaPejabat?: string;
+  nipPejabat?: string;
 }
 
 export interface LaporanPdfInput {
@@ -229,6 +337,7 @@ export interface LaporanPdfInput {
   uniqueWbpCount: number;
   uniquePhoneCount: number;
   topBlok: string;
+  officialMeta?: LaporanOfficialMeta;
   activeTab:
     | 'semua'
     | 'harian'
@@ -289,41 +398,91 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
   });
 
   const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
   const marginX = 14;
+  const meta = input.officialMeta || {};
 
-  // Swiss Editorial Institutional Header
+  // --- Official Institutional Letterhead (Kop Instansi Lengkap) ---
+  let cursorY = 12;
+
+  if (meta.instansiInduk && meta.instansiInduk.trim()) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(64, 64, 64);
+    const parentLines = doc
+      .splitTextToSize(meta.instansiInduk.trim().toUpperCase(), pageW - marginX * 2)
+      .slice(0, 2);
+    doc.text(parentLines, pageW / 2, cursorY, { align: 'center' });
+    cursorY += parentLines.length * 4;
+  }
+
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
+  doc.setFontSize(14);
   doc.setTextColor(17, 17, 17);
-  doc.text('WARTELSUS DIGITAL', marginX, 16);
+  doc.text(input.namaInstansi.toUpperCase(), pageW / 2, cursorY + 1, {
+    align: 'center',
+  });
+  cursorY += 5.5;
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
+  doc.setFontSize(8);
   doc.setTextColor(64, 64, 64);
-  doc.text(`Laporan Penggunaan Wartelsus · ${input.namaInstansi}`, marginX, 22);
+  const subParts = [
+    meta.alamatInstansi?.trim(),
+    meta.kontakInstansi?.trim(),
+  ].filter(Boolean);
+  if (subParts.length > 0) {
+    doc.text(subParts.join(' · '), pageW / 2, cursorY, { align: 'center' });
+    cursorY += 4.2;
+  }
 
-  doc.setFontSize(8.5);
-  doc.text(
-    `Periode Laporan: ${input.periodeLabel} · ${input.blokLabel}`,
-    marginX,
-    27.5
-  );
-  doc.text(
-    `Tanggal Pembuatan: ${input.tanggalPembuatan}`,
-    marginX,
-    32.2
-  );
-
+  // Double Swiss editorial rule under letterhead
   doc.setDrawColor(17, 17, 17);
-  doc.setLineWidth(0.7);
-  doc.line(marginX, 35.5, pageW - marginX, 35.5);
+  doc.setLineWidth(0.9);
+  doc.line(marginX, cursorY, pageW - marginX, cursorY);
   doc.setDrawColor(201, 42, 42);
-  doc.setLineWidth(0.6);
-  doc.line(marginX, 36.5, marginX + 36, 36.5);
+  doc.setLineWidth(0.45);
+  doc.line(marginX, cursorY + 1.1, pageW - marginX, cursorY + 1.1);
+  cursorY += 7;
+
+  // Report title & document metadata
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(17, 17, 17);
+  doc.text('LAPORAN PENGGUNAAN WARTELSUS DIGITAL', pageW / 2, cursorY, {
+    align: 'center',
+  });
+  cursorY += 4.8;
+
+  if (meta.nomorDokumen && meta.nomorDokumen.trim()) {
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(64, 64, 64);
+    doc.text(`Nomor: ${meta.nomorDokumen.trim()}`, pageW / 2, cursorY, {
+      align: 'center',
+    });
+    cursorY += 4.8;
+  }
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.2);
+  doc.setTextColor(92, 92, 92);
+  doc.text(
+    `Periode: ${input.periodeLabel} · ${input.blokLabel}`,
+    marginX,
+    cursorY
+  );
+  doc.text(
+    `Dicetak: ${input.tanggalPembuatan}`,
+    pageW - marginX,
+    cursorY,
+    { align: 'right' }
+  );
+  cursorY += 4;
 
   // Summary strip
   autoTable(doc, {
-    startY: 40,
+    startY: cursorY,
     margin: { left: marginX, right: marginX },
     head: [
       [
@@ -359,7 +518,7 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
   const getNextStartY = () => {
     const last = (doc as unknown as { lastAutoTable?: { finalY?: number } })
       .lastAutoTable;
-    return (last?.finalY ?? 55) + 7;
+    return (last?.finalY ?? cursorY + 18) + 7;
   };
 
   const addSectionTitle = (title: string) => {
@@ -369,7 +528,7 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
       y = 18;
     }
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
+    doc.setFontSize(10);
     doc.setTextColor(17, 17, 17);
     doc.text(title, marginX, y);
     return y + 2.5;
@@ -450,7 +609,7 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
   }
 
   if (show('blok')) {
-    const startY = addSectionTitle('Rekapitulasi Per Blok (A-E)');
+    const startY = addSectionTitle('Rekapitulasi Per Blok');
     autoTable(doc, {
       startY,
       margin: { left: marginX, right: marginX },
@@ -563,6 +722,98 @@ export function exportLaporanPdf(input: LaporanPdfInput): void {
       ]),
       styles: { fontSize: 7.5, cellPadding: 2, lineColor: [232, 232, 228] },
       headStyles: { fillColor: [17, 17, 17], textColor: 255 },
+    });
+  }
+
+  // --- Official Signature Block (Blok Tanda Tangan Siap Cetak) ---
+  let sigY = getNextStartY() + 8;
+  const sigBlockHeight = 46;
+  if (sigY + sigBlockHeight > pageH - 12) {
+    doc.addPage();
+    sigY = 24;
+  }
+
+  const colWidth = (pageW - marginX * 2) / 2;
+  const leftCenter = marginX + colWidth * 0.5;
+  const rightCenter = marginX + colWidth * 1.5;
+
+  const kota = meta.kotaInstansi?.trim() || '';
+  const tglSurat =
+    meta.tanggalSurat?.trim() ||
+    new Date().toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(17, 17, 17);
+
+  // Place & date on right column
+  doc.text(kota ? `${kota}, ${tglSurat}` : tglSurat, rightCenter, sigY, {
+    align: 'center',
+  });
+
+  // Role labels
+  const labelY = sigY + 5.5;
+  doc.text(
+    meta.jabatanPetugas?.trim() || 'Petugas Wartelsus',
+    leftCenter,
+    labelY,
+    { align: 'center' }
+  );
+  doc.text(
+    `Mengetahui, ${meta.jabatanPejabat?.trim() || 'Pejabat Penanggung Jawab'}`,
+    rightCenter,
+    labelY,
+    { align: 'center' }
+  );
+
+  // Signature lines & names
+  const nameY = labelY + 24;
+  const leftName = meta.namaPetugas?.trim() || '__________________________';
+  const rightName = meta.namaPejabat?.trim() || '__________________________';
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text(leftName, leftCenter, nameY, { align: 'center' });
+  doc.text(rightName, rightCenter, nameY, { align: 'center' });
+
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.35);
+  doc.line(leftCenter - 32, nameY + 1.2, leftCenter + 32, nameY + 1.2);
+  doc.line(rightCenter - 32, nameY + 1.2, rightCenter + 32, nameY + 1.2);
+
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(92, 92, 92);
+  doc.text(
+    `NIP. ${meta.nipPetugas?.trim() || '____________________'}`,
+    leftCenter,
+    nameY + 5.2,
+    { align: 'center' }
+  );
+  doc.text(
+    `NIP. ${meta.nipPejabat?.trim() || '____________________'}`,
+    rightCenter,
+    nameY + 5.2,
+    { align: 'center' }
+  );
+
+  // Subtle footer with page numbers on every page
+  const pageCount = doc.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(115, 115, 115);
+    const leftFooter = meta.nomorDokumen?.trim()
+      ? `Dok: ${meta.nomorDokumen.trim()}`
+      : 'Wartelsus Digital';
+    doc.text(leftFooter, marginX, pageH - 7);
+    doc.text(`Halaman ${p} dari ${pageCount}`, pageW - marginX, pageH - 7, {
+      align: 'right',
     });
   }
 

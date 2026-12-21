@@ -11,7 +11,7 @@ import {
   fetchTransaksiByDateRange,
   normalizePhoneNumber,
 } from '../services/firestoreService';
-import { TransaksiWartelsus } from '../types';
+import { PengaturanRecord, TransaksiWartelsus } from '../types';
 import {
   formatBulanID,
   formatTanggalID,
@@ -25,6 +25,8 @@ interface LaporanPageProps {
   transaksiList: TransaksiWartelsus[];
   blokList: string[];
   namaInstansi: string;
+  pengaturan: PengaturanRecord;
+  activePetugas: string;
   dataLoading: boolean;
 }
 
@@ -39,10 +41,34 @@ type RecapTab =
   | 'nomor'
   | 'rincian';
 
+const ROMAN_MONTHS = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+];
+
+function buildDefaultDocNumber(prefix: string, dateISO: string): string {
+  const safePrefix = (prefix || 'WLS').trim().toUpperCase();
+  const [y, m] = dateISO.split('-');
+  const roman = ROMAN_MONTHS[Math.max(0, Math.min(11, Number(m) - 1))] || 'I';
+  return `${safePrefix}/001/${roman}/${y || new Date().getFullYear()}`;
+}
+
 export function LaporanPage({
   transaksiList,
   blokList,
   namaInstansi,
+  pengaturan,
+  activePetugas,
   dataLoading,
 }: LaporanPageProps) {
   const todayISO = getLocalTodayISO();
@@ -51,6 +77,23 @@ export function LaporanPage({
   const [endDate, setEndDate] = useState(todayISO);
   const [filterBlok, setFilterBlok] = useState<string>('Semua');
   const [activeTab, setActiveTab] = useState<RecapTab>('semua');
+  const [nomorDokumen, setNomorDokumen] = useState(() =>
+    buildDefaultDocNumber(pengaturan.nomorDokumenPrefix || 'WLS', todayISO)
+  );
+  const [namaPetugasTtd, setNamaPetugasTtd] = useState(activePetugas);
+  const [tanggalSurat, setTanggalSurat] = useState(() =>
+    formatTanggalID(todayISO)
+  );
+
+  useEffect(() => {
+    setNamaPetugasTtd(activePetugas);
+  }, [activePetugas]);
+
+  useEffect(() => {
+    setNomorDokumen(
+      buildDefaultDocNumber(pengaturan.nomorDokumenPrefix || 'WLS', todayISO)
+    );
+  }, [pengaturan.nomorDokumenPrefix, todayISO]);
 
   // Authoritative Firestore query for selected date range
   const [firestoreRangeData, setFirestoreRangeData] = useState<
@@ -561,6 +604,21 @@ export function LaporanPage({
     uniqueWbpCount,
     uniquePhoneCount,
     topBlok: blokSummary.topBlok,
+    officialMeta: {
+      instansiInduk: pengaturan.instansiInduk,
+      alamatInstansi: pengaturan.alamatInstansi,
+      kotaInstansi: pengaturan.kotaInstansi,
+      kontakInstansi: pengaturan.kontakInstansi,
+      nomorDokumen,
+      tanggalSurat,
+      jabatanPetugas: pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus',
+      namaPetugas: namaPetugasTtd,
+      nipPetugas: pengaturan.nipPetugas,
+      jabatanPejabat:
+        pengaturan.jabatanPejabat || 'Kepala Seksi Binadik / Pejabat Terkait',
+      namaPejabat: pengaturan.namaPejabat,
+      nipPejabat: pengaturan.nipPejabat,
+    },
     activeTab,
     harianSummary,
     mingguanSummary,
@@ -782,6 +840,59 @@ export function LaporanPage({
             ))}
           </div>
         </div>
+        {/* Pengaturan Dokumen Resmi (Nomor Surat & Tanda Tangan) */}
+        <div className="pt-3 border-t border-[#E8E8E4] grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label
+              htmlFor="laporan-nomor-dok"
+              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+            >
+              Nomor Dokumen Laporan
+            </label>
+            <input
+              id="laporan-nomor-dok"
+              type="text"
+              maxLength={60}
+              value={nomorDokumen}
+              onChange={(e) => setNomorDokumen(e.target.value)}
+              placeholder="WLS/001/XII/2026"
+              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="laporan-tgl-surat"
+              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+            >
+              Tanggal Surat
+            </label>
+            <input
+              id="laporan-tgl-surat"
+              type="text"
+              maxLength={40}
+              value={tanggalSurat}
+              onChange={(e) => setTanggalSurat(e.target.value)}
+              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="laporan-petugas-ttd"
+              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+            >
+              Nama Petugas Penandatangan
+            </label>
+            <input
+              id="laporan-petugas-ttd"
+              type="text"
+              maxLength={80}
+              value={namaPetugasTtd}
+              onChange={(e) => setNamaPetugasTtd(e.target.value)}
+              placeholder="Nama petugas"
+              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+            />
+          </div>
+        </div>
       </section>
 
       {rangeError && (
@@ -791,16 +902,37 @@ export function LaporanPage({
         </div>
       )}
 
-      {/* Official Editorial Header for Print/PDF */}
-      <header className="swiss-panel border-t-4 border-t-[#111111] p-6 print:border-0 print:border-b-2 print:border-[#111111] print:px-0 print:pt-0 print:pb-4">
+      {/* Official Institutional Letterhead (Kop Instansi Lengkap) for Screen/Print */}
+      <header className="swiss-panel border-t-4 border-t-[#111111] p-6 print:border-0 print:px-0 print:pt-0 print:pb-4 space-y-4">
+        <div className="text-center pb-4 border-b-2 border-[#111111] relative">
+          {pengaturan.instansiInduk && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#404040]">
+              {pengaturan.instansiInduk}
+            </p>
+          )}
+          <h2 className="mt-0.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#111111] uppercase">
+            {namaInstansi}
+          </h2>
+          {(pengaturan.alamatInstansi || pengaturan.kontakInstansi) && (
+            <p className="mt-1 text-xs text-[#5C5C5C]">
+              {[pengaturan.alamatInstansi, pengaturan.kontakInstansi]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
+          <div className="mt-3 mx-auto w-24 h-0.5 bg-[#C92A2A]" />
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold tracking-tight leading-none text-[#111111]">
-              Wartelsus Digital
-            </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-[#5C5C5C]">
-              Laporan Penggunaan Wartelsus · {namaInstansi}
+            <p className="text-sm sm:text-base font-bold uppercase tracking-wide text-[#111111]">
+              Laporan Penggunaan Wartelsus Digital
             </p>
+            {nomorDokumen && (
+              <p className="mt-0.5 font-mono text-xs text-[#404040] tabular-nums">
+                Nomor: {nomorDokumen}
+              </p>
+            )}
           </div>
           <div className="text-xs text-[#5C5C5C] sm:text-right space-y-0.5 font-mono tabular-nums">
             <div>
@@ -812,7 +944,7 @@ export function LaporanPage({
             </div>
             <div>
               <span className="font-sans font-medium text-[#111111]">
-                Dibuat:
+                Dicetak:
               </span>{' '}
               {tanggalPembuatan}
             </div>
@@ -1322,6 +1454,50 @@ export function LaporanPage({
               )}
             </section>
           )}
+
+          {/* Blok Tanda Tangan Resmi (Tampil di layar & saat cetak) */}
+          <section className="print-section swiss-panel p-6 sm:p-8 print:border-0 print:px-0 print:pt-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-8 text-center text-xs sm:text-sm">
+              <div className="flex flex-col justify-between min-h-[130px]">
+                <div>
+                  <p className="text-transparent select-none">Tanggal</p>
+                  <p className="mt-1 font-medium text-[#111111]">
+                    {pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus'}
+                  </p>
+                </div>
+                <div className="pt-14">
+                  <p className="font-bold text-[#111111] underline underline-offset-4">
+                    {namaPetugasTtd || '__________________________'}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-[#5C5C5C]">
+                    NIP. {pengaturan.nipPetugas || '____________________'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between min-h-[130px]">
+                <div>
+                  <p className="text-[#404040]">
+                    {pengaturan.kotaInstansi
+                      ? `${pengaturan.kotaInstansi}, ${tanggalSurat}`
+                      : tanggalSurat}
+                  </p>
+                  <p className="mt-1 font-medium text-[#111111]">
+                    Mengetahui,{' '}
+                    {pengaturan.jabatanPejabat || 'Pejabat Penanggung Jawab'}
+                  </p>
+                </div>
+                <div className="pt-14">
+                  <p className="font-bold text-[#111111] underline underline-offset-4">
+                    {pengaturan.namaPejabat || '__________________________'}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-[#5C5C5C]">
+                    NIP. {pengaturan.nipPejabat || '____________________'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       )}
     </div>

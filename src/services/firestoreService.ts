@@ -197,6 +197,59 @@ export async function toggleWbpStatusDoc(
   }
 }
 
+// Mark one or more WBP QR cards as printed (persisted across all devices)
+export async function markWbpQrPrintedBatchDocs(
+  wbpRecords: WbpRecord[]
+): Promise<string> {
+  requireUid();
+  const printedAtIso = new Date().toISOString();
+  if (wbpRecords.length === 0) return printedAtIso;
+
+  const MAX_OPS = 400;
+  try {
+    for (let i = 0; i < wbpRecords.length; i += MAX_OPS) {
+      const slice = wbpRecords.slice(i, i + MAX_OPS);
+      const batch = writeBatch(db);
+      for (const wbp of slice) {
+        const nextCount = Math.min(99999, Math.max(0, (wbp.qrPrintCount ?? 0) + 1));
+        batch.update(doc(db, 'wbp', wbp.id), {
+          qrPrintedAtIso: printedAtIso,
+          qrPrintCount: nextCount,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    }
+    return printedAtIso;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'wbp (mark qr printed)');
+  }
+}
+
+export async function resetWbpQrPrintedBatchDocs(
+  wbpIds: string[]
+): Promise<void> {
+  requireUid();
+  if (wbpIds.length === 0) return;
+  const MAX_OPS = 400;
+  try {
+    for (let i = 0; i < wbpIds.length; i += MAX_OPS) {
+      const slice = wbpIds.slice(i, i + MAX_OPS);
+      const batch = writeBatch(db);
+      for (const id of slice) {
+        batch.update(doc(db, 'wbp', id), {
+          qrPrintedAtIso: '',
+          qrPrintCount: 0,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'wbp (reset qr printed)');
+  }
+}
+
 // --- NOMOR TELEPON CRUD ---
 export async function createNomorTeleponDoc(
   payload: Omit<NomorTeleponRecord, 'id' | 'createdByUid'>,
@@ -246,6 +299,7 @@ export async function updateNomorTeleponDoc(
 }
 
 function mapWbpDoc(id: string, data: DocumentData): WbpRecord {
+  const rawCount = Number(data.qrPrintCount);
   return {
     id,
     noRegistrasi: String(data.noRegistrasi || ''),
@@ -257,6 +311,12 @@ function mapWbpDoc(id: string, data: DocumentData): WbpRecord {
     hubungan: String(data.hubungan || ''),
     status: data.status,
     createdByUid: data.createdByUid,
+    qrPrintedAtIso:
+      typeof data.qrPrintedAtIso === 'string' && data.qrPrintedAtIso
+        ? data.qrPrintedAtIso
+        : undefined,
+    qrPrintCount:
+      Number.isFinite(rawCount) && rawCount >= 0 ? Math.floor(rawCount) : 0,
   };
 }
 
@@ -672,6 +732,16 @@ export async function savePengaturanDoc(
       actionPinEnabled: pinEnabled,
       actionPinHash: pinEnabled ? String(payload.actionPinHash) : '',
       actionPinSalt: pinEnabled ? String(payload.actionPinSalt) : '',
+      instansiInduk: clamp(payload.instansiInduk || '', 140),
+      alamatInstansi: clamp(payload.alamatInstansi || '', 180),
+      kotaInstansi: clamp(payload.kotaInstansi || '', 60),
+      kontakInstansi: clamp(payload.kontakInstansi || '', 100),
+      nomorDokumenPrefix: clamp(payload.nomorDokumenPrefix || 'WLS', 20),
+      jabatanPejabat: clamp(payload.jabatanPejabat || '', 100),
+      namaPejabat: clamp(payload.namaPejabat || '', 100),
+      nipPejabat: clamp(payload.nipPejabat || '', 40),
+      jabatanPetugasLabel: clamp(payload.jabatanPetugasLabel || '', 80),
+      nipPetugas: clamp(payload.nipPetugas || '', 40),
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });

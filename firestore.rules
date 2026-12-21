@@ -39,6 +39,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'noRegistrasi', 'nama', 'blok', 'kamar',
           'teleponTujuan', 'namaPenerima', 'hubungan', 'status',
+          'qrPrintedAtIso', 'qrPrintCount',
           'createdByUid', 'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == wbpId && isValidId(data.id)
@@ -50,6 +51,8 @@ service cloud.firestore {
         && data.namaPenerima is string && data.namaPenerima.size() <= 100
         && isValidHubungan(data.hubungan)
         && data.status in ['Aktif', 'Nonaktif']
+        && (!('qrPrintedAtIso' in data) || (data.qrPrintedAtIso is string && data.qrPrintedAtIso.size() <= 40))
+        && (!('qrPrintCount' in data) || (data.qrPrintCount is int && data.qrPrintCount >= 0 && data.qrPrintCount <= 99999))
         && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -113,6 +116,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'namaInstansi', 'kodeLapas', 'daftarPetugas', 'daftarBlok', 'adminEmail',
           'actionPinEnabled', 'actionPinHash', 'actionPinSalt',
+          'instansiInduk', 'alamatInstansi', 'kotaInstansi', 'kontakInstansi',
+          'nomorDokumenPrefix', 'jabatanPejabat', 'namaPejabat', 'nipPejabat',
+          'jabatanPetugasLabel', 'nipPetugas',
           'updatedByUid', 'updatedAt'
         ])
         && data.namaInstansi is string && data.namaInstansi.size() >= 3 && data.namaInstansi.size() <= 120
@@ -128,6 +134,16 @@ service cloud.firestore {
           ('actionPinHash' in data) && data.actionPinHash is string && data.actionPinHash.matches('^[a-fA-F0-9]{64}$')
           && ('actionPinSalt' in data) && data.actionPinSalt is string && data.actionPinSalt.matches('^[a-fA-F0-9]{32}$')
         ))
+        && (!('instansiInduk' in data) || (data.instansiInduk is string && data.instansiInduk.size() <= 140))
+        && (!('alamatInstansi' in data) || (data.alamatInstansi is string && data.alamatInstansi.size() <= 180))
+        && (!('kotaInstansi' in data) || (data.kotaInstansi is string && data.kotaInstansi.size() <= 60))
+        && (!('kontakInstansi' in data) || (data.kontakInstansi is string && data.kontakInstansi.size() <= 100))
+        && (!('nomorDokumenPrefix' in data) || (data.nomorDokumenPrefix is string && data.nomorDokumenPrefix.size() <= 20))
+        && (!('jabatanPejabat' in data) || (data.jabatanPejabat is string && data.jabatanPejabat.size() <= 100))
+        && (!('namaPejabat' in data) || (data.namaPejabat is string && data.namaPejabat.size() <= 100))
+        && (!('nipPejabat' in data) || (data.nipPejabat is string && data.nipPejabat.size() <= 40))
+        && (!('jabatanPetugasLabel' in data) || (data.jabatanPetugasLabel is string && data.jabatanPetugasLabel.size() <= 80))
+        && (!('nipPetugas' in data) || (data.nipPetugas is string && data.nipPetugas.size() <= 40))
         && data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128
         && data.updatedAt is timestamp;
     }
@@ -171,7 +187,8 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'noRegistrasi', 'nama', 'blok', 'kamar',
-          'teleponTujuan', 'namaPenerima', 'hubungan', 'status', 'updatedAt'
+          'teleponTujuan', 'namaPenerima', 'hubungan', 'status',
+          'qrPrintedAtIso', 'qrPrintCount', 'updatedAt'
         ]);
 
       // WBP tidak boleh dihapus agar integritas riwayat transaksi historis tetap terjaga (gunakan status Nonaktif)
@@ -238,6 +255,9 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'namaInstansi', 'kodeLapas', 'daftarPetugas', 'daftarBlok', 'adminEmail',
           'actionPinEnabled', 'actionPinHash', 'actionPinSalt',
+          'instansiInduk', 'alamatInstansi', 'kotaInstansi', 'kontakInstansi',
+          'nomorDokumenPrefix', 'jabatanPejabat', 'namaPejabat', 'nipPejabat',
+          'jabatanPetugasLabel', 'nipPetugas',
           'updatedByUid', 'updatedAt'
         ]);
 

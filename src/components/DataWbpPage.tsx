@@ -15,6 +15,7 @@ import {
   Check,
   Lock,
   Upload,
+  Download,
 } from 'lucide-react';
 import { formatTanggalID } from '../data/mockData';
 import {
@@ -38,6 +39,8 @@ interface DataWbpPageProps {
   activePetugas: string;
   actionPinEnabled: boolean;
   onImportSuccess: (message: string) => void;
+  onBackupCsv: () => void;
+  onBackupJson: () => void;
   onAddWbp: (
     payload: Omit<WbpRecord, 'id' | 'createdByUid'>,
     initialPhones: InitialPhoneInput[],
@@ -84,6 +87,8 @@ export function DataWbpPage({
   activePetugas,
   actionPinEnabled,
   onImportSuccess,
+  onBackupCsv,
+  onBackupJson,
   onAddWbp,
   onUpdateWbp,
   onToggleWbpStatus,
@@ -1111,6 +1116,28 @@ export function DataWbpPage({
                   <option value="Aktif">Status: Aktif</option>
                   <option value="Nonaktif">Status: Nonaktif</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={onBackupCsv}
+                  disabled={wbpList.length === 0}
+                  title="Unduh cadangan lengkap WBP & Nomor Telepon (Excel/CSV)"
+                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Backup CSV</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onBackupJson}
+                  disabled={wbpList.length === 0}
+                  title="Unduh cadangan lengkap WBP & Nomor Telepon (JSON)"
+                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>JSON</span>
+                </button>
 
                 <button
                   type="button"
