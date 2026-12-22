@@ -857,16 +857,16 @@ export function ScanQrPage({
       {savedNotification && (
         <div
           role="status"
-          className="bg-[#EEF5F1] border border-[#BBD6C6] border-t-2 border-t-[#165B38] p-4 sm:p-5 space-y-3"
+          className="bg-success-soft border border-success-border theme-panel-cap-success p-4 sm:p-5 space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-[#165B38] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
               <div>
-                <h2 className="text-sm sm:text-base font-semibold text-[#111111]">
+                <h2 className="text-sm sm:text-base font-semibold text-ink">
                   Pencatatan Wartelsus Berhasil Disimpan
                 </h2>
-                <p className="mt-0.5 text-xs text-[#165B38]">
+                <p className="mt-0.5 text-xs text-success">
                   Form telah dikosongkan dan siap untuk pemindaian QR berikutnya.
                 </p>
               </div>
@@ -875,35 +875,35 @@ export function ScanQrPage({
               type="button"
               onClick={() => setSavedNotification(null)}
               aria-label="Tutup notifikasi tersimpan"
-              className="p-1.5 rounded-[2px] text-[#165B38] hover:bg-[#165B38]/10 transition-colors"
+              className="p-1.5 rounded-control text-success hover:bg-success/10 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[#BBD6C6] text-xs">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-success-border text-xs">
             <div>
-              <dt className="text-[#165B38]">ID Transaksi</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-[#111111] tabular-nums">
+              <dt className="text-success">ID Transaksi</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-ink tabular-nums">
                 {savedNotification.id}
               </dd>
             </div>
             <div>
-              <dt className="text-[#165B38]">Timestamp Otomatis</dt>
-              <dd className="mt-0.5 font-mono font-medium text-[#111111] tabular-nums">
+              <dt className="text-success">Timestamp Otomatis</dt>
+              <dd className="mt-0.5 font-mono font-medium text-ink tabular-nums">
                 {formatRecordedTimestamp(savedNotification.createdAtIso)}
               </dd>
             </div>
             <div>
-              <dt className="text-[#165B38]">ID &amp; Nama WBP</dt>
-              <dd className="mt-0.5 font-medium text-[#111111]">
+              <dt className="text-success">ID &amp; Nama WBP</dt>
+              <dd className="mt-0.5 font-medium text-ink">
                 <span className="font-mono">{savedNotification.wbpId}</span> ·{' '}
                 {savedNotification.namaWbp} (Blok {savedNotification.blok})
               </dd>
             </div>
             <div>
-              <dt className="text-[#165B38]">Nomor &amp; Pemilik</dt>
-              <dd className="mt-0.5 font-medium text-[#111111]">
+              <dt className="text-success">Nomor &amp; Pemilik</dt>
+              <dd className="mt-0.5 font-medium text-ink">
                 <span className="font-mono tabular-nums">
                   {savedNotification.nomorTujuan}
                 </span>{' '}
@@ -912,14 +912,14 @@ export function ScanQrPage({
             </div>
           </dl>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#165B38]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-success">
             <span>
               ID Nomor:{' '}
               <span className="font-mono">
                 {savedNotification.nomorTeleponId}
               </span>{' '}
               · Petugas:{' '}
-              <span className="font-medium text-[#111111]">
+              <span className="font-medium text-ink">
                 {savedNotification.petugas}
               </span>
               {savedNotification.keterangan
@@ -929,7 +929,7 @@ export function ScanQrPage({
             <button
               type="button"
               onClick={() => onNavigate('riwayat')}
-              className="font-semibold text-[#111111] underline underline-offset-2 hover:text-[#C92A2A]"
+              className="font-semibold text-ink underline underline-offset-2 hover:text-accent"
             >
               Lihat di Riwayat
             </button>
@@ -945,14 +945,14 @@ export function ScanQrPage({
           }`}
         >
           {/* Compact Shift / Petugas Aktif Bar */}
-          <div className="p-3 bg-[#FAFAF8] border border-[#D4D4CF] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3 bg-canvas border border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 min-w-0">
-              <UserCheck className="w-4 h-4 text-[#C92A2A] shrink-0" />
+              <UserCheck className="w-4 h-4 text-accent shrink-0" />
               <div className="min-w-0">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C5C5C]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                   Shift / Petugas Aktif
                 </div>
-                <div className="text-xs font-semibold text-[#111111] truncate">
+                <div className="text-xs font-semibold text-ink truncate">
                   {petugas}
                 </div>
               </div>
@@ -965,7 +965,7 @@ export function ScanQrPage({
                 setPetugas(next);
                 onChangeActivePetugas(next);
               }}
-              className="h-9 px-2.5 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111] shrink-0"
+              className="h-9 px-2.5 rounded-control border border-rule bg-surface text-xs text-ink focus:outline-none focus:border-rule-strong shrink-0"
             >
               {petugasList.map((p) => (
                 <option key={p} value={p}>
@@ -975,12 +975,12 @@ export function ScanQrPage({
             </select>
           </div>
 
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-[#111111]">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 theme-heading-rule">
             <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <h2 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                 Scan QR WBP
               </h2>
-              <p className="mt-0.5 text-xs text-[#5C5C5C]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Pindai QR permanen (ID unik WBP) untuk mencari data di Firestore
               </p>
             </div>
@@ -994,7 +994,7 @@ export function ScanQrPage({
                       ? 'Ganti ke Kamera Depan'
                       : 'Ganti ke Kamera Belakang'
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-[2px] border border-[#D4D4CF] bg-white text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-control border border-rule bg-surface text-ink hover:border-rule-strong hover:bg-tint text-xs font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <SwitchCamera className="w-4 h-4" />
                   <span>
@@ -1009,10 +1009,10 @@ export function ScanQrPage({
                 onClick={
                   cameraActive ? handleUserStopCamera : () => void startCamera()
                 }
-                className={`inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-[2px] text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-control text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   cameraActive
-                    ? 'bg-[#FDF2F2] border border-[#EAB8B8] text-[#8F1D1D] hover:bg-[#C92A2A] hover:text-white'
-                    : 'bg-[#111111] text-white hover:bg-[#C92A2A]'
+                    ? 'bg-danger-soft border border-danger-border text-danger-text hover:bg-accent hover:text-on-inverse'
+                    : 'bg-inverse text-on-inverse hover:bg-accent'
                 }`}
               >
                 {cameraActive ? (
@@ -1030,7 +1030,7 @@ export function ScanQrPage({
             </div>
           </div>
 
-          <div className="relative aspect-[4/3] w-full bg-[#111111] overflow-hidden border border-[#111111] flex items-center justify-center">
+          <div className="relative aspect-[4/3] w-full bg-neutral-950 overflow-hidden border border-rule-strong flex items-center justify-center">
             <video
               ref={videoRef}
               playsInline
@@ -1043,13 +1043,13 @@ export function ScanQrPage({
 
             {!cameraActive && (
               <div className="text-center px-6 py-8">
-                <div className="w-12 h-12 mx-auto border border-[#404040] text-white flex items-center justify-center">
+                <div className="w-12 h-12 mx-auto border border-neutral-600 text-neutral-100 flex items-center justify-center">
                   <QrCode className="w-6 h-6" />
                 </div>
-                <p className="mt-3 text-sm font-medium text-white">
+                <p className="mt-3 text-sm font-medium text-neutral-100">
                   Kamera Pemindai QR Siap
                 </p>
-                <p className="mt-1 text-xs text-[#D4D4CF] max-w-xs mx-auto">
+                <p className="mt-1 text-xs text-neutral-300 max-w-xs mx-auto">
                   Aktifkan kamera sekali di awal untuk memindai kartu QR, atau
                   unggah gambar QR / gunakan pencarian manual di bawah.
                 </p>
@@ -1057,11 +1057,11 @@ export function ScanQrPage({
             )}
 
             {cameraActive && hasSelectedWbp && (
-              <div className="absolute inset-0 bg-[#111111]/85 backdrop-blur-[2px] flex flex-col items-center justify-center text-center px-5">
-                <p className="text-sm font-semibold text-white">
+              <div className="absolute inset-0 bg-neutral-950/85 backdrop-blur-[2px] flex flex-col items-center justify-center text-center px-5">
+                <p className="text-sm font-semibold text-neutral-100">
                   Pemindaian Dijeda Sementara
                 </p>
-                <p className="mt-1 text-xs text-[#D4D4CF] max-w-xs">
+                <p className="mt-1 text-xs text-neutral-300 max-w-xs">
                   Kamera akan otomatis memindai kembali setelah pencatatan
                   selesai disimpan.
                 </p>
@@ -1069,10 +1069,10 @@ export function ScanQrPage({
             )}
 
             <div className="pointer-events-none absolute inset-6 sm:inset-8">
-              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#C92A2A]" />
-              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#C92A2A]" />
-              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#C92A2A]" />
-              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#C92A2A]" />
+              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-accent" />
+              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-accent" />
+              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-accent" />
+              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-accent" />
             </div>
           </div>
 
@@ -1088,9 +1088,9 @@ export function ScanQrPage({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={scanningQrImage}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-xs font-medium text-[#111111] transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-xs font-medium text-ink transition-colors"
             >
-              <ImageUp className="w-4 h-4 text-[#111111]" />
+              <ImageUp className="w-4 h-4 text-ink" />
               <span>
                 {scanningQrImage
                   ? 'Membaca Gambar QR...'
@@ -1100,24 +1100,24 @@ export function ScanQrPage({
           </div>
 
           {cameraError && (
-            <div className="p-3.5 bg-[#FAF5EB] border border-[#E5D0A8] text-xs text-[#8A5308] flex items-start gap-2">
+            <div className="p-3.5 bg-warning-soft border border-warning-border text-xs text-warning-text flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{cameraError}</span>
             </div>
           )}
 
           {/* Pencarian Manual jika QR gagal */}
-          <div className="pt-4 border-t border-[#D4D4CF] space-y-3">
+          <div className="pt-4 border-t border-rule space-y-3">
             <form onSubmit={handleManualSearchSubmit} className="space-y-2">
               <label
                 htmlFor="manual-wbp-search"
-                className="block text-xs font-semibold text-[#111111]"
+                className="block text-xs font-semibold text-ink"
               >
                 Pencarian Manual (Jika QR Gagal / Rusak)
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="manual-wbp-search"
                     type="text"
@@ -1128,13 +1128,13 @@ export function ScanQrPage({
                       if (lookupError) setLookupError(null);
                     }}
                     placeholder="Ketik ID WBP, No. Reg, atau Nama..."
-                    className="w-full h-11 pl-10 pr-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+                    className="w-full h-11 pl-10 pr-3 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={searchingManual}
-                  className="px-5 h-11 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="px-5 h-11 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled text-on-inverse text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   {searchingManual ? 'Mencari...' : 'Cari'}
                 </button>
@@ -1143,20 +1143,20 @@ export function ScanQrPage({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[#404040]">
+                <span className="font-medium text-ink-secondary">
                   {manualResults !== null
                     ? `Hasil Pencarian Firestore (${manualResults.length})`
                     : 'Daftar Cepat WBP'}
                 </span>
-                <span className="text-[#737373]">Ketuk untuk muat data</span>
+                <span className="text-ink-subtle">Ketuk untuk muat data</span>
               </div>
 
               {displayedManualList.length === 0 ? (
-                <div className="p-4 border border-[#D4D4CF] text-center text-xs text-[#5C5C5C]">
+                <div className="p-4 border border-rule text-center text-xs text-ink-muted">
                   Tidak ada WBP yang cocok.
                 </div>
               ) : (
-                <div className="divide-y divide-[#E8E8E4] border border-[#D4D4CF] max-h-[280px] overflow-y-auto">
+                <div className="divide-y divide-rule-light border border-rule max-h-[280px] overflow-y-auto">
                   {displayedManualList.map((wbp) => {
                     const isSelected = selectedWbp?.id === wbp.id;
                     return (
@@ -1166,8 +1166,8 @@ export function ScanQrPage({
                         onClick={() => void loadWbpFromFirestore(wbp.id)}
                         className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
                           isSelected
-                            ? 'bg-[#111111] text-white'
-                            : 'bg-white hover:bg-[#F3F2EE] text-[#111111]'
+                            ? 'bg-inverse text-on-inverse'
+                            : 'bg-surface hover:bg-tint text-ink'
                         }`}
                       >
                         <div className="min-w-0">
@@ -1176,7 +1176,7 @@ export function ScanQrPage({
                           </div>
                           <div
                             className={`text-xs font-mono tabular-nums truncate ${
-                              isSelected ? 'text-[#D4D4CF]' : 'text-[#5C5C5C]'
+                              isSelected ? 'text-on-inverse/80' : 'text-ink-muted'
                             }`}
                           >
                             {wbp.id} · Blok {wbp.blok} ({wbp.kamar})
@@ -1185,10 +1185,10 @@ export function ScanQrPage({
                         <span
                           className={`text-xs font-semibold whitespace-nowrap shrink-0 ${
                             isSelected
-                              ? 'text-[#C92A2A]'
+                              ? 'text-accent'
                               : wbp.status === 'Aktif'
-                              ? 'text-[#165B38]'
-                              : 'text-[#A61E1E]'
+                              ? 'text-success'
+                              : 'text-danger-text'
                           }`}
                         >
                           {isSelected ? 'Terpilih' : wbp.status}
@@ -1206,17 +1206,17 @@ export function ScanQrPage({
         <section className="lg:col-span-7 swiss-panel p-5 sm:p-6 space-y-5">
           {lookupLoading ? (
             <div className="py-16 text-center space-y-3">
-              <Loader2 className="w-7 h-7 text-[#111111] animate-spin mx-auto" />
-              <p className="text-sm font-medium text-[#111111]">
+              <Loader2 className="w-7 h-7 text-ink animate-spin mx-auto" />
+              <p className="text-sm font-medium text-ink">
                 Mencari data WBP dan nomor telepon di Cloud Firestore...
               </p>
             </div>
           ) : lookupError ? (
-            <div className="p-4 bg-[#FDF2F2] border border-[#EAB8B8] border-t-2 border-t-[#C92A2A] text-xs sm:text-sm text-[#8F1D1D] space-y-3">
+            <div className="p-4 bg-danger-soft border border-danger-border border-t-2 border-t-danger text-xs sm:text-sm text-danger-text space-y-3">
               <div className="flex items-start gap-2.5">
-                <AlertTriangle className="w-5 h-5 text-[#C92A2A] shrink-0 mt-0.5" />
+                <AlertTriangle className="w-5 h-5 text-accent shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-[#111111]">
+                  <p className="font-semibold text-ink">
                     WBP Tidak Ditemukan
                   </p>
                   <p className="mt-0.5">{lookupError}</p>
@@ -1228,20 +1228,20 @@ export function ScanQrPage({
                   setLookupError(null);
                   scanPausedRef.current = false;
                 }}
-                className="min-h-[38px] px-4 py-1.5 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white text-xs font-medium text-[#111111] transition-colors"
+                className="min-h-[38px] px-4 py-1.5 rounded-control border border-rule-strong bg-surface hover:bg-inverse hover:text-on-inverse text-xs font-medium text-ink transition-colors"
               >
                 Pindai QR Ulang
               </button>
             </div>
           ) : !selectedWbp ? (
             <div className="py-16 px-4 text-center space-y-3">
-              <div className="w-12 h-12 mx-auto border border-[#D4D4CF] bg-[#F3F2EE] text-[#111111] flex items-center justify-center">
+              <div className="w-12 h-12 mx-auto border border-rule bg-tint text-ink flex items-center justify-center">
                 <QrCode className="w-6 h-6" />
               </div>
-              <h3 className="font-editorial text-2xl font-semibold text-[#111111]">
+              <h3 className="font-editorial text-2xl font-semibold text-ink">
                 Menunggu Pemindaian QR atau Pencarian Manual
               </h3>
-              <p className="text-xs sm:text-sm text-[#5C5C5C] max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-ink-muted max-w-md mx-auto">
                 Arahkan kamera ke QR Code permanen milik WBP atau gunakan
                 pencarian manual untuk menampilkan identitas WBP.
               </p>
@@ -1250,14 +1250,14 @@ export function ScanQrPage({
             /* STEP 1: IDENTITAS WBP */
             <div className="space-y-5">
               {/* Top Action Bar & Header */}
-              <div className="flex items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
-                <span className="font-mono text-xs font-semibold text-[#5C5C5C]">
+              <div className="flex items-center justify-between gap-2 pb-3 theme-heading-rule">
+                <span className="font-mono text-xs font-semibold text-ink-muted">
                   01 / Identitas WBP
                 </span>
                 <button
                   type="button"
                   onClick={clearFormState}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] text-xs font-medium text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-rule text-xs font-medium text-ink hover:border-rule-strong hover:bg-tint transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Pindai Ulang / Ganti WBP</span>
@@ -1265,12 +1265,12 @@ export function ScanQrPage({
               </div>
 
               {/* WBP Identity Row */}
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E8E8E4]">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-rule-light">
                 <div className="min-w-0">
-                  <h2 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[#111111] leading-tight">
+                  <h2 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-ink leading-tight">
                     {selectedWbp.nama}
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-[#5C5C5C] font-mono tabular-nums">
+                  <p className="mt-1 text-xs sm:text-sm text-ink-muted font-mono tabular-nums">
                     ID: {selectedWbp.id} · Blok {selectedWbp.blok}
                     {selectedWbp.kamar && selectedWbp.kamar !== '-'
                       ? ` · Kamar ${selectedWbp.kamar}`
@@ -1281,8 +1281,8 @@ export function ScanQrPage({
                 <span
                   className={`text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 ${
                     selectedWbp.status === 'Aktif'
-                      ? 'text-[#165B38]'
-                      : 'text-[#A61E1E]'
+                      ? 'text-success'
+                      : 'text-danger-text'
                   }`}
                 >
                   {selectedWbp.status === 'Aktif'
@@ -1292,8 +1292,8 @@ export function ScanQrPage({
               </div>
 
               {selectedWbp.status !== 'Aktif' && (
-                <div className="p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                <div className="p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                   <span>
                     WBP berstatus Nonaktif tidak dapat melanjutkan pencatatan
                     wartelsus.
@@ -1304,16 +1304,16 @@ export function ScanQrPage({
               {/* Section: Nomor Telepon Terdaftar */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm sm:text-base font-semibold text-[#111111]">
+                  <h3 className="text-sm sm:text-base font-semibold text-ink">
                     Nomor Telepon Terdaftar
                   </h3>
-                  <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                  <span className="font-mono text-xs text-ink-muted tabular-nums">
                     {activePhones.length} aktif / {allPhones.length} terdaftar
                   </span>
                 </div>
 
                 {allPhones.length === 0 ? (
-                  <div className="p-4 border border-dashed border-[#D4D4CF] bg-[#FAFAF8] text-xs text-[#5C5C5C]">
+                  <div className="p-4 border border-dashed border-rule bg-canvas text-xs text-ink-muted">
                     Belum ada nomor telepon terdaftar untuk WBP ini. Tambahkan
                     nomor baru melalui formulir di bawah.
                   </div>
@@ -1332,26 +1332,26 @@ export function ScanQrPage({
                             setSelectedPhone(num);
                             setManualPhoneError(null);
                           }}
-                          className={`w-full min-h-[64px] p-4 rounded-[2px] border text-left transition-colors flex items-center justify-between gap-3 ${
+                          className={`w-full min-h-[64px] p-4 rounded-control border text-left transition-colors flex items-center justify-between gap-3 ${
                             !isSelectable
-                              ? 'bg-[#F3F2EE] border-[#E8E8E4] opacity-60 cursor-not-allowed'
+                              ? 'bg-tint border-rule-light opacity-60 cursor-not-allowed'
                               : isChosen
-                              ? 'bg-[#111111] border-[#111111] text-white'
-                              : 'bg-white border-[#D4D4CF] hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111]'
+                              ? 'bg-inverse border-rule-strong text-on-inverse'
+                              : 'bg-surface border-rule hover:border-rule-strong hover:bg-tint text-ink'
                           }`}
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex items-center gap-2 font-mono text-base font-semibold tabular-nums">
                               <Phone
                                 className={`w-4 h-4 shrink-0 ${
-                                  isChosen ? 'text-[#C92A2A]' : 'text-[#5C5C5C]'
+                                  isChosen ? 'text-accent' : 'text-ink-muted'
                                 }`}
                               />
                               <span>{num.nomorTelepon}</span>
                             </div>
                             <div
                               className={`text-xs sm:text-sm truncate ${
-                                isChosen ? 'text-[#D4D4CF]' : 'text-[#5C5C5C]'
+                                isChosen ? 'text-on-inverse/80' : 'text-ink-muted'
                               }`}
                             >
                               Pemilik: {num.namaPenerima} · {num.hubungan}
@@ -1361,10 +1361,10 @@ export function ScanQrPage({
 
                           {isSelectable && (
                             <div
-                              className={`w-5 h-5 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors ${
+                              className={`w-5 h-5 rounded-control border flex items-center justify-center shrink-0 transition-colors ${
                                 isChosen
-                                  ? 'bg-[#C92A2A] border-[#C92A2A] text-white'
-                                  : 'border-[#D4D4CF] bg-white'
+                                  ? 'bg-accent border-accent text-on-inverse'
+                                  : 'border-rule bg-surface'
                               }`}
                             >
                               {isChosen && <Check className="w-3.5 h-3.5" />}
@@ -1378,12 +1378,12 @@ export function ScanQrPage({
               </div>
 
               {/* Section: Tambah Nomor Telepon Manual */}
-              <div className="pt-4 border-t border-[#D4D4CF] space-y-4">
+              <div className="pt-4 border-t border-rule space-y-4">
                 <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-[#111111]">
+                  <h3 className="text-sm sm:text-base font-semibold text-ink">
                     Tambah Nomor Telepon Manual
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#5C5C5C]">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Jika nomor tujuan belum terdaftar, tambahkan dan simpan ke
                     Firestore sebelum melanjutkan.
                   </p>
@@ -1392,9 +1392,9 @@ export function ScanQrPage({
                 {manualPhoneError && (
                   <div
                     role="alert"
-                    className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+                    className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
                   >
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                     <span>{manualPhoneError}</span>
                   </div>
                 )}
@@ -1408,7 +1408,7 @@ export function ScanQrPage({
                     <div>
                       <label
                         htmlFor="scan-manual-phone"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Nomor telepon baru
                       </label>
@@ -1422,14 +1422,14 @@ export function ScanQrPage({
                           if (manualPhoneError) setManualPhoneError(null);
                         }}
                         placeholder="Contoh: 085712345678"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono tabular-nums text-[#111111] placeholder:font-sans placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm font-mono tabular-nums text-ink placeholder:font-sans placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="scan-manual-owner"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Pemilik nomor (Nama)
                       </label>
@@ -1443,13 +1443,13 @@ export function ScanQrPage({
                           if (manualPhoneError) setManualPhoneError(null);
                         }}
                         placeholder="Nama pemilik nomor tujuan"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="block text-xs font-medium text-[#404040]">
+                    <span className="block text-xs font-medium text-ink-secondary">
                       Pilih hubungan pemilik nomor
                     </span>
                     <div
@@ -1467,10 +1467,10 @@ export function ScanQrPage({
                               setManualRelationSelect(opt);
                               if (manualPhoneError) setManualPhoneError(null);
                             }}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-[2px] border text-xs font-medium transition-colors whitespace-nowrap ${
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-control border text-xs font-medium transition-colors whitespace-nowrap ${
                               isActiveRel
-                                ? 'bg-[#111111] border-[#111111] text-white'
-                                : 'bg-white border-[#D4D4CF] text-[#404040] hover:border-[#111111] hover:text-[#111111]'
+                                ? 'bg-inverse border-rule-strong text-on-inverse'
+                                : 'bg-surface border-rule text-ink-secondary hover:border-rule-strong hover:text-ink'
                             }`}
                           >
                             {opt}
@@ -1489,7 +1489,7 @@ export function ScanQrPage({
                           if (manualPhoneError) setManualPhoneError(null);
                         }}
                         placeholder="Tulis hubungan secara manual (mis. Kuasa Hukum, Paman)"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     )}
                   </div>
@@ -1498,7 +1498,7 @@ export function ScanQrPage({
                     <button
                       type="submit"
                       disabled={savingManualPhone}
-                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] disabled:opacity-60 text-xs sm:text-sm font-medium text-[#111111] transition-colors"
+                      className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-control border border-rule-strong bg-surface hover:bg-tint disabled:opacity-60 text-xs sm:text-sm font-medium text-ink transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       <span>
@@ -1512,9 +1512,9 @@ export function ScanQrPage({
               </div>
 
               {/* Bottom CTA: Lanjutkan Pencatatan */}
-              <div className="pt-4 border-t border-[#D4D4CF] space-y-2">
+              <div className="pt-4 border-t border-rule space-y-2">
                 {!selectedPhone && activePhones.length > 0 && (
-                  <p className="text-xs text-[#5C5C5C] text-center sm:text-left">
+                  <p className="text-xs text-ink-muted text-center sm:text-left">
                     Pilih salah satu nomor telepon aktif di atas (atau isi nomor
                     baru) untuk melanjutkan pencatatan.
                   </p>
@@ -1527,7 +1527,7 @@ export function ScanQrPage({
                     (!selectedPhone && manualPhoneNumber.trim() === '')
                   }
                   onClick={() => void handleProceedToRecord()}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] disabled:cursor-not-allowed text-white text-sm sm:text-base font-medium transition-colors"
+                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled disabled:cursor-not-allowed text-on-inverse text-sm sm:text-base font-medium transition-colors"
                 >
                   <span>
                     {savingManualPhone
@@ -1541,34 +1541,34 @@ export function ScanQrPage({
           ) : (
             /* STEP 2: KONFIRMASI & SIMPAN PENCATATAN (NO timer, NO durasi) */
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 theme-heading-rule">
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitError(null);
                     setScanStep('identity');
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] text-xs font-medium text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control border border-rule text-xs font-medium text-ink hover:border-rule-strong hover:bg-tint transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Kembali ke Identitas WBP</span>
                 </button>
-                <span className="font-mono text-xs font-semibold text-[#C92A2A]">
+                <span className="font-mono text-xs font-semibold text-accent">
                   02 / Simpan Pencatatan
                 </span>
               </div>
 
               {/* Ringkasan WBP & Nomor Terpilih */}
-              <div className="p-4 sm:p-5 bg-[#FAFAF8] border border-[#D4D4CF] space-y-3">
+              <div className="p-4 sm:p-5 bg-canvas border border-rule space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-control bg-inverse text-on-inverse flex items-center justify-center shrink-0">
                     <UserCheck className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-editorial text-xl sm:text-2xl font-semibold text-[#111111] leading-tight">
+                    <div className="font-editorial text-xl sm:text-2xl font-semibold text-ink leading-tight">
                       {selectedWbp.nama}
                     </div>
-                    <div className="text-xs text-[#5C5C5C] font-mono tabular-nums mt-0.5">
+                    <div className="text-xs text-ink-muted font-mono tabular-nums mt-0.5">
                       {selectedWbp.id} · Blok {selectedWbp.blok} · Kamar{' '}
                       {selectedWbp.kamar || '-'}
                     </div>
@@ -1576,24 +1576,24 @@ export function ScanQrPage({
                 </div>
 
                 {selectedPhone && (
-                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#D4D4CF] text-xs sm:text-sm">
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-rule text-xs sm:text-sm">
                     <div>
-                      <dt className="text-xs text-[#5C5C5C]">Nomor Telepon</dt>
-                      <dd className="mt-0.5 font-mono font-semibold text-[#111111] tabular-nums">
+                      <dt className="text-xs text-ink-muted">Nomor Telepon</dt>
+                      <dd className="mt-0.5 font-mono font-semibold text-ink tabular-nums">
                         {selectedPhone.nomorTelepon}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#5C5C5C]">Pemilik Nomor</dt>
-                      <dd className="mt-0.5 font-semibold text-[#111111]">
+                      <dt className="text-xs text-ink-muted">Pemilik Nomor</dt>
+                      <dd className="mt-0.5 font-semibold text-ink">
                         {selectedPhone.namaPenerima}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#5C5C5C]">
+                      <dt className="text-xs text-ink-muted">
                         Hubungan Keluarga
                       </dt>
-                      <dd className="mt-0.5 font-medium text-[#111111]">
+                      <dd className="mt-0.5 font-medium text-ink">
                         {selectedPhone.hubungan}
                       </dd>
                     </div>
@@ -1602,8 +1602,8 @@ export function ScanQrPage({
               </div>
 
               {submitError && (
-                <div className="p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                <div className="p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                   <span>{submitError}</span>
                 </div>
               )}
@@ -1613,7 +1613,7 @@ export function ScanQrPage({
                   <div>
                     <label
                       htmlFor="petugas-pencatat"
-                      className="block text-xs font-medium text-[#404040] mb-1.5"
+                      className="block text-xs font-medium text-ink-secondary mb-1.5"
                     >
                       Petugas Pencatat
                     </label>
@@ -1625,7 +1625,7 @@ export function ScanQrPage({
                         setPetugas(next);
                         onChangeActivePetugas(next);
                       }}
-                      className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                      className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                     >
                       {petugasList.map((p) => (
                         <option key={p} value={p}>
@@ -1636,10 +1636,10 @@ export function ScanQrPage({
                   </div>
 
                   <div>
-                    <span className="block text-xs font-medium text-[#404040] mb-1.5">
+                    <span className="block text-xs font-medium text-ink-secondary mb-1.5">
                       ID Operator
                     </span>
-                    <div className="h-11 px-3 rounded-[2px] border border-[#E8E8E4] bg-[#F3F2EE] flex items-center font-mono text-xs text-[#5C5C5C] truncate">
+                    <div className="h-11 px-3 rounded-control border border-rule-light bg-tint flex items-center font-mono text-xs text-ink-muted truncate">
                       {adminUid}
                     </div>
                   </div>
@@ -1648,7 +1648,7 @@ export function ScanQrPage({
                 <div>
                   <label
                     htmlFor="keterangan-opsional"
-                    className="block text-xs font-medium text-[#404040] mb-1.5"
+                    className="block text-xs font-medium text-ink-secondary mb-1.5"
                   >
                     Keterangan (Opsional)
                   </label>
@@ -1659,7 +1659,7 @@ export function ScanQrPage({
                     value={keterangan}
                     onChange={(e) => setKeterangan(e.target.value)}
                     placeholder="Isi catatan tambahan jika diperlukan (boleh dikosongkan)"
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   />
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {KETERANGAN_PRESETS.map((preset) => (
@@ -1671,10 +1671,10 @@ export function ScanQrPage({
                             prev === preset ? '' : preset
                           )
                         }
-                        className={`px-3 py-1 text-xs rounded-[2px] border transition-colors ${
+                        className={`px-3 py-1 text-xs rounded-control border transition-colors ${
                           keterangan === preset
-                            ? 'bg-[#111111] border-[#111111] text-white font-medium'
-                            : 'bg-white border-[#D4D4CF] text-[#404040] hover:border-[#111111] hover:text-[#111111]'
+                            ? 'bg-inverse border-rule-strong text-on-inverse font-medium'
+                            : 'bg-surface border-rule text-ink-secondary hover:border-rule-strong hover:text-ink'
                         }`}
                       >
                         {preset}
@@ -1687,7 +1687,7 @@ export function ScanQrPage({
                   <button
                     type="button"
                     onClick={() => setScanStep('identity')}
-                    className="min-h-[46px] px-5 py-2.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-sm font-medium text-[#111111] transition-colors"
+                    className="min-h-[46px] px-5 py-2.5 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-sm font-medium text-ink transition-colors"
                   >
                     Kembali
                   </button>
@@ -1698,7 +1698,7 @@ export function ScanQrPage({
                       !selectedPhone ||
                       submitting
                     }
-                    className="min-h-[46px] px-6 py-2.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] disabled:cursor-not-allowed text-white text-sm font-medium transition-colors whitespace-nowrap"
+                    className="min-h-[46px] px-6 py-2.5 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled disabled:cursor-not-allowed text-on-inverse text-sm font-medium transition-colors whitespace-nowrap"
                   >
                     {submitting
                       ? 'Menyimpan ke Firestore...'

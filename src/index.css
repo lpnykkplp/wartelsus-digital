@@ -1,37 +1,459 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-editorial: "Cormorant Garamond", Georgia, serif;
+@theme inline {
+  --font-sans: var(--theme-font-body);
+  --font-display: var(--theme-font-display);
+  --font-editorial: var(--theme-font-heading);
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-swiss-paper: #FAFAF8;
-  --color-swiss-surface: #FFFFFF;
-  --color-swiss-tint: #F3F2EE;
-  --color-swiss-rule: #D4D4CF;
-  --color-swiss-rule-light: #E8E8E4;
-  --color-swiss-ink: #111111;
-  --color-swiss-ink-secondary: #404040;
-  --color-swiss-ink-muted: #5C5C5C;
-  --color-swiss-red: #C92A2A;
-  --color-swiss-red-hover: #A51E1E;
-  --color-swiss-red-tint: #FDF2F2;
-  --color-swiss-red-border: #EAB8B8;
-  --color-swiss-green: #165B38;
-  --color-swiss-green-tint: #EEF5F1;
-  --color-swiss-green-border: #BBD6C6;
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-tint: var(--theme-tint);
+  --color-surface-disabled: var(--theme-surface-disabled);
+  --color-rule: var(--theme-rule);
+  --color-rule-light: var(--theme-rule-light);
+  --color-rule-strong: var(--theme-rule-strong);
+  --color-ink: var(--theme-ink);
+  --color-ink-secondary: var(--theme-ink-secondary);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-subtle: var(--theme-ink-subtle);
+  --color-ink-disabled: var(--theme-ink-disabled);
+  --color-inverse: var(--theme-inverse);
+  --color-inverse-hover: var(--theme-inverse-hover);
+  --color-on-inverse: var(--theme-on-inverse);
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-soft: var(--theme-accent-soft);
+  --color-accent-border: var(--theme-accent-border);
+  --color-on-accent: var(--theme-on-accent);
+  --color-danger: var(--theme-danger);
+  --color-danger-hover: var(--theme-danger-hover);
+  --color-danger-text: var(--theme-danger-text);
+  --color-danger-soft: var(--theme-danger-soft);
+  --color-danger-border: var(--theme-danger-border);
+  --color-success: var(--theme-success);
+  --color-success-soft: var(--theme-success-soft);
+  --color-success-border: var(--theme-success-border);
+  --color-warning-text: var(--theme-warning-text);
+  --color-warning-soft: var(--theme-warning-soft);
+  --color-warning-border: var(--theme-warning-border);
+
+  --radius-panel: var(--theme-radius-panel);
+  --radius-control: var(--theme-radius-control);
+  --radius-badge: var(--theme-radius-badge);
+}
+
+/* =====================================================================
+   Theme 1: Swiss Editorial (Default)
+   Authoritative broadsheet print, sharp geometry, hairline rules,
+   Cormorant Garamond serif headings, vermilion accent.
+   ===================================================================== */
+:root,
+[data-theme="swiss"] {
+  --theme-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-heading: "Cormorant Garamond", Georgia, serif;
+  --theme-heading-tracking: -0.01em;
+
+  --theme-canvas: #FAFAF8;
+  --theme-surface: #FFFFFF;
+  --theme-tint: #F3F2EE;
+  --theme-surface-disabled: #EBEAE6;
+
+  --theme-rule: #D4D4CF;
+  --theme-rule-light: #E8E8E4;
+  --theme-rule-strong: #111111;
+
+  --theme-ink: #111111;
+  --theme-ink-secondary: #404040;
+  --theme-ink-muted: #5C5C5C;
+  --theme-ink-subtle: #737373;
+  --theme-ink-disabled: #999994;
+
+  --theme-inverse: #111111;
+  --theme-inverse-hover: #1E1E1E;
+  --theme-on-inverse: #FFFFFF;
+
+  --theme-accent: #C92A2A;
+  --theme-accent-hover: #A51E1E;
+  --theme-accent-soft: #FDF2F2;
+  --theme-accent-border: #EAB8B8;
+  --theme-on-accent: #FFFFFF;
+
+  --theme-danger: #C92A2A;
+  --theme-danger-hover: #A51E1E;
+  --theme-danger-text: #8F1D1D;
+  --theme-danger-soft: #FDF2F2;
+  --theme-danger-border: #EAB8B8;
+
+  --theme-success: #165B38;
+  --theme-success-soft: #EEF5F1;
+  --theme-success-border: #BBD6C6;
+
+  --theme-warning-text: #8A5308;
+  --theme-warning-soft: #FAF5EB;
+  --theme-warning-border: #E5D0A8;
+
+  --theme-overlay: rgba(17, 17, 17, 0.52);
+
+  --theme-header-bg: rgba(255, 255, 255, 0.96);
+  --theme-header-border-width: 1px;
+  --theme-header-border-color: #111111;
+  --theme-header-blur: 8px;
+  --theme-shadow-header: none;
+
+  --theme-border-width: 1px;
+  --theme-radius-panel: 0px;
+  --theme-radius-control: 2px;
+  --theme-radius-badge: 0px;
+  --theme-shadow-panel: none;
+  --theme-shadow-modal: 0 20px 50px rgba(17, 17, 17, 0.18);
+  --theme-shadow-card-hover: none;
+
+  --theme-heading-rule-width: 2px;
+  --theme-heading-rule-color: #111111;
+  --theme-cap-width: 4px;
+  --theme-cap-width-thin: 2px;
+  --theme-cap-color: #111111;
+  --theme-cap-accent-color: #C92A2A;
+
+  --theme-sidebar-border-color: #D4D4CF;
+  --theme-brand-box-radius: 2px;
+  --theme-brand-dot-display: block;
+
+  --theme-nav-active-bg: #111111;
+  --theme-nav-active-text: #FFFFFF;
+  --theme-nav-active-icon: #C92A2A;
+  --theme-nav-active-index: #D4D4CF;
+
+  --theme-matrix-gap: 1px;
+  --theme-matrix-bg: #D4D4CF;
+  --theme-matrix-border: 1px solid #D4D4CF;
+  --theme-matrix-cell-border: 0px solid transparent;
+  --theme-matrix-cell-radius: 0px;
+  --theme-matrix-cell-shadow: none;
+
+  --theme-primary-card-bg: #111111;
+  --theme-primary-card-hover: #1E1E1E;
+  --theme-primary-card-text: #FFFFFF;
+  --theme-primary-card-muted: #D4D4CF;
+  --theme-primary-card-index: #C92A2A;
+  --theme-primary-card-border: 0px solid transparent;
+}
+
+/* =====================================================================
+   Theme 2: Minimalism
+   Calm, airy architectural studio UI, generous spacing, soft neutral
+   borders, Plus Jakarta Sans headings, quiet slate-teal accent.
+   ===================================================================== */
+[data-theme="minimalism"] {
+  --theme-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-font-heading: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-heading-tracking: -0.025em;
+
+  --theme-canvas: #F8F9FA;
+  --theme-surface: #FFFFFF;
+  --theme-tint: #F1F3F5;
+  --theme-surface-disabled: #ECEFF2;
+
+  --theme-rule: #E4E7EC;
+  --theme-rule-light: #EEF1F4;
+  --theme-rule-strong: #1C2127;
+
+  --theme-ink: #1C2127;
+  --theme-ink-secondary: #434C56;
+  --theme-ink-muted: #5F6974;
+  --theme-ink-subtle: #7A8490;
+  --theme-ink-disabled: #9BA4AE;
+
+  --theme-inverse: #1C2127;
+  --theme-inverse-hover: #2C343D;
+  --theme-on-inverse: #FFFFFF;
+
+  --theme-accent: #2F6F62;
+  --theme-accent-hover: #255A4F;
+  --theme-accent-soft: #EEF5F3;
+  --theme-accent-border: #C4DBD5;
+  --theme-on-accent: #FFFFFF;
+
+  --theme-danger: #B42318;
+  --theme-danger-hover: #912018;
+  --theme-danger-text: #912018;
+  --theme-danger-soft: #FEF3F2;
+  --theme-danger-border: #FECDCA;
+
+  --theme-success: #1F6E4A;
+  --theme-success-soft: #ECFDF3;
+  --theme-success-border: #B7E4CE;
+
+  --theme-warning-text: #92400E;
+  --theme-warning-soft: #FFFBEB;
+  --theme-warning-border: #FDE68A;
+
+  --theme-overlay: rgba(28, 33, 39, 0.36);
+
+  --theme-header-bg: rgba(248, 249, 250, 0.88);
+  --theme-header-border-width: 1px;
+  --theme-header-border-color: #E4E7EC;
+  --theme-header-blur: 12px;
+  --theme-shadow-header: none;
+
+  --theme-border-width: 1px;
+  --theme-radius-panel: 14px;
+  --theme-radius-control: 9px;
+  --theme-radius-badge: 6px;
+  --theme-shadow-panel: 0 1px 2px rgba(28, 33, 39, 0.04);
+  --theme-shadow-modal: 0 24px 48px -12px rgba(28, 33, 39, 0.16);
+  --theme-shadow-card-hover: 0 8px 24px -10px rgba(28, 33, 39, 0.08);
+
+  --theme-heading-rule-width: 1px;
+  --theme-heading-rule-color: #E4E7EC;
+  --theme-cap-width: 1px;
+  --theme-cap-width-thin: 1px;
+  --theme-cap-color: #E4E7EC;
+  --theme-cap-accent-color: #E4E7EC;
+
+  --theme-sidebar-border-color: #E4E7EC;
+  --theme-brand-box-radius: 10px;
+  --theme-brand-dot-display: none;
+
+  --theme-nav-active-bg: #EEF5F3;
+  --theme-nav-active-text: #1C2127;
+  --theme-nav-active-icon: #2F6F62;
+  --theme-nav-active-index: #2F6F62;
+
+  --theme-matrix-gap: 1rem;
+  --theme-matrix-bg: transparent;
+  --theme-matrix-border: 0px solid transparent;
+  --theme-matrix-cell-border: 1px solid #E4E7EC;
+  --theme-matrix-cell-radius: 14px;
+  --theme-matrix-cell-shadow: 0 1px 2px rgba(28, 33, 39, 0.04);
+
+  --theme-primary-card-bg: #1F4A42;
+  --theme-primary-card-hover: #193D36;
+  --theme-primary-card-text: #FFFFFF;
+  --theme-primary-card-muted: #DCEAE6;
+  --theme-primary-card-index: #B5DDD3;
+  --theme-primary-card-border: 1px solid #1F4A42;
+}
+
+/* =====================================================================
+   Theme 3: Neo Brutalism
+   Warm cream canvas, thick 2px black borders, hard offset drop shadows,
+   Archivo bold grotesque headings, punchy yellow & cobalt blue accents.
+   ===================================================================== */
+[data-theme="neobrutalism"] {
+  --theme-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-display: "Archivo", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-font-heading: "Archivo", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-heading-tracking: -0.02em;
+
+  --theme-canvas: #FFFBEB;
+  --theme-surface: #FFFFFF;
+  --theme-tint: #FEF3C7;
+  --theme-surface-disabled: #E5E5E5;
+
+  --theme-rule: #111111;
+  --theme-rule-light: #D4D4D4;
+  --theme-rule-strong: #111111;
+
+  --theme-ink: #111111;
+  --theme-ink-secondary: #262626;
+  --theme-ink-muted: #474747;
+  --theme-ink-subtle: #595959;
+  --theme-ink-disabled: #737373;
+
+  --theme-inverse: #111111;
+  --theme-inverse-hover: #1D4ED8;
+  --theme-on-inverse: #FFFFFF;
+
+  --theme-accent: #1D4ED8;
+  --theme-accent-hover: #1E3A8A;
+  --theme-accent-soft: #DBEAFE;
+  --theme-accent-border: #111111;
+  --theme-on-accent: #FFFFFF;
+
+  --theme-danger: #DC2626;
+  --theme-danger-hover: #B91C1C;
+  --theme-danger-text: #991B1B;
+  --theme-danger-soft: #FEE2E2;
+  --theme-danger-border: #111111;
+
+  --theme-success: #15803D;
+  --theme-success-soft: #DCFCE7;
+  --theme-success-border: #111111;
+
+  --theme-warning-text: #713F12;
+  --theme-warning-soft: #FEF08A;
+  --theme-warning-border: #111111;
+
+  --theme-overlay: rgba(17, 17, 17, 0.58);
+
+  --theme-header-bg: #FFFFFF;
+  --theme-header-border-width: 2px;
+  --theme-header-border-color: #111111;
+  --theme-header-blur: 0px;
+  --theme-shadow-header: none;
+
+  --theme-border-width: 2px;
+  --theme-radius-panel: 4px;
+  --theme-radius-control: 4px;
+  --theme-radius-badge: 2px;
+  --theme-shadow-panel: 4px 4px 0px #111111;
+  --theme-shadow-modal: 8px 8px 0px #111111;
+  --theme-shadow-card-hover: 6px 6px 0px #111111;
+
+  --theme-heading-rule-width: 2px;
+  --theme-heading-rule-color: #111111;
+  --theme-cap-width: 4px;
+  --theme-cap-width-thin: 2px;
+  --theme-cap-color: #111111;
+  --theme-cap-accent-color: #1D4ED8;
+
+  --theme-sidebar-border-color: #111111;
+  --theme-brand-box-radius: 4px;
+  --theme-brand-dot-display: none;
+
+  --theme-nav-active-bg: #FDE047;
+  --theme-nav-active-text: #111111;
+  --theme-nav-active-icon: #111111;
+  --theme-nav-active-index: #1D4ED8;
+
+  --theme-matrix-gap: 1rem;
+  --theme-matrix-bg: transparent;
+  --theme-matrix-border: 0px solid transparent;
+  --theme-matrix-cell-border: 2px solid #111111;
+  --theme-matrix-cell-radius: 4px;
+  --theme-matrix-cell-shadow: 4px 4px 0px #111111;
+
+  --theme-primary-card-bg: #FDE047;
+  --theme-primary-card-hover: #FACC15;
+  --theme-primary-card-text: #111111;
+  --theme-primary-card-muted: #262626;
+  --theme-primary-card-index: #1D4ED8;
+  --theme-primary-card-border: 2px solid #111111;
+}
+
+/* =====================================================================
+   Theme 4: Cyberpunk Neon
+   Deep obsidian canvas with subtle cyber grid, Oxanium geometric display
+   headings, electric cyan & magenta accents, AA+ dark-mode contrast.
+   ===================================================================== */
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+
+  --theme-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-display: "Oxanium", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-font-heading: "Oxanium", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-heading-tracking: 0.01em;
+
+  --theme-canvas: #080C14;
+  --theme-surface: #0F1624;
+  --theme-tint: #172236;
+  --theme-surface-disabled: #1E293B;
+
+  --theme-rule: #26354F;
+  --theme-rule-light: #1B273D;
+  --theme-rule-strong: #00E5FF;
+
+  --theme-ink: #F1F5F9;
+  --theme-ink-secondary: #CBD5E1;
+  --theme-ink-muted: #94A3B8;
+  --theme-ink-subtle: #7A8CA5;
+  --theme-ink-disabled: #5B6B82;
+
+  --theme-inverse: #00E5FF;
+  --theme-inverse-hover: #4CF0FF;
+  --theme-on-inverse: #06101C;
+
+  --theme-accent: #FF4D94;
+  --theme-accent-hover: #FF75AD;
+  --theme-accent-soft: rgba(255, 77, 148, 0.14);
+  --theme-accent-border: rgba(255, 77, 148, 0.55);
+  --theme-on-accent: #06101C;
+
+  --theme-danger: #FF4D6D;
+  --theme-danger-hover: #FF758F;
+  --theme-danger-text: #FF9EB1;
+  --theme-danger-soft: rgba(255, 77, 109, 0.14);
+  --theme-danger-border: rgba(255, 77, 109, 0.5);
+
+  --theme-success: #34D399;
+  --theme-success-soft: rgba(52, 211, 153, 0.12);
+  --theme-success-border: rgba(52, 211, 153, 0.45);
+
+  --theme-warning-text: #FCD34D;
+  --theme-warning-soft: rgba(251, 191, 36, 0.12);
+  --theme-warning-border: rgba(251, 191, 36, 0.45);
+
+  --theme-overlay: rgba(4, 7, 12, 0.78);
+
+  --theme-header-bg: rgba(8, 12, 20, 0.88);
+  --theme-header-border-width: 1px;
+  --theme-header-border-color: rgba(0, 229, 255, 0.45);
+  --theme-header-blur: 12px;
+  --theme-shadow-header: 0 1px 16px rgba(0, 229, 255, 0.12);
+
+  --theme-border-width: 1px;
+  --theme-radius-panel: 4px;
+  --theme-radius-control: 4px;
+  --theme-radius-badge: 2px;
+  --theme-shadow-panel: 0 0 0 1px rgba(0, 229, 255, 0.06), 0 8px 28px rgba(0, 0, 0, 0.35);
+  --theme-shadow-modal: 0 0 0 1px rgba(0, 229, 255, 0.4), 0 0 42px rgba(0, 229, 255, 0.16), 0 24px 60px rgba(0, 0, 0, 0.65);
+  --theme-shadow-card-hover: 0 0 22px rgba(0, 229, 255, 0.2);
+
+  --theme-heading-rule-width: 1px;
+  --theme-heading-rule-color: rgba(0, 229, 255, 0.38);
+  --theme-cap-width: 2px;
+  --theme-cap-width-thin: 2px;
+  --theme-cap-color: #00E5FF;
+  --theme-cap-accent-color: #FF4D94;
+
+  --theme-sidebar-border-color: rgba(0, 229, 255, 0.3);
+  --theme-brand-box-radius: 4px;
+  --theme-brand-dot-display: block;
+
+  --theme-nav-active-bg: rgba(0, 229, 255, 0.14);
+  --theme-nav-active-text: #00E5FF;
+  --theme-nav-active-icon: #00E5FF;
+  --theme-nav-active-index: #FF4D94;
+
+  --theme-matrix-gap: 1rem;
+  --theme-matrix-bg: transparent;
+  --theme-matrix-border: 0px solid transparent;
+  --theme-matrix-cell-border: 1px solid #26354F;
+  --theme-matrix-cell-radius: 4px;
+  --theme-matrix-cell-shadow: 0 0 0 1px rgba(0, 229, 255, 0.06), 0 6px 20px rgba(0, 0, 0, 0.3);
+
+  --theme-primary-card-bg: #111F35;
+  --theme-primary-card-hover: #162844;
+  --theme-primary-card-text: #F1F5F9;
+  --theme-primary-card-muted: #A5D8EA;
+  --theme-primary-card-index: #00E5FF;
+  --theme-primary-card-border: 1px solid #00E5FF;
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
-    background-color: #FAFAF8;
-    color: #111111;
+    font-family: var(--theme-font-body);
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
+  }
+
+  body {
+    background-color: var(--theme-canvas);
+    color: var(--theme-ink);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  body ::selection {
+    background-color: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+    color: var(--theme-ink);
   }
 
   h1, h2, h3, h4, button {
-    font-family: var(--font-display);
+    font-family: var(--theme-font-display);
   }
 
   .tabular-nums {
@@ -40,27 +462,227 @@
 }
 
 .font-editorial {
-  font-family: var(--font-editorial);
+  font-family: var(--theme-font-heading);
+  letter-spacing: var(--theme-heading-tracking);
 }
 
 .swiss-panel {
-  background-color: #FFFFFF;
-  border: 1px solid #D4D4CF;
+  background-color: var(--theme-surface);
+  border: var(--theme-border-width) solid var(--theme-rule);
+  border-radius: var(--theme-radius-panel);
+  box-shadow: var(--theme-shadow-panel);
 }
 
 .swiss-header {
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid #111111;
+  background-color: var(--theme-header-bg);
+  backdrop-filter: blur(var(--theme-header-blur));
+  -webkit-backdrop-filter: blur(var(--theme-header-blur));
+  border-bottom: var(--theme-header-border-width) solid var(--theme-header-border-color);
+  box-shadow: var(--theme-shadow-header);
 }
 
 .swiss-rule {
-  border-color: #D4D4CF;
+  border-color: var(--theme-rule);
 }
 
 .swiss-rule-strong {
-  border-color: #111111;
+  border-color: var(--theme-rule-strong);
+}
+
+.theme-heading-rule {
+  border-bottom: var(--theme-heading-rule-width) solid var(--theme-heading-rule-color);
+}
+
+.theme-panel-cap {
+  border-top: var(--theme-cap-width) solid var(--theme-cap-color);
+}
+
+.theme-panel-cap-accent {
+  border-top: var(--theme-cap-width) solid var(--theme-cap-accent-color);
+}
+
+.theme-panel-cap-thin-accent {
+  border-top: var(--theme-cap-width-thin) solid var(--theme-cap-accent-color);
+}
+
+.theme-panel-cap-success {
+  border-top: var(--theme-cap-width) solid var(--theme-success);
+}
+
+.theme-sidebar {
+  background-color: var(--theme-surface);
+  border-right: var(--theme-border-width) solid var(--theme-sidebar-border-color);
+}
+
+[data-theme="neobrutalism"] .font-editorial {
+  font-weight: 700;
+}
+
+.theme-brand-mark {
+  border-radius: var(--theme-brand-box-radius);
+  background-color: var(--theme-inverse);
+  color: var(--theme-on-inverse);
+}
+
+[data-theme="minimalism"] .theme-brand-mark {
+  background-color: var(--theme-accent);
+  color: var(--theme-on-accent);
+}
+
+[data-theme="neobrutalism"] .theme-brand-mark {
+  background-color: #FDE047;
+  color: #111111;
+  border: 2px solid #111111;
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.theme-brand-dot {
+  display: var(--theme-brand-dot-display);
+  background-color: var(--theme-accent);
+}
+
+.theme-nav-active {
+  background-color: var(--theme-nav-active-bg);
+  color: var(--theme-nav-active-text);
+}
+
+[data-theme="neobrutalism"] .theme-nav-active {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0px #111111;
+}
+
+[data-theme="cyberpunk"] body {
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+[data-theme="cyberpunk"] .theme-brand-mark {
+  background-color: #0F1624;
+  color: #00E5FF;
+  border: 1px solid #00E5FF;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.28);
+}
+
+[data-theme="cyberpunk"] .theme-nav-active {
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.16);
+}
+
+[data-theme="cyberpunk"] .theme-matrix-cell-interactive:hover {
+  background-color: var(--theme-tint);
+  border-color: rgba(0, 229, 255, 0.7);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.2);
+}
+
+[data-theme="cyberpunk"] .theme-primary-scan {
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.22), inset 0 0 24px rgba(0, 229, 255, 0.06);
+}
+
+[data-theme="cyberpunk"] .theme-primary-scan:hover {
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.34), inset 0 0 28px rgba(255, 77, 148, 0.08);
+  border-color: #FF4D94;
+}
+
+[data-theme="cyberpunk"] select option {
+  background-color: #0F1624;
+  color: #F1F5F9;
+}
+
+.theme-nav-active-icon {
+  color: var(--theme-nav-active-icon);
+}
+
+.theme-nav-active-index {
+  color: var(--theme-nav-active-index);
+}
+
+.theme-matrix {
+  gap: var(--theme-matrix-gap);
+  background-color: var(--theme-matrix-bg);
+  border: var(--theme-matrix-border);
+}
+
+.theme-matrix-cell {
+  background-color: var(--theme-surface);
+  border: var(--theme-matrix-cell-border);
+  border-radius: var(--theme-matrix-cell-radius);
+  box-shadow: var(--theme-matrix-cell-shadow);
+  transition: background-color 150ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease;
+}
+
+.theme-matrix-cell-interactive:hover {
+  background-color: var(--theme-tint);
+  box-shadow: var(--theme-shadow-card-hover);
+}
+
+[data-theme="minimalism"] .theme-matrix-cell-interactive:hover {
+  background-color: var(--theme-surface);
+  border-color: var(--theme-accent-border);
+  transform: translateY(-2px);
+}
+
+[data-theme="neobrutalism"] .theme-matrix-cell-interactive:hover {
+  background-color: var(--theme-surface);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #111111;
+}
+
+[data-theme="neobrutalism"] .theme-matrix-cell-interactive:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.theme-primary-scan {
+  background-color: var(--theme-primary-card-bg);
+  color: var(--theme-primary-card-text);
+  border: var(--theme-primary-card-border);
+  border-radius: var(--theme-matrix-cell-radius);
+  box-shadow: var(--theme-matrix-cell-shadow);
+  transition: background-color 150ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-primary-scan:hover {
+  background-color: var(--theme-primary-card-hover);
+  box-shadow: var(--theme-shadow-card-hover);
+}
+
+[data-theme="minimalism"] .theme-primary-scan:hover {
+  transform: translateY(-2px);
+}
+
+[data-theme="neobrutalism"] .theme-primary-scan:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #111111;
+}
+
+[data-theme="neobrutalism"] .theme-primary-scan:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.theme-primary-scan-muted {
+  color: var(--theme-primary-card-muted);
+}
+
+.theme-primary-scan-index {
+  color: var(--theme-primary-card-index);
+}
+
+.theme-modal {
+  background-color: var(--theme-surface);
+  border: var(--theme-border-width) solid var(--theme-rule-strong);
+  border-radius: var(--theme-radius-panel);
+  box-shadow: var(--theme-shadow-modal);
+}
+
+[data-theme="minimalism"] .theme-modal {
+  border-color: var(--theme-rule);
+}
+
+.theme-overlay {
+  background-color: var(--theme-overlay);
 }
 
 /* Smooth micro-interactions */
@@ -72,17 +694,38 @@
   }
 }
 
-/* Print optimization for Kartu QR & Laporan */
+/* Print optimization for Kartu QR & Laporan (always sharp black on white) */
 @media print {
   @page {
     size: auto;
     margin: 12mm;
   }
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --theme-canvas: #FFFFFF;
+    --theme-surface: #FFFFFF;
+    --theme-tint: #F3F2EE;
+    --theme-rule: #D4D4CF;
+    --theme-rule-light: #E8E8E4;
+    --theme-rule-strong: #111111;
+    --theme-ink: #111111;
+    --theme-ink-secondary: #404040;
+    --theme-ink-muted: #5C5C5C;
+    --theme-accent: #111111;
+    --theme-border-width: 1px;
+    --theme-radius-panel: 0px;
+    --theme-radius-control: 0px;
+    --theme-shadow-panel: none;
+    --theme-font-heading: "Cormorant Garamond", Georgia, serif;
+  }
   html {
     font-size: 100% !important;
+    background-color: #FFFFFF !important;
   }
   body {
     background-color: #FFFFFF !important;
+    background-image: none !important;
     color: #111111 !important;
   }
   .no-print {
@@ -95,8 +738,11 @@
     break-inside: avoid;
     box-shadow: none !important;
     border: 1px solid #111111 !important;
+    border-radius: 0px !important;
   }
   .print-section {
     break-inside: avoid;
+    box-shadow: none !important;
+    border-radius: 0px !important;
   }
 }

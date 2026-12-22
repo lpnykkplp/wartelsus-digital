@@ -685,7 +685,7 @@ export function LaporanPage({
           <div
             role="group"
             aria-label="Pilih periode laporan"
-            className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-[#F3F2EE] border border-[#D4D4CF] rounded-[2px] self-start"
+            className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-tint border border-rule rounded-control self-start"
           >
             {(
               [
@@ -699,10 +699,10 @@ export function LaporanPage({
                 key={opt.id}
                 type="button"
                 onClick={() => setPreset(opt.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors whitespace-nowrap ${
                   preset === opt.id
-                    ? 'bg-[#111111] text-white'
-                    : 'text-[#404040] hover:text-[#111111]'
+                    ? 'bg-inverse text-on-inverse'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 {opt.label}
@@ -715,7 +715,7 @@ export function LaporanPage({
               aria-label="Filter blok laporan"
               value={filterBlok}
               onChange={(e) => setFilterBlok(e.target.value)}
-              className="h-11 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+              className="h-11 px-3.5 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
             >
               <option value="Semua">Semua Blok</option>
               {effectiveBlokList.map((b) => (
@@ -729,7 +729,7 @@ export function LaporanPage({
               type="button"
               onClick={handleExportCsv}
               disabled={reportData.length === 0}
-              className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-50 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+              className="h-11 inline-flex items-center gap-2 px-4 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint disabled:opacity-50 text-ink text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Ekspor CSV (Excel)</span>
@@ -739,7 +739,7 @@ export function LaporanPage({
               type="button"
               onClick={handleSavePdf}
               disabled={reportData.length === 0 || exportingPdf}
-              className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] disabled:opacity-50 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+              className="h-11 inline-flex items-center gap-2 px-4 rounded-control border border-rule-strong bg-surface hover:bg-tint disabled:opacity-50 text-ink text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               <FileDown className="w-4 h-4" />
               <span>{exportingPdf ? 'Membuat PDF...' : 'Simpan PDF'}</span>
@@ -749,7 +749,7 @@ export function LaporanPage({
               type="button"
               onClick={handlePrintPdf}
               disabled={reportData.length === 0 || exportingPdf}
-              className="h-11 inline-flex items-center gap-2 px-5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+              className="h-11 inline-flex items-center gap-2 px-5 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled text-on-inverse text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak Laporan</span>
@@ -760,7 +760,7 @@ export function LaporanPage({
         {printNotice && (
           <div
             role="status"
-            className="p-3.5 bg-[#EEF5F1] border border-[#BBD6C6] text-[#165B38] text-xs flex items-center justify-between gap-3"
+            className="p-3.5 bg-success-soft border border-success-border text-success text-xs flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -770,7 +770,7 @@ export function LaporanPage({
               type="button"
               onClick={() => setPrintNotice(null)}
               aria-label="Tutup pemberitahuan cetak"
-              className="p-1.5 rounded-[2px] text-[#165B38] hover:bg-[#165B38]/10 transition-colors"
+              className="p-1.5 rounded-control text-success hover:bg-success/10 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -778,38 +778,38 @@ export function LaporanPage({
         )}
 
         {preset === 'kustom' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#E8E8E4] max-w-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-rule-light max-w-lg">
             <div>
-              <label className="block text-xs font-medium text-[#404040] mb-1">
+              <label className="block text-xs font-medium text-ink-secondary mb-1">
                 Dari Tanggal
               </label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] tabular-nums focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                className="w-full h-10 px-3 rounded-control border border-rule bg-surface text-sm text-ink tabular-nums focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#404040] mb-1">
+              <label className="block text-xs font-medium text-ink-secondary mb-1">
                 Sampai Tanggal
               </label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] tabular-nums focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                className="w-full h-10 px-3 rounded-control border border-rule bg-surface text-sm text-ink tabular-nums focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
               />
             </div>
           </div>
         )}
 
         {/* Recap Section Tabs (Swiss underline bar) */}
-        <div className="pt-2 border-t border-[#E8E8E4] overflow-x-auto">
+        <div className="pt-2 border-t border-rule-light overflow-x-auto">
           <div
             role="tablist"
             aria-label="Jenis rekapitulasi laporan"
-            className="inline-flex items-center gap-5 min-w-full border-b border-[#E8E8E4]"
+            className="inline-flex items-center gap-5 min-w-full border-b border-rule-light"
           >
             {(
               [
@@ -831,8 +831,8 @@ export function LaporanPage({
                 onClick={() => setActiveTab(tab.id)}
                 className={`pb-2.5 pt-1 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === tab.id
-                    ? 'border-[#C92A2A] text-[#111111] font-semibold'
-                    : 'border-transparent text-[#5C5C5C] hover:text-[#111111]'
+                    ? 'border-accent text-ink font-semibold'
+                    : 'border-transparent text-ink-muted hover:text-ink'
                 }`}
               >
                 {tab.label}
@@ -841,11 +841,11 @@ export function LaporanPage({
           </div>
         </div>
         {/* Pengaturan Dokumen Resmi (Nomor Surat & Tanda Tangan) */}
-        <div className="pt-3 border-t border-[#E8E8E4] grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="pt-3 border-t border-rule-light grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label
               htmlFor="laporan-nomor-dok"
-              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+              className="block text-[11px] font-medium text-ink-muted mb-1"
             >
               Nomor Dokumen Laporan
             </label>
@@ -856,13 +856,13 @@ export function LaporanPage({
               value={nomorDokumen}
               onChange={(e) => setNomorDokumen(e.target.value)}
               placeholder="WLS/001/XII/2026"
-              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+              className="w-full h-9 px-3 rounded-control border border-rule bg-surface font-mono text-xs text-ink focus:outline-none focus:border-rule-strong"
             />
           </div>
           <div>
             <label
               htmlFor="laporan-tgl-surat"
-              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+              className="block text-[11px] font-medium text-ink-muted mb-1"
             >
               Tanggal Surat
             </label>
@@ -872,13 +872,13 @@ export function LaporanPage({
               maxLength={40}
               value={tanggalSurat}
               onChange={(e) => setTanggalSurat(e.target.value)}
-              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+              className="w-full h-9 px-3 rounded-control border border-rule bg-surface text-xs text-ink focus:outline-none focus:border-rule-strong"
             />
           </div>
           <div>
             <label
               htmlFor="laporan-petugas-ttd"
-              className="block text-[11px] font-medium text-[#5C5C5C] mb-1"
+              className="block text-[11px] font-medium text-ink-muted mb-1"
             >
               Nama Petugas Penandatangan
             </label>
@@ -889,61 +889,61 @@ export function LaporanPage({
               value={namaPetugasTtd}
               onChange={(e) => setNamaPetugasTtd(e.target.value)}
               placeholder="Nama petugas"
-              className="w-full h-9 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+              className="w-full h-9 px-3 rounded-control border border-rule bg-surface text-xs text-ink focus:outline-none focus:border-rule-strong"
             />
           </div>
         </div>
       </section>
 
       {rangeError && (
-        <div className="no-print p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+        <div className="no-print p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
           <span>{rangeError}</span>
         </div>
       )}
 
       {/* Official Institutional Letterhead (Kop Instansi Lengkap) for Screen/Print */}
-      <header className="swiss-panel border-t-4 border-t-[#111111] p-6 print:border-0 print:px-0 print:pt-0 print:pb-4 space-y-4">
-        <div className="text-center pb-4 border-b-2 border-[#111111] relative">
+      <header className="swiss-panel theme-panel-cap p-6 print:border-0 print:px-0 print:pt-0 print:pb-4 space-y-4">
+        <div className="text-center pb-4 theme-heading-rule relative">
           {pengaturan.instansiInduk && (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#404040]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-secondary">
               {pengaturan.instansiInduk}
             </p>
           )}
-          <h2 className="mt-0.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#111111] uppercase">
+          <h2 className="mt-0.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-ink uppercase">
             {namaInstansi}
           </h2>
           {(pengaturan.alamatInstansi || pengaturan.kontakInstansi) && (
-            <p className="mt-1 text-xs text-[#5C5C5C]">
+            <p className="mt-1 text-xs text-ink-muted">
               {[pengaturan.alamatInstansi, pengaturan.kontakInstansi]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
           )}
-          <div className="mt-3 mx-auto w-24 h-0.5 bg-[#C92A2A]" />
+          <div className="mt-3 mx-auto w-24 h-0.5 bg-accent" />
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <p className="text-sm sm:text-base font-bold uppercase tracking-wide text-[#111111]">
+            <p className="text-sm sm:text-base font-bold uppercase tracking-wide text-ink">
               Laporan Penggunaan Wartelsus Digital
             </p>
             {nomorDokumen && (
-              <p className="mt-0.5 font-mono text-xs text-[#404040] tabular-nums">
+              <p className="mt-0.5 font-mono text-xs text-ink-secondary tabular-nums">
                 Nomor: {nomorDokumen}
               </p>
             )}
           </div>
-          <div className="text-xs text-[#5C5C5C] sm:text-right space-y-0.5 font-mono tabular-nums">
+          <div className="text-xs text-ink-muted sm:text-right space-y-0.5 font-mono tabular-nums">
             <div>
-              <span className="font-sans font-medium text-[#111111]">
+              <span className="font-sans font-medium text-ink">
                 Periode:
               </span>{' '}
               {periodeLabel} ·{' '}
               {filterBlok === 'Semua' ? 'Semua Blok' : `Blok ${filterBlok}`}
             </div>
             <div>
-              <span className="font-sans font-medium text-[#111111]">
+              <span className="font-sans font-medium text-ink">
                 Dicetak:
               </span>{' '}
               {tanggalPembuatan}
@@ -954,49 +954,49 @@ export function LaporanPage({
 
       {/* Period Summary Stats (Hairline Grid Strip) */}
       <section>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-px bg-[#D4D4CF] border border-[#D4D4CF]">
-          <div className="bg-white p-5">
-            <p className="text-xs font-medium text-[#5C5C5C]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 theme-matrix">
+          <div className="theme-matrix-cell p-5">
+            <p className="text-xs font-medium text-ink-muted">
               Total Transaksi
             </p>
-            <p className="mt-2 font-editorial text-4xl font-semibold text-[#111111] leading-none tabular-nums">
+            <p className="mt-2 font-editorial text-4xl font-semibold text-ink leading-none tabular-nums">
               {reportData.length}
             </p>
-            <p className="mt-2 text-xs text-[#5C5C5C]">
+            <p className="mt-2 text-xs text-ink-muted">
               Sumber: Cloud Firestore
             </p>
           </div>
 
-          <div className="bg-white p-5">
-            <p className="text-xs font-medium text-[#5C5C5C]">WBP Unik</p>
-            <p className="mt-2 font-editorial text-4xl font-semibold text-[#111111] leading-none tabular-nums">
+          <div className="theme-matrix-cell p-5">
+            <p className="text-xs font-medium text-ink-muted">WBP Unik</p>
+            <p className="mt-2 font-editorial text-4xl font-semibold text-ink leading-none tabular-nums">
               {uniqueWbpCount}
             </p>
-            <p className="mt-2 text-xs text-[#5C5C5C]">
+            <p className="mt-2 text-xs text-ink-muted">
               Warga binaan menggunakan layanan
             </p>
           </div>
 
-          <div className="bg-white p-5">
-            <p className="text-xs font-medium text-[#5C5C5C]">
+          <div className="theme-matrix-cell p-5">
+            <p className="text-xs font-medium text-ink-muted">
               Nomor Telepon Unik
             </p>
-            <p className="mt-2 font-editorial text-4xl font-semibold text-[#111111] leading-none tabular-nums">
+            <p className="mt-2 font-editorial text-4xl font-semibold text-ink leading-none tabular-nums">
               {uniquePhoneCount}
             </p>
-            <p className="mt-2 text-xs text-[#5C5C5C]">
+            <p className="mt-2 text-xs text-ink-muted">
               Tujuan komunikasi terhubung
             </p>
           </div>
 
-          <div className="bg-white p-5">
-            <p className="text-xs font-medium text-[#5C5C5C]">
+          <div className="theme-matrix-cell p-5">
+            <p className="text-xs font-medium text-ink-muted">
               Blok Aktivitas Tertinggi
             </p>
-            <p className="mt-2 font-editorial text-4xl font-semibold text-[#C92A2A] leading-none tabular-nums">
+            <p className="mt-2 font-editorial text-4xl font-semibold text-accent leading-none tabular-nums">
               {blokSummary.topBlok}
             </p>
-            <p className="mt-2 text-xs text-[#5C5C5C]">
+            <p className="mt-2 text-xs text-ink-muted">
               Berdasarkan jumlah transaksi
             </p>
           </div>
@@ -1006,7 +1006,7 @@ export function LaporanPage({
       {dataLoading || fetchingRange ? (
         <div className="swiss-panel p-6 space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-10 bg-[#F3F2EE] animate-pulse" />
+            <div key={i} className="h-10 bg-tint animate-pulse" />
           ))}
         </div>
       ) : (
@@ -1014,23 +1014,23 @@ export function LaporanPage({
           {/* Rekap Harian */}
           {showSection('harian') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekap Harian
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {harianSummary.length} hari
                 </span>
               </div>
               {harianSummary.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+                <div className="px-6 py-8 text-center text-xs text-ink-muted">
                   Tidak ada catatan transaksi pada periode ini.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6">Tanggal</th>
                         <th className="py-3 px-4 text-right">WBP Unik</th>
                         <th className="py-3 px-4 text-right">Nomor Unik</th>
@@ -1040,22 +1040,22 @@ export function LaporanPage({
                         <th className="py-3 px-6 text-right">Persentase</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {harianSummary.map((row) => (
                         <tr key={row.tanggal}>
-                          <td className="py-3 px-6 font-medium text-[#111111] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 font-medium text-ink tabular-nums whitespace-nowrap">
                             {formatTanggalID(row.tanggal)}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.wbpUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.nomorUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-[#5C5C5C]">
+                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-ink-muted">
                             {reportData.length > 0
                               ? `${((row.total / reportData.length) * 100).toFixed(
                                   1
@@ -1074,23 +1074,23 @@ export function LaporanPage({
           {/* Rekap Mingguan */}
           {showSection('mingguan') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekap Mingguan
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {mingguanSummary.length} minggu
                 </span>
               </div>
               {mingguanSummary.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+                <div className="px-6 py-8 text-center text-xs text-ink-muted">
                   Tidak ada catatan mingguan pada periode ini.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6">Rentang Minggu (Sen–Min)</th>
                         <th className="py-3 px-4 text-right">WBP Unik</th>
                         <th className="py-3 px-4 text-right">Nomor Unik</th>
@@ -1100,22 +1100,22 @@ export function LaporanPage({
                         <th className="py-3 px-6 text-right">Persentase</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {mingguanSummary.map((row) => (
                         <tr key={row.key}>
-                          <td className="py-3 px-6 font-medium text-[#111111] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 font-medium text-ink tabular-nums whitespace-nowrap">
                             {row.periodeLabel}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.wbpUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.nomorUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-[#5C5C5C]">
+                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-ink-muted">
                             {reportData.length > 0
                               ? `${((row.total / reportData.length) * 100).toFixed(
                                   1
@@ -1134,23 +1134,23 @@ export function LaporanPage({
           {/* Rekap Bulanan */}
           {showSection('bulanan') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekap Bulanan
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {bulananSummary.length} bulan
                 </span>
               </div>
               {bulananSummary.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+                <div className="px-6 py-8 text-center text-xs text-ink-muted">
                   Tidak ada catatan bulanan pada periode ini.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6">Bulan</th>
                         <th className="py-3 px-4 text-right">WBP Unik</th>
                         <th className="py-3 px-4 text-right">Nomor Unik</th>
@@ -1160,22 +1160,22 @@ export function LaporanPage({
                         <th className="py-3 px-6 text-right">Persentase</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {bulananSummary.map((row) => (
                         <tr key={row.bulan}>
-                          <td className="py-3 px-6 font-medium text-[#111111] whitespace-nowrap">
+                          <td className="py-3 px-6 font-medium text-ink whitespace-nowrap">
                             {row.label}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.wbpUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.nomorUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-[#5C5C5C]">
+                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-ink-muted">
                             {reportData.length > 0
                               ? `${((row.total / reportData.length) * 100).toFixed(
                                   1
@@ -1194,8 +1194,8 @@ export function LaporanPage({
           {/* Rekap Per Blok (A-E) */}
           {showSection('blok') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111]">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekapitulasi Per Blok
                 </h3>
               </div>
@@ -1203,7 +1203,7 @@ export function LaporanPage({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                    <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                       <th className="py-3 px-6">Blok Hunian</th>
                       <th className="py-3 px-4 text-right">WBP Unik</th>
                       <th className="py-3 px-4 text-right">Nomor Unik</th>
@@ -1211,7 +1211,7 @@ export function LaporanPage({
                       <th className="py-3 px-6 text-right">Persentase</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                  <tbody className="divide-y divide-rule-light text-sm">
                     {blokSummary.rows.map((row) => {
                       const pct =
                         reportData.length > 0
@@ -1219,25 +1219,25 @@ export function LaporanPage({
                           : '0.0';
                       return (
                         <tr key={row.blok}>
-                          <td className="py-3 px-6 font-medium text-[#111111]">
+                          <td className="py-3 px-6 font-medium text-ink">
                             Blok {row.blok}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.wbpUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.nomorUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-[#5C5C5C]">
+                          <td className="py-3 px-6 text-right font-mono text-xs tabular-nums text-ink-muted">
                             {pct}%
                           </td>
                         </tr>
                       );
                     })}
-                    <tr className="bg-[#F3F2EE] border-t-2 border-[#111111] font-semibold text-[#111111]">
+                    <tr className="bg-tint border-t-2 border-rule-strong font-semibold text-ink">
                       <td className="py-3 px-6">Total Keseluruhan</td>
                       <td className="py-3 px-4 text-right font-mono text-xs tabular-nums">
                         {uniqueWbpCount}
@@ -1261,23 +1261,23 @@ export function LaporanPage({
           {/* Rekap Per WBP */}
           {showSection('wbp') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekapitulasi Per WBP
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {wbpSummary.length} WBP
                 </span>
               </div>
               {wbpSummary.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+                <div className="px-6 py-8 text-center text-xs text-ink-muted">
                   Tidak ada data penggunaan per WBP pada periode ini.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6 whitespace-nowrap">
                           Nama WBP
                         </th>
@@ -1295,22 +1295,22 @@ export function LaporanPage({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {wbpSummary.map((row) => (
                         <tr key={row.wbpId}>
-                          <td className="py-3 px-6 font-medium text-[#111111]">
+                          <td className="py-3 px-6 font-medium text-ink">
                             {row.namaWbp}
                           </td>
-                          <td className="py-3 px-4 text-[#404040] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">
                             Blok {row.blok} · {row.kamar}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-[#404040]">
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink-secondary">
                             {row.nomorUnik}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 text-right font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                             {formatTanggalID(row.terakhir)}
                           </td>
                         </tr>
@@ -1325,23 +1325,23 @@ export function LaporanPage({
           {/* Rekap Per Nomor Telepon */}
           {showSection('nomor') && (
             <section className="print-section swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rekapitulasi Per Nomor Telepon
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {nomorSummary.length} nomor
                 </span>
               </div>
               {nomorSummary.length === 0 ? (
-                <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+                <div className="px-6 py-8 text-center text-xs text-ink-muted">
                   Tidak ada data penggunaan per nomor telepon pada periode ini.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6 whitespace-nowrap">
                           Nomor Telepon
                         </th>
@@ -1357,22 +1357,22 @@ export function LaporanPage({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {nomorSummary.map((row) => (
                         <tr key={row.key}>
-                          <td className="py-3 px-6 font-mono text-xs font-semibold text-[#111111] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 font-mono text-xs font-semibold text-ink tabular-nums whitespace-nowrap">
                             {row.nomorTujuan}
                           </td>
-                          <td className="py-3 px-4 text-[#404040] whitespace-nowrap">
+                          <td className="py-3 px-4 text-ink-secondary whitespace-nowrap">
                             {row.namaPenerima} ({row.hubungan})
                           </td>
-                          <td className="py-3 px-4 font-medium text-[#111111] whitespace-nowrap">
+                          <td className="py-3 px-4 font-medium text-ink whitespace-nowrap">
                             {row.namaWbp}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-[#111111]">
+                          <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                             {row.total}
                           </td>
-                          <td className="py-3 px-6 text-right font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 text-right font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                             {formatTanggalID(row.terakhir)}
                           </td>
                         </tr>
@@ -1387,24 +1387,24 @@ export function LaporanPage({
           {/* Detailed Report Preview Table (TANPA kolom durasi & tanpa ID internal) */}
           {showSection('rincian') && (
             <section className="swiss-panel overflow-hidden">
-              <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-3">
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-3">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Rincian Transaksi Periode Terpilih
                 </h3>
-                <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {reportData.length} baris data
                 </span>
               </div>
 
               {reportData.length === 0 ? (
-                <div className="px-6 py-10 text-center text-sm text-[#5C5C5C]">
+                <div className="px-6 py-10 text-center text-sm text-ink-muted">
                   Tidak ada transaksi pada rentang tanggal dan blok yang dipilih.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6 whitespace-nowrap">Tanggal</th>
                         <th className="py-3 px-4 whitespace-nowrap">
                           Nama WBP
@@ -1422,28 +1422,28 @@ export function LaporanPage({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {reportData.map((r) => (
                         <tr key={r.id}>
-                          <td className="py-3 px-6 font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-6 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                             {formatTanggalID(r.tanggal)}
                           </td>
-                          <td className="py-3 px-4 font-medium text-[#111111] whitespace-nowrap">
+                          <td className="py-3 px-4 font-medium text-ink whitespace-nowrap">
                             {r.namaWbp}
                           </td>
-                          <td className="py-3 px-4 text-[#404040] whitespace-nowrap">
+                          <td className="py-3 px-4 text-ink-secondary whitespace-nowrap">
                             Blok {r.blok} ({r.kamar})
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs text-[#111111] tabular-nums whitespace-nowrap">
+                          <td className="py-3 px-4 font-mono text-xs text-ink tabular-nums whitespace-nowrap">
                             {r.nomorTujuan}
                           </td>
-                          <td className="py-3 px-4 text-[#404040] whitespace-nowrap">
+                          <td className="py-3 px-4 text-ink-secondary whitespace-nowrap">
                             {r.namaPenerima} ({r.hubungan})
                           </td>
-                          <td className="py-3 px-4 text-xs text-[#5C5C5C] whitespace-nowrap">
+                          <td className="py-3 px-4 text-xs text-ink-muted whitespace-nowrap">
                             {r.petugas}
                           </td>
-                          <td className="py-3 px-6 text-xs text-[#5C5C5C]">
+                          <td className="py-3 px-6 text-xs text-ink-muted">
                             {r.keterangan || '-'}
                           </td>
                         </tr>
@@ -1461,15 +1461,15 @@ export function LaporanPage({
               <div className="flex flex-col justify-between min-h-[130px]">
                 <div>
                   <p className="text-transparent select-none">Tanggal</p>
-                  <p className="mt-1 font-medium text-[#111111]">
+                  <p className="mt-1 font-medium text-ink">
                     {pengaturan.jabatanPetugasLabel || 'Petugas Wartelsus'}
                   </p>
                 </div>
                 <div className="pt-14">
-                  <p className="font-bold text-[#111111] underline underline-offset-4">
+                  <p className="font-bold text-ink underline underline-offset-4">
                     {namaPetugasTtd || '__________________________'}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#5C5C5C]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
                     NIP. {pengaturan.nipPetugas || '____________________'}
                   </p>
                 </div>
@@ -1477,21 +1477,21 @@ export function LaporanPage({
 
               <div className="flex flex-col justify-between min-h-[130px]">
                 <div>
-                  <p className="text-[#404040]">
+                  <p className="text-ink-secondary">
                     {pengaturan.kotaInstansi
                       ? `${pengaturan.kotaInstansi}, ${tanggalSurat}`
                       : tanggalSurat}
                   </p>
-                  <p className="mt-1 font-medium text-[#111111]">
+                  <p className="mt-1 font-medium text-ink">
                     Mengetahui,{' '}
                     {pengaturan.jabatanPejabat || 'Pejabat Penanggung Jawab'}
                   </p>
                 </div>
                 <div className="pt-14">
-                  <p className="font-bold text-[#111111] underline underline-offset-4">
+                  <p className="font-bold text-ink underline underline-offset-4">
                     {pengaturan.namaPejabat || '__________________________'}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#5C5C5C]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
                     NIP. {pengaturan.nipPejabat || '____________________'}
                   </p>
                 </div>

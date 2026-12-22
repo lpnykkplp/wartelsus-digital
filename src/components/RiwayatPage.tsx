@@ -55,23 +55,23 @@ const AUDIT_ACTION_META: Record<
 > = {
   HAPUS_TRANSAKSI: {
     label: 'Hapus Transaksi',
-    badgeClass: 'bg-[#FDF2F2] border-[#EAB8B8] text-[#8F1D1D]',
+    badgeClass: 'bg-danger-soft border-danger-border text-danger-text',
   },
   NONAKTIFKAN_WBP: {
     label: 'Nonaktifkan WBP',
-    badgeClass: 'bg-[#FDF2F2] border-[#EAB8B8] text-[#8F1D1D]',
+    badgeClass: 'bg-danger-soft border-danger-border text-danger-text',
   },
   AKTIFKAN_WBP: {
     label: 'Aktifkan WBP',
-    badgeClass: 'bg-[#EEF5F1] border-[#BBD6C6] text-[#165B38]',
+    badgeClass: 'bg-success-soft border-success-border text-success',
   },
   UBAH_PENGATURAN: {
     label: 'Ubah Pengaturan',
-    badgeClass: 'bg-[#F3F2EE] border-[#D4D4CF] text-[#111111]',
+    badgeClass: 'bg-tint border-rule text-ink',
   },
   IMPORT_WBP: {
     label: 'Import Massal WBP',
-    badgeClass: 'bg-[#EEF5F1] border-[#BBD6C6] text-[#165B38]',
+    badgeClass: 'bg-success-soft border-success-border text-success',
   },
 };
 
@@ -465,7 +465,7 @@ export function RiwayatPage({
       <div
         role="tablist"
         aria-label="Bagian riwayat dan audit log"
-        className="flex items-center gap-6 border-b border-[#D4D4CF] overflow-x-auto"
+        className="flex items-center gap-6 border-b border-rule overflow-x-auto"
       >
         <button
           type="button"
@@ -474,8 +474,8 @@ export function RiwayatPage({
           onClick={() => setActiveTab('transaksi')}
           className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-medium border-b-2 -mb-px whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'transaksi'
-              ? 'border-[#C92A2A] text-[#111111] font-semibold'
-              : 'border-transparent text-[#5C5C5C] hover:text-[#111111]'
+              ? 'border-accent text-ink font-semibold'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           <History className="w-4 h-4" />
@@ -490,8 +490,8 @@ export function RiwayatPage({
           onClick={() => setActiveTab('audit')}
           className={`inline-flex items-center gap-2 pb-3 pt-1 text-xs sm:text-sm font-medium border-b-2 -mb-px whitespace-nowrap shrink-0 transition-colors ${
             activeTab === 'audit'
-              ? 'border-[#C92A2A] text-[#111111] font-semibold'
-              : 'border-transparent text-[#5C5C5C] hover:text-[#111111]'
+              ? 'border-accent text-ink font-semibold'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           <ShieldAlert className="w-4 h-4" />
@@ -504,10 +504,10 @@ export function RiwayatPage({
         <div className="space-y-6">
           <section className="swiss-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <h2 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                 Jejak Audit &amp; Alasan Tindakan
               </h2>
-              <p className="mt-1 text-xs text-[#5C5C5C]">
+              <p className="mt-1 text-xs text-ink-muted">
                 Catatan permanen yang tidak dapat diubah atau dihapus untuk
                 setiap penghapusan transaksi, perubahan status WBP, import
                 massal, dan perubahan pengaturan.
@@ -523,7 +523,7 @@ export function RiwayatPage({
                     e.target.value as 'Semua' | AuditActionType
                   )
                 }
-                className="h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                className="h-10 px-3 rounded-control border border-rule bg-surface text-xs sm:text-sm text-ink focus:outline-none focus:border-rule-strong"
               >
                 <option value="Semua">Semua Aksi</option>
                 <option value="HAPUS_TRANSAKSI">Hapus Transaksi</option>
@@ -537,7 +537,7 @@ export function RiwayatPage({
                 type="button"
                 disabled={auditLoading}
                 onClick={() => void loadAuditLogsFirstPage()}
-                className="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-50 text-xs font-medium text-[#111111] transition-colors"
+                className="h-10 inline-flex items-center gap-1.5 px-3.5 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint disabled:opacity-50 text-xs font-medium text-ink transition-colors"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${auditLoading ? 'animate-spin' : ''}`}
@@ -548,8 +548,8 @@ export function RiwayatPage({
           </section>
 
           {auditError && (
-            <div className="p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+            <div className="p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
               <span>{auditError}</span>
             </div>
           )}
@@ -558,15 +558,15 @@ export function RiwayatPage({
             {auditLoading && auditLogs.length === 0 ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-12 bg-[#F3F2EE] animate-pulse" />
+                  <div key={i} className="h-12 bg-tint animate-pulse" />
                 ))}
               </div>
             ) : filteredAuditLogs.length === 0 ? (
               <div className="px-6 py-12 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#111111]">
+                <p className="text-sm font-semibold text-ink">
                   Belum ada catatan audit log
                 </p>
-                <p className="text-xs text-[#5C5C5C]">
+                <p className="text-xs text-ink-muted">
                   {auditActionFilter !== 'Semua'
                     ? 'Tidak ada catatan untuk jenis aksi yang dipilih.'
                     : 'Setiap tindakan sensitif seperti penghapusan transaksi atau nonaktif WBP akan otomatis tercatat di sini beserta alasannya.'}
@@ -577,7 +577,7 @@ export function RiwayatPage({
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b-2 border-[#111111] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint theme-heading-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6 whitespace-nowrap">Waktu</th>
                         <th className="py-3 px-4 whitespace-nowrap">Aksi</th>
                         <th className="py-3 px-4 whitespace-nowrap">Target</th>
@@ -586,7 +586,7 @@ export function RiwayatPage({
                         <th className="py-3 px-6">Detail</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {filteredAuditLogs.map((log) => {
                         const meta =
                           AUDIT_ACTION_META[log.action] ??
@@ -594,9 +594,9 @@ export function RiwayatPage({
                         return (
                           <tr
                             key={log.id}
-                            className="hover:bg-[#F3F2EE]/50 transition-colors align-top"
+                            className="hover:bg-tint/50 transition-colors align-top"
                           >
-                            <td className="py-3.5 px-6 font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                            <td className="py-3.5 px-6 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                               {formatTimestampID(
                                 log.createdAtIso,
                                 log.createdAtIso?.slice(0, 10) || todayISO
@@ -604,26 +604,26 @@ export function RiwayatPage({
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <span
-                                className={`inline-flex px-2 py-0.5 text-[11px] font-medium border rounded-[2px] ${meta.badgeClass}`}
+                                className={`inline-flex px-2 py-0.5 text-[11px] font-medium border rounded-control ${meta.badgeClass}`}
                               >
                                 {meta.label}
                               </span>
                             </td>
                             <td className="py-3.5 px-4">
-                              <div className="font-medium text-[#111111]">
+                              <div className="font-medium text-ink">
                                 {log.targetLabel}
                               </div>
-                              <div className="font-mono text-[11px] text-[#5C5C5C] tabular-nums">
+                              <div className="font-mono text-[11px] text-ink-muted tabular-nums">
                                 {log.targetId}
                               </div>
                             </td>
-                            <td className="py-3.5 px-4 text-xs sm:text-sm text-[#111111] max-w-xs">
+                            <td className="py-3.5 px-4 text-xs sm:text-sm text-ink max-w-xs">
                               {log.reason || '-'}
                             </td>
-                            <td className="py-3.5 px-4 text-xs text-[#404040] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-xs text-ink-secondary whitespace-nowrap">
                               {log.petugas}
                             </td>
-                            <td className="py-3.5 px-6 text-xs text-[#5C5C5C] max-w-xs">
+                            <td className="py-3.5 px-6 text-xs text-ink-muted max-w-xs">
                               {log.metadata || '-'}
                             </td>
                           </tr>
@@ -633,7 +633,7 @@ export function RiwayatPage({
                   </table>
                 </div>
 
-                <div className="md:hidden divide-y divide-[#E8E8E4]">
+                <div className="md:hidden divide-y divide-rule-light">
                   {filteredAuditLogs.map((log) => {
                     const meta =
                       AUDIT_ACTION_META[log.action] ??
@@ -642,29 +642,29 @@ export function RiwayatPage({
                       <div key={log.id} className="p-4 space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex px-2 py-0.5 text-[11px] font-medium border rounded-[2px] ${meta.badgeClass}`}
+                            className={`inline-flex px-2 py-0.5 text-[11px] font-medium border rounded-control ${meta.badgeClass}`}
                           >
                             {meta.label}
                           </span>
-                          <span className="font-mono text-[11px] text-[#5C5C5C] tabular-nums">
+                          <span className="font-mono text-[11px] text-ink-muted tabular-nums">
                             {formatTimestampID(
                               log.createdAtIso,
                               log.createdAtIso?.slice(0, 10) || todayISO
                             )}
                           </span>
                         </div>
-                        <div className="text-sm font-semibold text-[#111111]">
+                        <div className="text-sm font-semibold text-ink">
                           {log.targetLabel}
                         </div>
-                        <div className="font-mono text-[11px] text-[#5C5C5C] tabular-nums">
+                        <div className="font-mono text-[11px] text-ink-muted tabular-nums">
                           ID: {log.targetId} · Petugas: {log.petugas}
                         </div>
-                        <div className="p-2.5 bg-[#FAFAF8] border border-[#E8E8E4] text-xs text-[#111111]">
+                        <div className="p-2.5 bg-canvas border border-rule-light text-xs text-ink">
                           <span className="font-semibold">Alasan:</span>{' '}
                           {log.reason || '-'}
                         </div>
                         {log.metadata && (
-                          <div className="text-xs text-[#5C5C5C]">
+                          <div className="text-xs text-ink-muted">
                             {log.metadata}
                           </div>
                         )}
@@ -673,8 +673,8 @@ export function RiwayatPage({
                   })}
                 </div>
 
-                <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                <div className="px-6 py-4 bg-canvas border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="font-mono text-xs text-ink-muted tabular-nums">
                     Menampilkan {filteredAuditLogs.length} dari{' '}
                     {auditLogs.length} log dimuat.
                     {!auditHasMore &&
@@ -687,7 +687,7 @@ export function RiwayatPage({
                       type="button"
                       disabled={auditLoadingMore}
                       onClick={() => void handleLoadMoreAuditLogs()}
-                      className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-control bg-inverse hover:bg-accent disabled:opacity-50 text-on-inverse text-xs font-medium transition-colors"
                     >
                       <ChevronDown className="w-4 h-4" />
                       <span>
@@ -709,27 +709,27 @@ export function RiwayatPage({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
           {/* Pencarian Nama WBP */}
           <div className="lg:col-span-4 relative">
-            <Search className="w-4 h-4 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchWbp}
               onChange={(e) => setSearchWbp(e.target.value)}
               placeholder="Cari nama WBP, ID WBP, atau ID transaksi..."
               aria-label="Cari nama WBP atau ID transaksi"
-              className="w-full h-11 pl-10 pr-4 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+              className="w-full h-11 pl-10 pr-4 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
             />
           </div>
 
           {/* Filter Nomor Telepon */}
           <div className="lg:col-span-3 relative">
-            <Phone className="w-4 h-4 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Phone className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={filterPhone}
               onChange={(e) => setFilterPhone(e.target.value)}
               placeholder="Filter nomor telepon / pemilik..."
               aria-label="Filter nomor telepon"
-              className="w-full h-11 pl-10 pr-4 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono tabular-nums text-[#111111] placeholder:font-sans placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+              className="w-full h-11 pl-10 pr-4 rounded-control border border-rule bg-surface text-sm font-mono tabular-nums text-ink placeholder:font-sans placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
             />
           </div>
 
@@ -739,7 +739,7 @@ export function RiwayatPage({
               aria-label="Filter blok hunian"
               value={filterBlok}
               onChange={(e) => setFilterBlok(e.target.value)}
-              className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+              className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
             >
               <option value="Semua">Semua Blok</option>
               {effectiveBlokList.map((b) => (
@@ -756,7 +756,7 @@ export function RiwayatPage({
               aria-label="Filter petugas pencatat"
               value={filterPetugas}
               onChange={(e) => setFilterPetugas(e.target.value)}
-              className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] transition-colors"
+              className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
             >
               <option value="Semua">Semua Petugas</option>
               {availablePetugas.map((p) => (
@@ -769,12 +769,12 @@ export function RiwayatPage({
         </div>
 
         {/* Filter Tanggal & Kontrol Muatan */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-3 border-t border-[#E8E8E4]">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-3 border-t border-rule-light">
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="group"
               aria-label="Filter cepat tanggal"
-              className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-[#F3F2EE] border border-[#D4D4CF] rounded-[2px]"
+              className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-tint border border-rule rounded-control"
             >
               {(
                 [
@@ -789,10 +789,10 @@ export function RiwayatPage({
                   key={opt.id}
                   type="button"
                   onClick={() => setFilterPeriode(opt.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors whitespace-nowrap ${
                     filterPeriode === opt.id
-                      ? 'bg-[#111111] text-white'
-                      : 'text-[#404040] hover:text-[#111111]'
+                      ? 'bg-inverse text-on-inverse'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {opt.label}
@@ -803,24 +803,24 @@ export function RiwayatPage({
             {filterPeriode === 'kustom' && (
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Calendar className="w-3.5 h-3.5 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Calendar className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="date"
                     aria-label="Dari tanggal"
                     value={dateFrom}
                     onChange={(e) => setDateFrom(e.target.value)}
-                    className="h-10 pl-8 pr-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] tabular-nums focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="h-10 pl-8 pr-3 rounded-control border border-rule bg-surface text-xs sm:text-sm text-ink tabular-nums focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   />
                 </div>
-                <span className="text-xs text-[#5C5C5C]">s/d</span>
+                <span className="text-xs text-ink-muted">s/d</span>
                 <div className="relative">
-                  <Calendar className="w-3.5 h-3.5 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Calendar className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="date"
                     aria-label="Sampai tanggal"
                     value={dateTo}
                     onChange={(e) => setDateTo(e.target.value)}
-                    className="h-10 pl-8 pr-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm text-[#111111] tabular-nums focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="h-10 pl-8 pr-3 rounded-control border border-rule bg-surface text-xs sm:text-sm text-ink tabular-nums focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   />
                 </div>
               </div>
@@ -828,13 +828,13 @@ export function RiwayatPage({
           </div>
 
           <div className="flex flex-wrap items-center justify-between xl:justify-end gap-3">
-            <label className="inline-flex items-center gap-1.5 text-xs text-[#5C5C5C]">
+            <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
               <span>Per muatan:</span>
               <select
                 aria-label="Jumlah data per muatan"
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="h-9 px-2 rounded-[2px] border border-[#D4D4CF] bg-white font-mono text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
+                className="h-9 px-2 rounded-control border border-rule bg-surface font-mono text-xs text-ink focus:outline-none focus:border-rule-strong"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>
@@ -849,7 +849,7 @@ export function RiwayatPage({
               onClick={() => void loadFirstPage()}
               disabled={fetchingPage}
               title="Muat ulang data dari Cloud Firestore"
-              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-50 text-xs font-medium text-[#111111] transition-colors"
+              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint disabled:opacity-50 text-xs font-medium text-ink transition-colors"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${fetchingPage ? 'animate-spin' : ''}`}
@@ -861,7 +861,7 @@ export function RiwayatPage({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#C92A2A] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -871,15 +871,15 @@ export function RiwayatPage({
         </div>
 
         {/* Status Bar Riwayat & PIN */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E8E8E4] text-xs">
-          <p className="font-mono text-[#5C5C5C] tabular-nums">
-            Menampilkan <strong className="text-[#111111]">{filteredTransaksi.length}</strong>{' '}
-            dari <strong className="text-[#111111]">{sourceList.length}</strong>{' '}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-rule-light text-xs">
+          <p className="font-mono text-ink-muted tabular-nums">
+            Menampilkan <strong className="text-ink">{filteredTransaksi.length}</strong>{' '}
+            dari <strong className="text-ink">{sourceList.length}</strong>{' '}
             dimuat · Total arsip di rentang ini:{' '}
-            <strong className="text-[#111111]">{displayedTotalLabel}</strong>
+            <strong className="text-ink">{displayedTotalLabel}</strong>
           </p>
           {actionPinEnabled && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#165B38]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
               <Lock className="w-3 h-3" />
               <span>Hapus riwayat dilindungi PIN</span>
             </span>
@@ -888,8 +888,8 @@ export function RiwayatPage({
       </section>
 
       {rangeError && (
-        <div className="p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+        <div className="p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
           <span>{rangeError}</span>
         </div>
       )}
@@ -899,15 +899,15 @@ export function RiwayatPage({
         {isBusyInitial ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 bg-[#F3F2EE] animate-pulse" />
+              <div key={i} className="h-12 bg-tint animate-pulse" />
             ))}
           </div>
         ) : filteredTransaksi.length === 0 ? (
           <div className="px-6 py-12 text-center space-y-3">
-            <p className="text-sm font-semibold text-[#111111]">
+            <p className="text-sm font-semibold text-ink">
               Tidak ada transaksi yang sesuai filter
             </p>
-            <p className="text-xs text-[#5C5C5C] max-w-md mx-auto">
+            <p className="text-xs text-ink-muted max-w-md mx-auto">
               {hasMore
                 ? 'Masih ada arsip lebih lama di Cloud Firestore yang belum dimuat. Klik Muat Lebih Banyak atau ubah filter tanggal.'
                 : 'Ubah kata kunci pencarian, tanggal, blok, atau nomor telepon, atau mulai pencatatan baru.'}
@@ -918,7 +918,7 @@ export function RiwayatPage({
                   type="button"
                   disabled={loadingMore}
                   onClick={() => void handleLoadMore()}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-medium disabled:opacity-50 transition-colors"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-control border border-rule-strong bg-surface hover:bg-inverse hover:text-on-inverse text-ink text-xs font-medium disabled:opacity-50 transition-colors"
                 >
                   <ChevronDown className="w-4 h-4" />
                   <span>
@@ -931,7 +931,7 @@ export function RiwayatPage({
               <button
                 type="button"
                 onClick={() => onNavigate('scan')}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs font-medium transition-colors"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-control bg-inverse hover:bg-accent text-on-inverse text-xs font-medium transition-colors"
               >
                 <ScanLine className="w-4 h-4" />
                 <span>Buka Scan QR</span>
@@ -944,7 +944,7 @@ export function RiwayatPage({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F3F2EE] border-b-2 border-[#111111] text-xs font-semibold text-[#111111]">
+                  <tr className="bg-tint theme-heading-rule text-xs font-semibold text-ink">
                     <th className="py-3 px-6 whitespace-nowrap">
                       ID Transaksi
                     </th>
@@ -967,42 +967,42 @@ export function RiwayatPage({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                <tbody className="divide-y divide-rule-light text-sm">
                   {filteredTransaksi.map((trx) => (
                     <tr
                       key={trx.id}
                       onClick={() => setDetailTrx(trx)}
-                      className="hover:bg-[#F3F2EE]/60 transition-colors cursor-pointer"
+                      className="hover:bg-tint/60 transition-colors cursor-pointer"
                     >
-                      <td className="py-3.5 px-6 font-mono text-xs font-semibold text-[#111111] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-6 font-mono text-xs font-semibold text-ink tabular-nums whitespace-nowrap">
                         {trx.id}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                         {formatTimestampID(trx.createdAtIso, trx.tanggal)}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-medium text-[#111111]">
+                        <div className="font-medium text-ink">
                           {trx.namaWbp}
                         </div>
-                        <div className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                        <div className="font-mono text-xs text-ink-muted tabular-nums">
                           {trx.wbpId}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-[#404040] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-ink-secondary tabular-nums whitespace-nowrap">
                         Blok {trx.blok} · {trx.kamar}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-[#111111] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs text-ink tabular-nums whitespace-nowrap">
                         {trx.nomorTujuan}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="text-[#111111]">
+                        <div className="text-ink">
                           {trx.namaPenerima}
                         </div>
-                        <div className="text-xs text-[#5C5C5C]">
+                        <div className="text-xs text-ink-muted">
                           {trx.hubungan}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#5C5C5C] whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-xs text-ink-muted whitespace-nowrap">
                         {trx.petugas}
                       </td>
                       <td
@@ -1015,7 +1015,7 @@ export function RiwayatPage({
                             onClick={() => setDetailTrx(trx)}
                             title="Detail Transaksi"
                             aria-label={`Detail ${trx.id}`}
-                            className="p-2 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#E8E8E4] transition-colors"
+                            className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-rule-light transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -1025,7 +1025,7 @@ export function RiwayatPage({
                                 type="button"
                                 disabled={deletingId === trx.id}
                                 onClick={() => void handleDelete(trx.id)}
-                                className="px-2.5 py-1 rounded-[2px] bg-[#C92A2A] hover:bg-[#A51E1E] text-white text-xs font-medium disabled:opacity-60 transition-colors"
+                                className="px-2.5 py-1 rounded-control bg-danger hover:bg-danger-hover text-on-inverse text-xs font-medium disabled:opacity-60 transition-colors"
                               >
                                 {deletingId === trx.id ? '...' : 'Hapus'}
                               </button>
@@ -1033,7 +1033,7 @@ export function RiwayatPage({
                                 type="button"
                                 disabled={deletingId === trx.id}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="p-1 rounded-[2px] text-[#5C5C5C] hover:text-[#111111]"
+                                className="p-1 rounded-control text-ink-muted hover:text-ink"
                                 aria-label="Batal hapus"
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -1049,7 +1049,7 @@ export function RiwayatPage({
                                   : 'Hapus Transaksi'
                               }
                               aria-label={`Hapus ${trx.id}`}
-                              className="p-2 rounded-[2px] text-[#737373] hover:text-[#C92A2A] hover:bg-[#FDF2F2] transition-colors"
+                              className="p-2 rounded-control text-ink-subtle hover:text-danger hover:bg-danger-soft transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1063,34 +1063,34 @@ export function RiwayatPage({
             </div>
 
             {/* Mobile Card List (TANPA durasi) */}
-            <div className="md:hidden divide-y divide-[#E8E8E4]">
+            <div className="md:hidden divide-y divide-rule-light">
               {filteredTransaksi.map((trx) => (
                 <div key={trx.id} className="p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#111111] tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-ink tabular-nums">
                       {trx.id}
                     </span>
-                    <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                    <span className="font-mono text-xs text-ink-muted tabular-nums">
                       {formatTimestampID(trx.createdAtIso, trx.tanggal)}
                     </span>
                   </div>
-                  <div className="text-sm font-semibold text-[#111111]">
+                  <div className="text-sm font-semibold text-ink">
                     {trx.namaWbp}
                   </div>
-                  <div className="text-xs text-[#404040] tabular-nums">
+                  <div className="text-xs text-ink-secondary tabular-nums">
                     Blok {trx.blok} · {trx.kamar} ·{' '}
-                    <span className="font-mono text-[#111111]">
+                    <span className="font-mono text-ink">
                       {trx.nomorTujuan}
                     </span>
                   </div>
-                  <div className="text-xs text-[#5C5C5C]">
+                  <div className="text-xs text-ink-muted">
                     Pemilik: {trx.namaPenerima} ({trx.hubungan}) · {trx.petugas}
                   </div>
                   <div className="pt-1 flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setDetailTrx(trx)}
-                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] text-xs font-medium text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE] transition-colors"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-control border border-rule text-xs font-medium text-ink hover:border-rule-strong hover:bg-tint transition-colors"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Detail Transaksi</span>
@@ -1105,10 +1105,10 @@ export function RiwayatPage({
                           setConfirmDeleteId(trx.id);
                         }
                       }}
-                      className={`min-h-[40px] px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-colors ${
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-control text-xs font-medium transition-colors ${
                         confirmDeleteId === trx.id
-                          ? 'bg-[#C92A2A] hover:bg-[#A51E1E] text-white'
-                          : 'border border-[#EAB8B8] bg-[#FDF2F2] text-[#8F1D1D] hover:bg-[#C92A2A] hover:text-white'
+                          ? 'bg-danger hover:bg-danger-hover text-on-inverse'
+                          : 'border border-danger-border bg-danger-soft text-danger-text hover:bg-danger hover:text-on-inverse'
                       }`}
                     >
                       {confirmDeleteId === trx.id ? (
@@ -1122,7 +1122,7 @@ export function RiwayatPage({
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
                         aria-label="Batal hapus"
-                        className="min-h-[40px] px-2.5 rounded-[2px] border border-[#D4D4CF] text-[#5C5C5C] hover:text-[#111111]"
+                        className="min-h-[40px] px-2.5 rounded-control border border-rule text-ink-muted hover:text-ink"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1133,8 +1133,8 @@ export function RiwayatPage({
             </div>
 
             {/* Footer Pagination Control */}
-            <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+            <div className="px-6 py-4 bg-canvas border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="font-mono text-xs text-ink-muted tabular-nums">
                 {sourceList.length} catatan telah dimuat
                 {totalServerCount !== null ? ` dari ${totalServerCount} total arsip` : ''}.
                 {!hasMore && sourceList.length > 0 && ' Semua arsip pada rentang ini telah ditampilkan.'}
@@ -1145,7 +1145,7 @@ export function RiwayatPage({
                   type="button"
                   disabled={loadingMore}
                   onClick={() => void handleLoadMore()}
-                  className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                  className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-control bg-inverse hover:bg-accent disabled:opacity-50 text-on-inverse text-xs font-medium transition-colors"
                 >
                   <ChevronDown className="w-4 h-4" />
                   <span>
@@ -1166,18 +1166,18 @@ export function RiwayatPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-detail-title"
-          className="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white w-full sm:max-w-md border border-[#111111] border-t-4 border-t-[#111111] shadow-[0_20px_50px_rgba(17,17,17,0.18)] overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-center justify-between">
+          <div className="theme-modal w-full sm:max-w-md theme-panel-cap overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
               <div>
                 <h2
                   id="modal-detail-title"
-                  className="font-editorial text-2xl font-semibold text-[#111111] leading-tight"
+                  className="font-editorial text-2xl font-semibold text-ink leading-tight"
                 >
                   Detail Transaksi Wartelsus
                 </h2>
-                <p className="font-mono text-xs text-[#C92A2A] tabular-nums mt-0.5">
+                <p className="font-mono text-xs text-accent tabular-nums mt-0.5">
                   {detailTrx.id}
                 </p>
               </div>
@@ -1185,91 +1185,91 @@ export function RiwayatPage({
                 type="button"
                 onClick={() => setDetailTrx(null)}
                 aria-label="Tutup detail"
-                className="p-2 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE] transition-colors"
+                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-tint transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <dl className="p-6 space-y-3.5 text-sm overflow-y-auto">
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">Tanggal Transaksi</dt>
-                <dd className="font-medium text-[#111111] tabular-nums text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">Tanggal Transaksi</dt>
+                <dd className="font-medium text-ink tabular-nums text-right">
                   {formatTanggalID(detailTrx.tanggal)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">Timestamp Tercatat</dt>
-                <dd className="font-mono text-xs font-medium text-[#111111] tabular-nums text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">Timestamp Tercatat</dt>
+                <dd className="font-mono text-xs font-medium text-ink tabular-nums text-right">
                   {formatTimestampID(detailTrx.createdAtIso, detailTrx.tanggal)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">ID &amp; Nama WBP</dt>
-                <dd className="font-medium text-[#111111] text-right">
-                  <span className="font-mono text-xs text-[#5C5C5C]">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">ID &amp; Nama WBP</dt>
+                <dd className="font-medium text-ink text-right">
+                  <span className="font-mono text-xs text-ink-muted">
                     {detailTrx.wbpId}
                   </span>{' '}
                   · {detailTrx.namaWbp}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">No. Registrasi</dt>
-                <dd className="font-mono text-xs font-medium text-[#111111] tabular-nums text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">No. Registrasi</dt>
+                <dd className="font-mono text-xs font-medium text-ink tabular-nums text-right">
                   {detailTrx.noRegistrasi}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">Blok / Kamar</dt>
-                <dd className="font-medium text-[#111111] tabular-nums text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">Blok / Kamar</dt>
+                <dd className="font-medium text-ink tabular-nums text-right">
                   Blok {detailTrx.blok} · {detailTrx.kamar}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">ID &amp; Nomor Telepon</dt>
-                <dd className="font-mono text-xs font-medium text-[#111111] tabular-nums text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">ID &amp; Nomor Telepon</dt>
+                <dd className="font-mono text-xs font-medium text-ink tabular-nums text-right">
                   {detailTrx.nomorTeleponId
                     ? `${detailTrx.nomorTeleponId} · `
                     : ''}
                   {detailTrx.nomorTujuan}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">Pemilik Nomor</dt>
-                <dd className="font-medium text-[#111111] text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">Pemilik Nomor</dt>
+                <dd className="font-medium text-ink text-right">
                   {detailTrx.namaPenerima} ({detailTrx.hubungan})
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                <dt className="text-[#5C5C5C]">Petugas Pencatat</dt>
-                <dd className="font-medium text-[#111111] text-right">
+              <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                <dt className="text-ink-muted">Petugas Pencatat</dt>
+                <dd className="font-medium text-ink text-right">
                   {detailTrx.petugas}
                 </dd>
               </div>
               {detailTrx.createdByUid && (
-                <div className="flex justify-between gap-4 pb-2.5 border-b border-[#E8E8E4]">
-                  <dt className="text-[#5C5C5C]">UID Admin</dt>
-                  <dd className="font-mono text-xs text-[#404040] text-right break-all">
+                <div className="flex justify-between gap-4 pb-2.5 border-b border-rule-light">
+                  <dt className="text-ink-muted">UID Admin</dt>
+                  <dd className="font-mono text-xs text-ink-secondary text-right break-all">
                     {detailTrx.createdByUid}
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs text-[#5C5C5C] mb-1">Keterangan</dt>
-                <dd className="text-sm text-[#111111]">
+                <dt className="text-xs text-ink-muted mb-1">Keterangan</dt>
+                <dd className="text-sm text-ink">
                   {detailTrx.keterangan || '-'}
                 </dd>
               </div>
             </dl>
 
-            <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex items-center justify-between gap-2">
+            <div className="px-6 py-4 bg-canvas border-t border-rule flex items-center justify-between gap-2">
               {confirmDeleteId === detailTrx.id ? (
                 <div className="inline-flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={deletingId === detailTrx.id}
                     onClick={() => void handleDelete(detailTrx.id)}
-                    className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#C92A2A] hover:bg-[#A51E1E] text-white text-xs font-medium disabled:opacity-50 transition-colors"
+                    className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-danger hover:bg-danger-hover text-on-inverse text-xs font-medium disabled:opacity-50 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>
@@ -1282,7 +1282,7 @@ export function RiwayatPage({
                     type="button"
                     disabled={deletingId === detailTrx.id}
                     onClick={() => setConfirmDeleteId(null)}
-                    className="min-h-[42px] px-3 py-2 rounded-[2px] border border-[#D4D4CF] bg-white text-xs font-medium text-[#404040] hover:text-[#111111]"
+                    className="min-h-[42px] px-3 py-2 rounded-control border border-rule bg-surface text-xs font-medium text-ink-secondary hover:text-ink"
                   >
                     Batal
                   </button>
@@ -1292,7 +1292,7 @@ export function RiwayatPage({
                   type="button"
                   disabled={deletingId === detailTrx.id}
                   onClick={() => setConfirmDeleteId(detailTrx.id)}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#EAB8B8] bg-[#FDF2F2] hover:bg-[#C92A2A] text-[#8F1D1D] hover:text-white text-xs font-medium disabled:opacity-50 transition-colors"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-control border border-danger-border bg-danger-soft hover:bg-danger text-danger-text hover:text-on-inverse text-xs font-medium disabled:opacity-50 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Hapus Catatan</span>
@@ -1304,7 +1304,7 @@ export function RiwayatPage({
                   setConfirmDeleteId(null);
                   setDetailTrx(null);
                 }}
-                className="min-h-[42px] px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs font-medium transition-colors"
+                className="min-h-[42px] px-5 py-2 rounded-control bg-inverse hover:bg-accent text-on-inverse text-xs font-medium transition-colors"
               >
                 Tutup
               </button>

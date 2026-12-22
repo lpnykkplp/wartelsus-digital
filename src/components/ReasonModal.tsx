@@ -76,30 +76,30 @@ export function ReasonModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="reason-modal-title"
-      className="fixed inset-0 z-[55] bg-[#111111]/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[55] theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onCancel}
     >
       <div
-        className={`bg-white w-full sm:max-w-md border border-[#111111] border-t-4 ${
-          tone === 'danger' ? 'border-t-[#C92A2A]' : 'border-t-[#111111]'
-        } shadow-[0_20px_50px_rgba(17,17,17,0.2)] overflow-hidden`}
+        className={`theme-modal w-full sm:max-w-md ${
+          tone === 'danger' ? 'border-t-4 border-t-danger' : 'theme-panel-cap'
+        } overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-start justify-between gap-3">
+        <div className="px-6 py-4 border-b border-rule flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <FileText
               className={`w-5 h-5 shrink-0 mt-0.5 ${
-                tone === 'danger' ? 'text-[#C92A2A]' : 'text-[#111111]'
+                tone === 'danger' ? 'text-danger' : 'text-ink'
               }`}
             />
             <div>
               <h2
                 id="reason-modal-title"
-                className="font-editorial text-2xl font-semibold text-[#111111] leading-tight"
+                className="font-editorial text-2xl font-semibold text-ink leading-tight"
               >
                 {title}
               </h2>
-              <p className="mt-0.5 text-xs text-[#5C5C5C]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Alasan akan dicatat permanen dalam Audit Log.
               </p>
             </div>
@@ -108,27 +108,27 @@ export function ReasonModal({
             type="button"
             onClick={onCancel}
             aria-label="Tutup dialog alasan"
-            className="p-1.5 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE]"
+            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-tint"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 bg-[#FAFAF8] border border-[#D4D4CF] text-xs space-y-1">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[#5C5C5C]">
+          <div className="p-3 bg-canvas border border-rule text-xs space-y-1">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               Target
             </div>
-            <div className="font-semibold text-[#111111] break-words">
+            <div className="font-semibold text-ink break-words">
               {targetLabel}
             </div>
             {description && (
-              <p className="text-[#5C5C5C] leading-relaxed">{description}</p>
+              <p className="text-ink-muted leading-relaxed">{description}</p>
             )}
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs font-medium text-[#404040]">
+            <div className="text-xs font-medium text-ink-secondary">
               Pilih alasan utama
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -142,10 +142,10 @@ export function ReasonModal({
                       setSelectedPreset(active ? '' : preset);
                       setError(null);
                     }}
-                    className={`px-3 py-1.5 rounded-[2px] border text-xs font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded-control border text-xs font-medium transition-colors ${
                       active
-                        ? 'bg-[#111111] border-[#111111] text-white'
-                        : 'bg-white border-[#D4D4CF] text-[#404040] hover:border-[#111111] hover:text-[#111111]'
+                        ? 'bg-inverse border-rule-strong text-on-inverse'
+                        : 'bg-surface border-rule text-ink-secondary hover:border-rule-strong hover:text-ink'
                     }`}
                   >
                     {preset}
@@ -158,7 +158,7 @@ export function ReasonModal({
           <div>
             <label
               htmlFor="audit-reason-note"
-              className="block text-xs font-medium text-[#404040] mb-1.5"
+              className="block text-xs font-medium text-ink-secondary mb-1.5"
             >
               {isCustomOnly || !selectedPreset
                 ? 'Keterangan / alasan (wajib)'
@@ -174,16 +174,16 @@ export function ReasonModal({
                 if (error) setError(null);
               }}
               placeholder="Contoh: SK Pembebasan No. ... atau salah pilih WBP saat scan."
-              className="w-full px-3 py-2 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] resize-none"
+              className="w-full px-3 py-2 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong resize-none"
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+              className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-danger" />
               <span>{error}</span>
             </div>
           )}
@@ -192,16 +192,16 @@ export function ReasonModal({
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 min-h-[42px] px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] text-xs font-medium text-[#111111]"
+              className="flex-1 min-h-[42px] px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong text-xs font-medium text-ink"
             >
               Batal
             </button>
             <button
               type="submit"
-              className={`flex-1 min-h-[42px] px-4 py-2 rounded-[2px] text-xs font-medium text-white transition-colors ${
+              className={`flex-1 min-h-[42px] px-4 py-2 rounded-control text-xs font-medium text-on-inverse transition-colors ${
                 tone === 'danger'
-                  ? 'bg-[#C92A2A] hover:bg-[#A51E1E]'
-                  : 'bg-[#111111] hover:bg-[#C92A2A]'
+                  ? 'bg-danger hover:bg-danger-hover'
+                  : 'bg-inverse hover:bg-accent'
               }`}
             >
               {confirmLabel}

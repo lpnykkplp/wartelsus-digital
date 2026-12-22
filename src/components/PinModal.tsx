@@ -115,28 +115,28 @@ export function PinModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="pin-modal-title"
-      className="fixed inset-0 z-[60] bg-[#111111]/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[60] theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={() => {
         if (!submitting) onCancel();
       }}
     >
       <div
-        className="bg-white w-full sm:max-w-sm border border-[#111111] border-t-4 border-t-[#C92A2A] shadow-[0_20px_50px_rgba(17,17,17,0.22)] overflow-hidden"
+        className="theme-modal w-full sm:max-w-sm theme-panel-cap-accent overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-start justify-between gap-3">
+        <div className="px-6 py-4 border-b border-rule flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0 mt-0.5">
-              <Lock className="w-4 h-4 text-[#C92A2A]" />
+            <div className="w-8 h-8 rounded-control bg-inverse text-on-inverse flex items-center justify-center shrink-0 mt-0.5">
+              <Lock className="w-4 h-4 text-danger" />
             </div>
             <div>
               <h2
                 id="pin-modal-title"
-                className="font-editorial text-2xl font-semibold text-[#111111] leading-tight"
+                className="font-editorial text-2xl font-semibold text-ink leading-tight"
               >
                 Verifikasi PIN Aksi
               </h2>
-              <p className="mt-0.5 text-xs text-[#5C5C5C]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Tindakan ini dilindungi PIN petugas.
               </p>
             </div>
@@ -146,29 +146,29 @@ export function PinModal({
             onClick={onCancel}
             disabled={submitting}
             aria-label="Tutup dialog PIN"
-            className="p-1.5 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 transition-colors"
+            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-tint disabled:opacity-40 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 bg-[#FAFAF8] border border-[#D4D4CF] text-xs space-y-1">
-            <div className="font-mono text-[11px] uppercase tracking-wider text-[#5C5C5C]">
+          <div className="p-3 bg-canvas border border-rule text-xs space-y-1">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               Aksi Diminta
             </div>
-            <div className="font-semibold text-[#111111] break-words">
+            <div className="font-semibold text-ink break-words">
               {actionLabel}
             </div>
             {description && (
-              <p className="text-[#5C5C5C] leading-relaxed">{description}</p>
+              <p className="text-ink-muted leading-relaxed">{description}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="action-pin-input"
-              className="block text-xs font-medium text-[#404040] mb-1.5"
+              className="block text-xs font-medium text-ink-secondary mb-1.5"
             >
               Masukkan PIN (4–6 digit angka)
             </label>
@@ -189,13 +189,13 @@ export function PinModal({
                   if (error && !isLocked) setError(null);
                 }}
                 placeholder="••••••"
-                className="w-full h-12 pl-4 pr-11 rounded-[2px] border border-[#D4D4CF] bg-white text-center font-mono text-lg tracking-[0.45em] text-[#111111] placeholder:tracking-[0.25em] placeholder:text-[#A3A3A3] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111] disabled:bg-[#F3F2EE] disabled:text-[#737373]"
+                className="w-full h-12 pl-4 pr-11 rounded-control border border-rule bg-surface text-center font-mono text-lg tracking-[0.45em] text-ink placeholder:tracking-[0.25em] placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong disabled:bg-tint disabled:text-ink-subtle"
               />
               <button
                 type="button"
                 onClick={() => setShowPin((prev) => !prev)}
                 aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
-                className="p-2 text-[#5C5C5C] hover:text-[#111111] absolute right-1.5 top-1/2 -translate-y-1/2"
+                className="p-2 text-ink-muted hover:text-ink absolute right-1.5 top-1/2 -translate-y-1/2"
               >
                 {showPin ? (
                   <EyeOff className="w-4 h-4" />
@@ -209,9 +209,9 @@ export function PinModal({
           {error && (
             <div
               role="alert"
-              className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+              className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
             >
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-danger" />
               <span>
                 {isLocked
                   ? `Terlalu banyak percobaan salah. Tunggu ${cooldownLeft} detik.`
@@ -225,14 +225,14 @@ export function PinModal({
               type="button"
               onClick={onCancel}
               disabled={submitting}
-              className="flex-1 min-h-[42px] px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-xs font-medium text-[#111111] disabled:opacity-50 transition-colors"
+              className="flex-1 min-h-[42px] px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-xs font-medium text-ink disabled:opacity-50 transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isLocked || submitting || pin.length < 4}
-              className="flex-1 min-h-[42px] px-4 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-xs font-medium text-white transition-colors"
+              className="flex-1 min-h-[42px] px-4 py-2 rounded-control bg-inverse hover:bg-danger disabled:bg-surface-disabled disabled:text-ink-disabled text-xs font-medium text-on-inverse transition-colors"
             >
               {submitting
                 ? 'Memeriksa...'

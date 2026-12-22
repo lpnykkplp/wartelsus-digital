@@ -106,24 +106,24 @@ export function ImportWbpModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-wbp-title"
-      className="fixed inset-0 z-50 bg-[#111111]/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={handleClose}
     >
       <div
-        className="bg-white w-full sm:max-w-3xl border border-[#111111] border-t-4 border-t-[#111111] shadow-[0_20px_50px_rgba(17,17,17,0.2)] max-h-[90vh] flex flex-col overflow-hidden"
+        className="theme-modal w-full sm:max-w-3xl theme-panel-cap max-h-[90vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-start justify-between gap-3 shrink-0">
+        <div className="px-6 py-4 border-b border-rule flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-2.5">
-            <FileSpreadsheet className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+            <FileSpreadsheet className="w-5 h-5 text-ink shrink-0 mt-0.5" />
             <div>
               <h2
                 id="import-wbp-title"
-                className="font-editorial text-2xl font-semibold text-[#111111] leading-tight"
+                className="font-editorial text-2xl font-semibold text-ink leading-tight"
               >
                 Import Massal Data WBP (CSV / Excel)
               </h2>
-              <p className="mt-0.5 text-xs text-[#5C5C5C]">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Mendukung file CSV dari Excel (pemisah koma atau titik koma).
                 Baris dengan No. Registrasi sama otomatis digabung menjadi
                 multi-nomor.
@@ -135,7 +135,7 @@ export function ImportWbpModal({
             onClick={handleClose}
             disabled={importing}
             aria-label="Tutup dialog import"
-            className="p-1.5 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40"
+            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-tint disabled:opacity-40"
           >
             <X className="w-5 h-5" />
           </button>
@@ -144,29 +144,29 @@ export function ImportWbpModal({
         <div className="p-6 space-y-5 overflow-y-auto flex-1">
           {/* Template + Upload */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-4 bg-[#FAFAF8] border border-[#D4D4CF] space-y-2.5">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#5C5C5C]">
+            <div className="p-4 bg-canvas border border-rule space-y-2.5">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                 Langkah 01 · Template
               </div>
-              <p className="text-xs text-[#404040] leading-relaxed">
+              <p className="text-xs text-ink-secondary leading-relaxed">
                 Unduh template CSV siap buka di Microsoft Excel, lalu isi daftar
                 WBP beserta nomor tujuan keluarganya.
               </p>
               <button
                 type="button"
                 onClick={() => downloadWbpCsvTemplate(defaultBlok)}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] border border-[#111111] bg-white hover:bg-[#111111] hover:text-white text-xs font-medium text-[#111111] transition-colors"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-control border border-rule-strong bg-surface hover:bg-inverse hover:text-on-inverse text-xs font-medium text-ink transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Unduh Template CSV</span>
               </button>
             </div>
 
-            <div className="p-4 bg-[#FAFAF8] border border-[#D4D4CF] space-y-2.5">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#5C5C5C]">
+            <div className="p-4 bg-canvas border border-rule space-y-2.5">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                 Langkah 02 · Unggah File
               </div>
-              <p className="text-xs text-[#404040] leading-relaxed">
+              <p className="text-xs text-ink-secondary leading-relaxed">
                 Pilih file <span className="font-mono">.csv</span> (Simpan
                 sebagai <em>CSV UTF-8</em> di Excel).
               </p>
@@ -182,13 +182,13 @@ export function ImportWbpModal({
                   type="button"
                   disabled={importing}
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs font-medium disabled:opacity-50 transition-colors"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-control bg-inverse hover:bg-accent text-on-inverse text-xs font-medium disabled:opacity-50 transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>{fileName ? 'Ganti File CSV' : 'Pilih File CSV'}</span>
                 </button>
                 {fileName && (
-                  <span className="font-mono text-[11px] text-[#5C5C5C] truncate max-w-[160px]">
+                  <span className="font-mono text-[11px] text-ink-muted truncate max-w-[160px]">
                     {fileName}
                   </span>
                 )}
@@ -199,9 +199,9 @@ export function ImportWbpModal({
           {error && (
             <div
               role="alert"
-              className="p-3.5 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+              className="p-3.5 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
               <span>{error}</span>
             </div>
           )}
@@ -209,39 +209,39 @@ export function ImportWbpModal({
           {/* Preview Summary */}
           {preview && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#D4D4CF] border border-[#D4D4CF]">
-                <div className="bg-white p-3">
-                  <div className="text-[11px] text-[#5C5C5C]">Baris Dibaca</div>
-                  <div className="font-editorial text-2xl font-semibold text-[#111111] tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 theme-matrix">
+                <div className="theme-matrix-cell p-3">
+                  <div className="text-[11px] text-ink-muted">Baris Dibaca</div>
+                  <div className="font-editorial text-2xl font-semibold text-ink tabular-nums">
                     {preview.totalRows}
                   </div>
                 </div>
-                <div className="bg-white p-3">
-                  <div className="text-[11px] text-[#165B38]">WBP Siap Import</div>
-                  <div className="font-editorial text-2xl font-semibold text-[#165B38] tabular-nums">
+                <div className="theme-matrix-cell p-3">
+                  <div className="text-[11px] text-success">WBP Siap Import</div>
+                  <div className="font-editorial text-2xl font-semibold text-success tabular-nums">
                     {preview.validEntries.length}
                   </div>
                 </div>
-                <div className="bg-white p-3">
-                  <div className="text-[11px] text-[#5C5C5C]">Nomor Telepon</div>
-                  <div className="font-editorial text-2xl font-semibold text-[#111111] tabular-nums">
+                <div className="theme-matrix-cell p-3">
+                  <div className="text-[11px] text-ink-muted">Nomor Telepon</div>
+                  <div className="font-editorial text-2xl font-semibold text-ink tabular-nums">
                     {preview.totalPhones}
                   </div>
                 </div>
-                <div className="bg-white p-3">
-                  <div className="text-[11px] text-[#8F1D1D]">
+                <div className="theme-matrix-cell p-3">
+                  <div className="text-[11px] text-danger-text">
                     Duplikat / Error
                   </div>
-                  <div className="font-editorial text-2xl font-semibold text-[#C92A2A] tabular-nums">
+                  <div className="font-editorial text-2xl font-semibold text-danger tabular-nums">
                     {preview.skippedDuplicates.length + preview.errors.length}
                   </div>
                 </div>
               </div>
 
               {preview.validEntries.length > 0 && (
-                <div className="border border-[#D4D4CF] overflow-hidden">
-                  <div className="px-4 py-2 bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#165B38]" />
+                <div className="border border-rule overflow-hidden">
+                  <div className="px-4 py-2 bg-tint border-b border-rule text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
                     <span>
                       Pratinjau Data Valid (menampilkan maks. 15 dari{' '}
                       {preview.validEntries.length} WBP)
@@ -250,7 +250,7 @@ export function ImportWbpModal({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-[#D4D4CF] bg-white text-[#5C5C5C]">
+                        <tr className="border-b border-rule bg-surface text-ink-muted">
                           <th className="py-2 px-3">Nama WBP</th>
                           <th className="py-2 px-3">No. Reg</th>
                           <th className="py-2 px-3">Blok / Kamar</th>
@@ -258,19 +258,19 @@ export function ImportWbpModal({
                           <th className="py-2 px-3">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8E8E4]">
+                      <tbody className="divide-y divide-rule-light">
                         {preview.validEntries.slice(0, 15).map((e) => (
-                          <tr key={e.wbpId} className="bg-white">
-                            <td className="py-2 px-3 font-medium text-[#111111]">
+                          <tr key={e.wbpId} className="bg-surface">
+                            <td className="py-2 px-3 font-medium text-ink">
                               {e.nama}
                             </td>
-                            <td className="py-2 px-3 font-mono text-[#5C5C5C]">
+                            <td className="py-2 px-3 font-mono text-ink-muted">
                               {e.noRegistrasi}
                             </td>
-                            <td className="py-2 px-3 text-[#404040]">
+                            <td className="py-2 px-3 text-ink-secondary">
                               Blok {e.blok} · {e.kamar}
                             </td>
-                            <td className="py-2 px-3 font-mono text-[#111111]">
+                            <td className="py-2 px-3 font-mono text-ink">
                               {e.phones.length} nomor
                             </td>
                             <td className="py-2 px-3">{e.status}</td>
@@ -284,7 +284,7 @@ export function ImportWbpModal({
 
               {(preview.skippedDuplicates.length > 0 ||
                 preview.errors.length > 0) && (
-                <div className="border border-[#EAB8B8] bg-[#FDF2F2] p-3.5 space-y-2 text-xs text-[#8F1D1D] max-h-40 overflow-y-auto">
+                <div className="border border-danger-border bg-danger-soft p-3.5 space-y-2 text-xs text-danger-text max-h-40 overflow-y-auto">
                   <div className="font-semibold">
                     Baris yang dilewati ({preview.skippedDuplicates.length}{' '}
                     duplikat, {preview.errors.length} error):
@@ -306,15 +306,15 @@ export function ImportWbpModal({
 
           {progress && (
             <div className="space-y-1.5">
-              <div className="flex justify-between font-mono text-xs text-[#5C5C5C] tabular-nums">
+              <div className="flex justify-between font-mono text-xs text-ink-muted tabular-nums">
                 <span>Menyimpan ke Cloud Firestore...</span>
                 <span>
                   {progress.done}/{progress.total} WBP
                 </span>
               </div>
-              <div className="h-2 bg-[#E8E8E4] overflow-hidden">
+              <div className="h-2 bg-rule-light overflow-hidden">
                 <div
-                  className="h-full bg-[#C92A2A] transition-all"
+                  className="h-full bg-accent transition-all"
                   style={{
                     width: `${
                       progress.total > 0
@@ -328,12 +328,12 @@ export function ImportWbpModal({
           )}
         </div>
 
-        <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <div className="px-6 py-4 bg-canvas border-t border-rule flex flex-wrap items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             disabled={importing}
             onClick={handleClose}
-            className="min-h-[42px] px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] text-xs font-medium text-[#111111] disabled:opacity-50"
+            className="min-h-[42px] px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong text-xs font-medium text-ink disabled:opacity-50"
           >
             Batal
           </button>
@@ -343,7 +343,7 @@ export function ImportWbpModal({
               importing || !preview || preview.validEntries.length === 0
             }
             onClick={() => void handleConfirmImport()}
-            className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-xs font-medium transition-colors"
+            className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled text-on-inverse text-xs font-medium transition-colors"
           >
             <Upload className="w-4 h-4" />
             <span>

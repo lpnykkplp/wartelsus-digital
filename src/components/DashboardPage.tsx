@@ -122,12 +122,12 @@ export function DashboardPage({
   if (dataLoading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D4D4CF] border border-[#D4D4CF]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 theme-matrix">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-32 bg-white p-6 animate-pulse">
-              <div className="h-3 w-24 bg-[#E8E8E4]" />
-              <div className="mt-4 h-9 w-16 bg-[#E8E8E4]" />
-              <div className="mt-3 h-3 w-32 bg-[#F3F2EE]" />
+            <div key={i} className="h-32 theme-matrix-cell p-6 animate-pulse">
+              <div className="h-3 w-24 bg-rule-light" />
+              <div className="mt-4 h-9 w-16 bg-rule-light" />
+              <div className="mt-3 h-3 w-32 bg-tint" />
             </div>
           ))}
         </div>
@@ -140,12 +140,12 @@ export function DashboardPage({
     <div className="space-y-6">
       {/* Empty Firestore Prompt */}
       {wbpList.length === 0 && transaksiList.length === 0 && (
-        <section className="swiss-panel border-t-2 border-t-[#C92A2A] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="swiss-panel theme-panel-cap-thin-accent p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-editorial text-xl font-semibold text-[#111111]">
+            <h2 className="font-editorial text-xl font-semibold text-ink">
               Database Cloud Firestore Masih Kosong
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#5C5C5C]">
+            <p className="mt-1 text-xs sm:text-sm text-ink-muted">
               Mulai dengan menambahkan data WBP baru atau isi data contoh awal
               agar sistem pencatatan siap digunakan.
             </p>
@@ -155,7 +155,7 @@ export function DashboardPage({
               type="button"
               onClick={handleSeedClick}
               disabled={seeding}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-60 text-white text-xs sm:text-sm font-medium transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-control bg-inverse hover:bg-accent disabled:opacity-60 text-on-inverse text-xs sm:text-sm font-medium transition-colors"
             >
               <Database className="w-4 h-4" />
               <span>
@@ -168,48 +168,48 @@ export function DashboardPage({
 
       {/* KPI Editorial Strip (gap-px hairline dividers) */}
       <section aria-label="Ringkasan statistik utama">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D4D4CF] border border-[#D4D4CF]">
-          <div className="bg-white p-6 flex flex-col justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 theme-matrix">
+          <div className="theme-matrix-cell p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#5C5C5C]">Total WBP</p>
-              <span className="font-mono text-[11px] text-[#737373]">01</span>
+              <p className="text-xs font-medium text-ink-muted">Total WBP</p>
+              <span className="font-mono text-[11px] text-ink-subtle">01</span>
             </div>
-            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-[#111111] leading-none tabular-nums">
+            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-ink leading-none tabular-nums">
               {totalWbp}
             </p>
-            <p className="mt-3 pt-3 border-t border-[#E8E8E4] text-xs text-[#5C5C5C] tabular-nums">
+            <p className="mt-3 pt-3 border-t border-rule-light text-xs text-ink-muted tabular-nums">
               {activeWbp} aktif · {totalWbp - activeWbp} nonaktif
             </p>
           </div>
 
-          <div className="bg-white p-6 flex flex-col justify-between">
+          <div className="theme-matrix-cell p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#5C5C5C]">
+              <p className="text-xs font-medium text-ink-muted">
                 Transaksi Hari Ini
               </p>
-              <span className="font-mono text-[11px] text-[#C92A2A] font-semibold">
+              <span className="font-mono text-[11px] text-accent font-semibold">
                 02
               </span>
             </div>
-            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-[#111111] leading-none tabular-nums">
+            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-ink leading-none tabular-nums">
               {transaksiHariIni}
             </p>
-            <p className="mt-3 pt-3 border-t border-[#E8E8E4] text-xs text-[#5C5C5C] tabular-nums">
+            <p className="mt-3 pt-3 border-t border-rule-light text-xs text-ink-muted tabular-nums">
               Tanggal {formatTanggalID(todayISO)}
             </p>
           </div>
 
-          <div className="bg-white p-6 flex flex-col justify-between">
+          <div className="theme-matrix-cell p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#5C5C5C]">
+              <p className="text-xs font-medium text-ink-muted">
                 Transaksi Bulan Ini
               </p>
-              <span className="font-mono text-[11px] text-[#737373]">03</span>
+              <span className="font-mono text-[11px] text-ink-subtle">03</span>
             </div>
-            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-[#111111] leading-none tabular-nums">
+            <p className="mt-3 font-editorial text-4xl sm:text-5xl font-semibold text-ink leading-none tabular-nums">
               {transaksiBulanIni}
             </p>
-            <p className="mt-3 pt-3 border-t border-[#E8E8E4] text-xs text-[#5C5C5C]">
+            <p className="mt-3 pt-3 border-t border-rule-light text-xs text-ink-muted">
               Periode {monthLabel}
             </p>
           </div>
@@ -219,12 +219,12 @@ export function DashboardPage({
       {/* Main Content Grid: Statistik Blok A-E + Aksi Cepat */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-7 swiss-panel p-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b-2 border-[#111111]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 theme-heading-rule">
             <div>
-              <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+              <h2 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                 Statistik Penggunaan Per Blok
               </h2>
-              <p className="mt-1 text-xs text-[#5C5C5C] tabular-nums">
+              <p className="mt-1 text-xs text-ink-muted tabular-nums">
                 Total {blokStats.totalFiltered} pencatatan pada periode terpilih
               </p>
             </div>
@@ -232,7 +232,7 @@ export function DashboardPage({
             <div
               role="group"
               aria-label="Filter periode statistik blok"
-              className="inline-flex items-center bg-[#F3F2EE] border border-[#D4D4CF] p-0.5 rounded-[2px] self-start sm:self-auto"
+              className="inline-flex items-center bg-tint border border-rule p-0.5 rounded-control self-start sm:self-auto"
             >
               {(
                 [
@@ -245,10 +245,10 @@ export function DashboardPage({
                   key={opt.id}
                   type="button"
                   onClick={() => setBlokPeriod(opt.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors whitespace-nowrap shrink-0 ${
                     blokPeriod === opt.id
-                      ? 'bg-[#111111] text-white'
-                      : 'text-[#404040] hover:text-[#111111]'
+                      ? 'bg-inverse text-on-inverse'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {opt.label}
@@ -275,24 +275,24 @@ export function DashboardPage({
                 <div key={row.blok} className="space-y-2">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <div className="flex items-baseline gap-2 min-w-0">
-                      <span className="font-semibold text-[#111111]">
+                      <span className="font-semibold text-ink">
                         Blok {row.blok}
                       </span>
-                      <span className="text-xs text-[#5C5C5C] tabular-nums">
+                      <span className="text-xs text-ink-muted tabular-nums">
                         · {row.jumlahWbp} WBP terdaftar
                       </span>
                     </div>
-                    <div className="font-mono text-xs sm:text-sm font-semibold text-[#111111] tabular-nums whitespace-nowrap shrink-0">
+                    <div className="font-mono text-xs sm:text-sm font-semibold text-ink tabular-nums whitespace-nowrap shrink-0">
                       {row.jumlahTransaksi}{' '}
-                      <span className="font-sans text-xs font-normal text-[#5C5C5C]">
+                      <span className="font-sans text-xs font-normal text-ink-muted">
                         ({share}%)
                       </span>
                     </div>
                   </div>
-                  <div className="w-full h-2 bg-[#E8E8E4]">
+                  <div className="w-full h-2 bg-rule-light">
                     <div
                       className={`h-full transition-all duration-300 ${
-                        isTop ? 'bg-[#C92A2A]' : 'bg-[#111111]'
+                        isTop ? 'bg-accent' : 'bg-inverse'
                       }`}
                       style={{
                         width: `${row.jumlahTransaksi > 0 ? Math.max(pct, 3) : 0}%`,
@@ -307,79 +307,79 @@ export function DashboardPage({
 
         <section className="lg:col-span-5 swiss-panel p-6 flex flex-col justify-between">
           <div>
-            <div className="pb-4 border-b-2 border-[#111111]">
-              <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+            <div className="pb-4 theme-heading-rule">
+              <h2 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                 Akses Cepat Petugas
               </h2>
-              <p className="mt-1 text-xs text-[#5C5C5C] leading-relaxed">
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
                 Seluruh data WBP, nomor telepon tujuan, dan catatan penggunaan
                 tersimpan permanen di Cloud Firestore.
               </p>
             </div>
 
-            <div className="divide-y divide-[#E8E8E4] border-b border-[#E8E8E4]">
+            <div className="divide-y divide-rule-light border-b border-rule-light">
               <button
                 type="button"
                 onClick={() => onNavigate('scan')}
-                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3F2EE] px-2 -mx-2 transition-colors"
+                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-tint px-2 -mx-2 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111111]">
+                  <p className="text-sm font-semibold text-ink">
                     Scan QR &amp; Catat Penggunaan
                   </p>
-                  <p className="text-xs text-[#5C5C5C] truncate">
+                  <p className="text-xs text-ink-muted truncate">
                     Pindai kartu QR WBP untuk mencatat panggilan
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#C92A2A] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-accent shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('wbp')}
-                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3F2EE] px-2 -mx-2 transition-colors"
+                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-tint px-2 -mx-2 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111111]">
+                  <p className="text-sm font-semibold text-ink">
                     Kelola Data WBP &amp; Nomor Telepon
                   </p>
-                  <p className="text-xs text-[#5C5C5C] truncate">
+                  <p className="text-xs text-ink-muted truncate">
                     Tambah atau perbarui identitas serta nomor tujuan
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#5C5C5C] group-hover:text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-ink shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('kartu')}
-                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3F2EE] px-2 -mx-2 transition-colors"
+                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-tint px-2 -mx-2 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111111]">
+                  <p className="text-sm font-semibold text-ink">
                     Cetak Kartu Identitas QR
                   </p>
-                  <p className="text-xs text-[#5C5C5C] truncate">
+                  <p className="text-xs text-ink-muted truncate">
                     Buat dan cetak kartu QR resmi per WBP atau blok
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#5C5C5C] group-hover:text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-ink shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('laporan')}
-                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F3F2EE] px-2 -mx-2 transition-colors"
+                className="group w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-tint px-2 -mx-2 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111111]">
+                  <p className="text-sm font-semibold text-ink">
                     Rekap &amp; Ekspor Laporan
                   </p>
-                  <p className="text-xs text-[#5C5C5C] truncate">
+                  <p className="text-xs text-ink-muted truncate">
                     Unduh rekap periodik format CSV/Excel atau cetak PDF
                   </p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#5C5C5C] group-hover:text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-4 h-4 text-ink-muted group-hover:text-ink shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </div>
           </div>
@@ -388,7 +388,7 @@ export function DashboardPage({
             <button
               type="button"
               onClick={() => onNavigate('scan')}
-              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-sm font-medium transition-colors"
+              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-control bg-inverse hover:bg-accent text-on-inverse text-sm font-medium transition-colors"
             >
               <ScanLine className="w-4 h-4" />
               <span>Mulai Pencatatan Baru</span>
@@ -399,19 +399,19 @@ export function DashboardPage({
 
       {/* Transaksi Terbaru */}
       <section className="swiss-panel overflow-hidden">
-        <div className="px-6 py-4 border-b-2 border-[#111111] flex items-end justify-between gap-4">
+        <div className="px-6 py-4 theme-heading-rule flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+            <h2 className="font-editorial text-2xl font-semibold text-ink leading-tight">
               Transaksi Terbaru
             </h2>
-            <p className="mt-0.5 text-xs text-[#5C5C5C]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Catatan penggunaan wartelsus terakhir dari Cloud Firestore
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('riwayat')}
-            className="inline-flex items-center gap-1 pb-0.5 border-b border-[#111111] text-xs sm:text-sm font-medium text-[#111111] hover:text-[#C92A2A] hover:border-[#C92A2A] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 pb-0.5 border-b border-rule-strong text-xs sm:text-sm font-medium text-ink hover:text-accent hover:border-accent transition-colors whitespace-nowrap shrink-0"
           >
             <span>Lihat Semua</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -420,10 +420,10 @@ export function DashboardPage({
 
         {recentTransaksi.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <p className="text-sm font-medium text-[#111111]">
+            <p className="text-sm font-medium text-ink">
               Belum ada transaksi tercatat
             </p>
-            <p className="mt-1 text-xs text-[#5C5C5C]">
+            <p className="mt-1 text-xs text-ink-muted">
               Mulai pencatatan penggunaan wartelsus melalui menu Scan QR.
             </p>
           </div>
@@ -432,7 +432,7 @@ export function DashboardPage({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                  <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                     <th className="py-3 px-6 whitespace-nowrap">Kode Catatan</th>
                     <th className="py-3 px-4 whitespace-nowrap">Tanggal</th>
                     <th className="py-3 px-4 whitespace-nowrap">Nama WBP</th>
@@ -442,39 +442,39 @@ export function DashboardPage({
                     <th className="py-3 px-6 whitespace-nowrap">Petugas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                <tbody className="divide-y divide-rule-light text-sm">
                   {recentTransaksi.map((trx) => (
                     <tr
                       key={trx.id}
-                      className="hover:bg-[#F3F2EE]/60 transition-colors"
+                      className="hover:bg-tint/60 transition-colors"
                     >
-                      <td className="py-3.5 px-6 font-mono text-xs font-medium text-[#111111] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-6 font-mono text-xs font-medium text-ink tabular-nums whitespace-nowrap">
                         {trx.id}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                         {formatTanggalID(trx.tanggal)}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-medium text-[#111111]">
+                        <div className="font-medium text-ink">
                           {trx.namaWbp}
                         </div>
-                        <div className="text-xs text-[#5C5C5C] font-mono tabular-nums">
+                        <div className="text-xs text-ink-muted font-mono tabular-nums">
                           {trx.noRegistrasi}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-[#404040] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-ink-secondary tabular-nums whitespace-nowrap">
                         Blok {trx.blok} · {trx.kamar}
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-xs font-medium text-[#111111] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs font-medium text-ink tabular-nums whitespace-nowrap">
                         {trx.nomorTujuan}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="text-[#111111]">{trx.namaPenerima}</div>
-                        <div className="text-xs text-[#5C5C5C]">
+                        <div className="text-ink">{trx.namaPenerima}</div>
+                        <div className="text-xs text-ink-muted">
                           {trx.hubungan}
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-xs text-[#5C5C5C] whitespace-nowrap">
+                      <td className="py-3.5 px-6 text-xs text-ink-muted whitespace-nowrap">
                         {trx.petugas}
                       </td>
                     </tr>
@@ -483,24 +483,24 @@ export function DashboardPage({
               </table>
             </div>
 
-            <div className="md:hidden divide-y divide-[#E8E8E4]">
+            <div className="md:hidden divide-y divide-rule-light">
               {recentTransaksi.map((trx) => (
                 <div key={trx.id} className="p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#111111] tabular-nums">
+                    <span className="font-mono text-xs font-semibold text-ink tabular-nums">
                       {trx.id}
                     </span>
-                    <span className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+                    <span className="font-mono text-xs text-ink-muted tabular-nums">
                       {formatTanggalID(trx.tanggal)}
                     </span>
                   </div>
-                  <div className="text-sm font-semibold text-[#111111]">
+                  <div className="text-sm font-semibold text-ink">
                     {trx.namaWbp}
                   </div>
-                  <div className="text-xs text-[#404040] tabular-nums">
+                  <div className="text-xs text-ink-secondary tabular-nums">
                     Blok {trx.blok} · Kamar {trx.kamar} · {trx.nomorTujuan}
                   </div>
-                  <div className="text-xs text-[#5C5C5C]">
+                  <div className="text-xs text-ink-muted">
                     Tujuan: {trx.namaPenerima} ({trx.hubungan}) · Petugas:{' '}
                     {trx.petugas}
                   </div>

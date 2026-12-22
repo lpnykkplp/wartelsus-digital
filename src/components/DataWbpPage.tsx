@@ -535,7 +535,7 @@ export function DataWbpPage({
                 setDetailWbpId(null);
                 closePhoneForm();
               }}
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-sm font-medium text-[#111111] transition-colors"
+              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-sm font-medium text-ink transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Daftar WBP</span>
@@ -545,7 +545,7 @@ export function DataWbpPage({
               <button
                 type="button"
                 onClick={() => openEditModal(detailWbp)}
-                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-xs sm:text-sm font-medium text-[#111111] transition-colors"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-xs sm:text-sm font-medium text-ink transition-colors"
               >
                 <Pencil className="w-4 h-4" />
                 <span>Edit Identitas</span>
@@ -557,10 +557,10 @@ export function DataWbpPage({
                   setStatusModalError(null);
                   setConfirmStatusWbp(detailWbp);
                 }}
-                className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] text-xs sm:text-sm font-medium transition-colors ${
+                className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-control text-xs sm:text-sm font-medium transition-colors ${
                   detailWbp.status === 'Aktif'
-                    ? 'border border-[#EAB8B8] bg-[#FDF2F2] hover:bg-[#C92A2A] hover:text-white text-[#8F1D1D]'
-                    : 'bg-[#111111] hover:bg-[#165B38] text-white'
+                    ? 'border border-danger-border bg-danger-soft hover:bg-danger hover:text-on-inverse text-danger-text'
+                    : 'bg-inverse hover:bg-success text-on-inverse'
                 }`}
               >
                 {detailWbp.status === 'Aktif' ? (
@@ -582,23 +582,23 @@ export function DataWbpPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <section className="lg:col-span-7 swiss-panel p-6 flex flex-col justify-between">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b-2 border-[#111111]">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-4 theme-heading-rule">
                   <div>
-                    <div className="font-mono text-xs font-semibold text-[#C92A2A] tabular-nums">
+                    <div className="font-mono text-xs font-semibold text-accent tabular-nums">
                       {detailWbp.id}
                     </div>
-                    <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#111111] leading-tight">
+                    <h2 className="mt-1 font-editorial text-3xl font-semibold text-ink leading-tight">
                       {detailWbp.nama}
                     </h2>
-                    <p className="mt-1 text-xs text-[#5C5C5C] font-mono tabular-nums">
+                    <p className="mt-1 text-xs text-ink-muted font-mono tabular-nums">
                       No. Register: {detailWbp.noRegistrasi || detailWbp.id}
                     </p>
                   </div>
                   <span
                     className={`text-xs font-semibold ${
                       detailWbp.status === 'Aktif'
-                        ? 'text-[#165B38]'
-                        : 'text-[#A61E1E]'
+                        ? 'text-success'
+                        : 'text-danger-text'
                     }`}
                   >
                     Status: {detailWbp.status}
@@ -606,32 +606,32 @@ export function DataWbpPage({
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div className="pb-3 border-b border-[#E8E8E4]">
-                    <dt className="text-xs text-[#5C5C5C]">Blok Hunian</dt>
-                    <dd className="mt-1 font-semibold text-[#111111]">
+                  <div className="pb-3 border-b border-rule-light">
+                    <dt className="text-xs text-ink-muted">Blok Hunian</dt>
+                    <dd className="mt-1 font-semibold text-ink">
                       Blok {detailWbp.blok}
                     </dd>
                   </div>
-                  <div className="pb-3 border-b border-[#E8E8E4]">
-                    <dt className="text-xs text-[#5C5C5C]">Kamar</dt>
-                    <dd className="mt-1 font-mono font-semibold text-[#111111] tabular-nums">
+                  <div className="pb-3 border-b border-rule-light">
+                    <dt className="text-xs text-ink-muted">Kamar</dt>
+                    <dd className="mt-1 font-mono font-semibold text-ink tabular-nums">
                       {detailWbp.kamar || '-'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#5C5C5C]">
+                    <dt className="text-xs text-ink-muted">
                       Jumlah Nomor Terdaftar
                     </dt>
-                    <dd className="mt-1 font-semibold text-[#111111] tabular-nums">
+                    <dd className="mt-1 font-semibold text-ink tabular-nums">
                       {detailPhones.length} nomor (
                       {detailPhones.filter((p) => p.aktif).length} aktif)
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#5C5C5C]">
+                    <dt className="text-xs text-ink-muted">
                       Total Riwayat Pencatatan
                     </dt>
-                    <dd className="mt-1 font-semibold text-[#111111] tabular-nums">
+                    <dd className="mt-1 font-semibold text-ink tabular-nums">
                       {detailTransaksi.length} transaksi historis
                     </dd>
                   </div>
@@ -639,7 +639,7 @@ export function DataWbpPage({
               </div>
 
               {detailWbp.status === 'Nonaktif' && (
-                <div className="mt-5 p-3.5 bg-[#FAF5EB] border border-[#E5D0A8] text-xs text-[#8A5308] flex items-start gap-2">
+                <div className="mt-5 p-3.5 bg-warning-soft border border-warning-border text-xs text-warning-text flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
                     WBP ini berstatus <strong>Nonaktif</strong>. Pencatatan baru
@@ -652,21 +652,21 @@ export function DataWbpPage({
 
             {/* QR Code Resmi Card */}
             <section className="lg:col-span-5 swiss-panel p-6 flex flex-col items-center justify-between text-center">
-              <div className="w-full flex items-center justify-between pb-3 border-b-2 border-[#111111]">
-                <span className="font-editorial text-xl font-semibold text-[#111111]">
+              <div className="w-full flex items-center justify-between pb-3 theme-heading-rule">
+                <span className="font-editorial text-xl font-semibold text-ink">
                   QR Code Identitas
                 </span>
                 <button
                   type="button"
                   onClick={() => onOpenKartu(detailWbp.id)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:text-[#C92A2A] underline underline-offset-2"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-accent underline underline-offset-2"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Cetak Kartu</span>
                 </button>
               </div>
 
-              <div className="my-5 p-4 bg-white border border-[#111111]">
+              <div className="my-5 p-4 bg-surface border border-rule-strong">
                 <QRCodeSVG
                   value={detailWbp.id}
                   size={156}
@@ -676,11 +676,11 @@ export function DataWbpPage({
                 />
               </div>
 
-              <div className="w-full pt-3 border-t border-[#E8E8E4] space-y-0.5">
-                <div className="text-xs text-[#111111] font-mono font-semibold tabular-nums">
+              <div className="w-full pt-3 border-t border-rule-light space-y-0.5">
+                <div className="text-xs text-ink font-mono font-semibold tabular-nums">
                   {detailWbp.id}
                 </div>
-                <div className="text-[11px] text-[#5C5C5C]">
+                <div className="text-[11px] text-ink-muted">
                   QR permanen hanya memuat ID unik WBP (tanpa data pribadi)
                 </div>
               </div>
@@ -689,12 +689,12 @@ export function DataWbpPage({
 
           {/* Pengelolaan Nomor Telepon WBP */}
           <section className="swiss-panel overflow-hidden">
-            <div className="px-6 py-4 border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-6 py-4 theme-heading-rule flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Pengelolaan Nomor Telepon WBP
                 </h3>
-                <p className="mt-0.5 text-xs text-[#5C5C5C]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Kelola daftar nomor telepon, pemilik/hubungan keluarga, dan
                   status aktif tanpa menghapus histori transaksi.
                 </p>
@@ -704,7 +704,7 @@ export function DataWbpPage({
                 <button
                   type="button"
                   onClick={openAddPhoneForm}
-                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-control bg-inverse hover:bg-accent text-on-inverse text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Nomor</span>
@@ -718,10 +718,10 @@ export function DataWbpPage({
                 <form
                   onSubmit={handleSaveDetailPhone}
                   noValidate
-                  className="p-5 bg-[#FAFAF8] border border-[#D4D4CF] space-y-4"
+                  className="p-5 bg-canvas border border-rule space-y-4"
                 >
-                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E8E8E4]">
-                    <h4 className="text-sm font-semibold text-[#111111]">
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-rule-light">
+                    <h4 className="text-sm font-semibold text-ink">
                       {editingPhone
                         ? `Edit Nomor Telepon (${editingPhone.nomorTelepon})`
                         : 'Tambah Nomor Telepon Baru'}
@@ -730,7 +730,7 @@ export function DataWbpPage({
                       type="button"
                       onClick={closePhoneForm}
                       aria-label="Tutup form nomor telepon"
-                      className="p-1.5 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#E8E8E4]"
+                      className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-rule-light"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -739,9 +739,9 @@ export function DataWbpPage({
                   {phoneFormError && (
                     <div
                       role="alert"
-                      className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+                      className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
                     >
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                       <span>{phoneFormError}</span>
                     </div>
                   )}
@@ -750,7 +750,7 @@ export function DataWbpPage({
                     <div>
                       <label
                         htmlFor="detail-phone-number"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Nomor Telepon
                       </label>
@@ -764,14 +764,14 @@ export function DataWbpPage({
                           if (phoneFormError) setPhoneFormError(null);
                         }}
                         placeholder="0812-3456-7890"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono tabular-nums text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm font-mono tabular-nums text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="detail-phone-owner"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Nama Pemilik Nomor
                       </label>
@@ -785,14 +785,14 @@ export function DataWbpPage({
                           if (phoneFormError) setPhoneFormError(null);
                         }}
                         placeholder="Nama pemilik nomor"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="detail-phone-relation"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Hubungan Keluarga
                       </label>
@@ -803,7 +803,7 @@ export function DataWbpPage({
                           setPhoneRelationSelect(e.target.value);
                           if (phoneFormError) setPhoneFormError(null);
                         }}
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       >
                         {HUBUNGAN_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
@@ -817,7 +817,7 @@ export function DataWbpPage({
                     <div>
                       <label
                         htmlFor="detail-phone-status"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Status Nomor
                       </label>
@@ -827,7 +827,7 @@ export function DataWbpPage({
                         onChange={(e) =>
                           setNewPhoneActive(e.target.value === 'Aktif')
                         }
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       >
                         <option value="Aktif">Aktif</option>
                         <option value="Nonaktif">Nonaktif</option>
@@ -839,7 +839,7 @@ export function DataWbpPage({
                     <div className="max-w-md">
                       <label
                         htmlFor="detail-phone-relation-custom"
-                        className="block text-xs font-medium text-[#404040] mb-1.5"
+                        className="block text-xs font-medium text-ink-secondary mb-1.5"
                       >
                         Keterangan Hubungan (Lainnya)
                       </label>
@@ -853,7 +853,7 @@ export function DataWbpPage({
                           if (phoneFormError) setPhoneFormError(null);
                         }}
                         placeholder="Masukkan hubungan secara manual (mis. Kuasa Hukum, Paman)"
-                        className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                        className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                       />
                     </div>
                   )}
@@ -862,14 +862,14 @@ export function DataWbpPage({
                     <button
                       type="button"
                       onClick={closePhoneForm}
-                      className="min-h-[42px] px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white text-xs sm:text-sm font-medium text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE]"
+                      className="min-h-[42px] px-4 py-2 rounded-control border border-rule bg-surface text-xs sm:text-sm font-medium text-ink hover:border-rule-strong hover:bg-tint"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
                       disabled={savingPhone}
-                      className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-xs sm:text-sm font-medium transition-colors"
+                      className="min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled text-on-inverse text-xs sm:text-sm font-medium transition-colors"
                     >
                       <Check className="w-4 h-4" />
                       <span>{savingPhone ? 'Menyimpan...' : 'Simpan'}</span>
@@ -880,17 +880,17 @@ export function DataWbpPage({
 
               {/* Saved Phone Numbers Table & Mobile List */}
               {detailPhones.length === 0 ? (
-                <div className="py-8 px-4 text-center text-xs text-[#5C5C5C] border border-dashed border-[#D4D4CF]">
+                <div className="py-8 px-4 text-center text-xs text-ink-muted border border-dashed border-rule">
                   Belum ada nomor telepon tersimpan untuk WBP ini. Klik tombol{' '}
                   <strong>Tambah Nomor</strong> di atas untuk menambahkan.
                 </div>
               ) : (
                 <>
                   {/* Desktop Table */}
-                  <div className="hidden sm:block overflow-x-auto border border-[#D4D4CF]">
+                  <div className="hidden sm:block overflow-x-auto border border-rule">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                        <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                           <th className="py-3 px-4 whitespace-nowrap">
                             Nomor Telepon
                           </th>
@@ -908,29 +908,29 @@ export function DataWbpPage({
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                      <tbody className="divide-y divide-rule-light text-sm">
                         {detailPhones.map((num) => (
                           <tr
                             key={num.id}
-                            className={`hover:bg-[#F3F2EE]/60 ${
+                            className={`hover:bg-tint/60 ${
                               !num.aktif ? 'opacity-70' : ''
                             }`}
                           >
-                            <td className="py-3 px-4 font-mono font-semibold text-[#111111] tabular-nums whitespace-nowrap">
+                            <td className="py-3 px-4 font-mono font-semibold text-ink tabular-nums whitespace-nowrap">
                               {num.nomorTelepon}
                             </td>
-                            <td className="py-3 px-4 font-medium text-[#111111]">
+                            <td className="py-3 px-4 font-medium text-ink">
                               {num.namaPenerima}
                             </td>
-                            <td className="py-3 px-4 text-[#404040] whitespace-nowrap">
+                            <td className="py-3 px-4 text-ink-secondary whitespace-nowrap">
                               {num.hubungan}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span
                                 className={`text-xs font-semibold ${
                                   num.aktif
-                                    ? 'text-[#165B38]'
-                                    : 'text-[#A61E1E]'
+                                    ? 'text-success'
+                                    : 'text-danger-text'
                                 }`}
                               >
                                 {num.aktif ? 'Aktif' : 'Nonaktif'}
@@ -941,7 +941,7 @@ export function DataWbpPage({
                                 <button
                                   type="button"
                                   onClick={() => startEditPhone(num)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-xs font-medium text-[#111111]"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-xs font-medium text-ink"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                   <span>Edit</span>
@@ -949,10 +949,10 @@ export function DataWbpPage({
                                 <button
                                   type="button"
                                   onClick={() => void handleTogglePhone(num)}
-                                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] border text-xs font-medium transition-colors ${
+                                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-control border text-xs font-medium transition-colors ${
                                     num.aktif
-                                      ? 'border-[#EAB8B8] bg-[#FDF2F2] hover:bg-[#C92A2A] hover:text-white text-[#8F1D1D]'
-                                      : 'border-[#BBD6C6] bg-[#EEF5F1] hover:bg-[#165B38] hover:text-white text-[#165B38]'
+                                      ? 'border-danger-border bg-danger-soft hover:bg-danger hover:text-on-inverse text-danger-text'
+                                      : 'border-success-border bg-success-soft hover:bg-success hover:text-on-inverse text-success'
                                   }`}
                                 >
                                   {num.aktif ? 'Nonaktifkan' : 'Aktifkan'}
@@ -966,29 +966,29 @@ export function DataWbpPage({
                   </div>
 
                   {/* Mobile Phone List */}
-                  <div className="sm:hidden divide-y divide-[#E8E8E4] border border-[#D4D4CF]">
+                  <div className="sm:hidden divide-y divide-rule-light border border-rule">
                     {detailPhones.map((num) => (
-                      <div key={num.id} className="p-4 space-y-2.5 bg-white">
+                      <div key={num.id} className="p-4 space-y-2.5 bg-surface">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="font-mono text-sm font-semibold text-[#111111] tabular-nums">
+                          <div className="font-mono text-sm font-semibold text-ink tabular-nums">
                             {num.nomorTelepon}
                           </div>
                           <span
                             className={`text-xs font-semibold ${
-                              num.aktif ? 'text-[#165B38]' : 'text-[#A61E1E]'
+                              num.aktif ? 'text-success' : 'text-danger-text'
                             }`}
                           >
                             {num.aktif ? 'Aktif' : 'Nonaktif'}
                           </span>
                         </div>
-                        <div className="text-xs text-[#404040]">
+                        <div className="text-xs text-ink-secondary">
                           {num.namaPenerima} · {num.hubungan}
                         </div>
                         <div className="pt-1 grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => startEditPhone(num)}
-                            className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#D4D4CF] text-xs font-medium text-[#111111]"
+                            className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-control border border-rule text-xs font-medium text-ink"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -996,10 +996,10 @@ export function DataWbpPage({
                           <button
                             type="button"
                             onClick={() => void handleTogglePhone(num)}
-                            className={`min-h-[40px] inline-flex items-center justify-center px-3 py-1.5 rounded-[2px] border text-xs font-medium ${
+                            className={`min-h-[40px] inline-flex items-center justify-center px-3 py-1.5 rounded-control border text-xs font-medium ${
                               num.aktif
-                                ? 'border-[#EAB8B8] bg-[#FDF2F2] text-[#8F1D1D]'
-                                : 'border-[#BBD6C6] bg-[#EEF5F1] text-[#165B38]'
+                                ? 'border-danger-border bg-danger-soft text-danger-text'
+                                : 'border-success-border bg-success-soft text-success'
                             }`}
                           >
                             {num.aktif ? 'Nonaktifkan' : 'Aktifkan'}
@@ -1015,30 +1015,30 @@ export function DataWbpPage({
 
           {/* Riwayat Transaksi Historis WBP */}
           <section className="swiss-panel overflow-hidden">
-            <div className="px-6 py-4 border-b-2 border-[#111111] flex items-center justify-between gap-2">
+            <div className="px-6 py-4 theme-heading-rule flex items-center justify-between gap-2">
               <div>
-                <h3 className="font-editorial text-2xl font-semibold text-[#111111] leading-tight">
+                <h3 className="font-editorial text-2xl font-semibold text-ink leading-tight">
                   Riwayat Transaksi Historis WBP
                 </h3>
-                <p className="mt-0.5 text-xs text-[#5C5C5C]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Seluruh catatan penggunaan tetap terjaga meskipun status WBP
                   atau nomor telepon dinonaktifkan.
                 </p>
               </div>
-              <span className="font-mono text-xs font-semibold text-[#111111] tabular-nums">
+              <span className="font-mono text-xs font-semibold text-ink tabular-nums">
                 {detailTransaksi.length} catatan
               </span>
             </div>
 
             {detailTransaksi.length === 0 ? (
-              <div className="px-6 py-8 text-center text-xs text-[#5C5C5C]">
+              <div className="px-6 py-8 text-center text-xs text-ink-muted">
                 Belum ada riwayat penggunaan wartelsus untuk WBP ini.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F3F2EE] border-b border-[#D4D4CF] text-xs font-semibold text-[#111111]">
+                    <tr className="bg-tint border-b border-rule text-xs font-semibold text-ink">
                       <th className="py-3 px-6 whitespace-nowrap">
                         Kode Catatan
                       </th>
@@ -1055,25 +1055,25 @@ export function DataWbpPage({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                  <tbody className="divide-y divide-rule-light text-sm">
                     {detailTransaksi.map((trx) => (
-                      <tr key={trx.id} className="hover:bg-[#F3F2EE]/60">
-                        <td className="py-3 px-6 font-mono text-xs font-medium text-[#111111] tabular-nums whitespace-nowrap">
+                      <tr key={trx.id} className="hover:bg-tint/60">
+                        <td className="py-3 px-6 font-mono text-xs font-medium text-ink tabular-nums whitespace-nowrap">
                           {trx.id}
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[#5C5C5C] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
                           {formatTanggalID(trx.tanggal)}
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[#111111] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-xs text-ink tabular-nums whitespace-nowrap">
                           {trx.nomorTujuan}
                         </td>
-                        <td className="py-3 px-4 text-[#111111] whitespace-nowrap">
+                        <td className="py-3 px-4 text-ink whitespace-nowrap">
                           {trx.namaPenerima} ({trx.hubungan})
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#5C5C5C] whitespace-nowrap">
+                        <td className="py-3 px-4 text-xs text-ink-muted whitespace-nowrap">
                           {trx.petugas}
                         </td>
-                        <td className="py-3 px-6 text-xs text-[#5C5C5C]">
+                        <td className="py-3 px-6 text-xs text-ink-muted">
                           {trx.keterangan}
                         </td>
                       </tr>
@@ -1090,14 +1090,14 @@ export function DataWbpPage({
           <section className="swiss-panel p-5 sm:p-6 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-[#5C5C5C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari ID WBP, nama lengkap, nomor telepon, atau pemilik..."
                   aria-label="Cari data WBP"
-                  className="w-full h-11 pl-10 pr-4 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                  className="w-full h-11 pl-10 pr-4 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                 />
               </div>
 
@@ -1110,7 +1110,7 @@ export function DataWbpPage({
                       e.target.value as 'Semua' | 'Aktif' | 'Nonaktif'
                     )
                   }
-                  className="h-11 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                  className="h-11 px-3.5 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                 >
                   <option value="Semua">Semua Status</option>
                   <option value="Aktif">Status: Aktif</option>
@@ -1122,7 +1122,7 @@ export function DataWbpPage({
                   onClick={onBackupCsv}
                   disabled={wbpList.length === 0}
                   title="Unduh cadangan lengkap WBP & Nomor Telepon (Excel/CSV)"
-                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint disabled:opacity-40 text-ink text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <Download className="w-4 h-4" />
                   <span>Backup CSV</span>
@@ -1133,7 +1133,7 @@ export function DataWbpPage({
                   onClick={onBackupJson}
                   disabled={wbpList.length === 0}
                   title="Unduh cadangan lengkap WBP & Nomor Telepon (JSON)"
-                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] disabled:opacity-40 text-[#111111] text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="h-11 inline-flex items-center gap-1.5 px-3.5 rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint disabled:opacity-40 text-ink text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <Download className="w-4 h-4" />
                   <span>JSON</span>
@@ -1142,7 +1142,7 @@ export function DataWbpPage({
                 <button
                   type="button"
                   onClick={() => setImportOpen(true)}
-                  className="h-11 inline-flex items-center gap-2 px-4 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] text-[#111111] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="h-11 inline-flex items-center gap-2 px-4 rounded-control border border-rule-strong bg-surface hover:bg-tint text-ink text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Import CSV</span>
@@ -1151,7 +1151,7 @@ export function DataWbpPage({
                 <button
                   type="button"
                   onClick={openAddModal}
-                  className="h-11 inline-flex items-center gap-2 px-5 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="h-11 inline-flex items-center gap-2 px-5 rounded-control bg-inverse hover:bg-accent text-on-inverse text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah WBP</span>
@@ -1159,19 +1159,19 @@ export function DataWbpPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8E8E4]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-rule-light">
               <div
                 role="group"
                 aria-label="Filter blok hunian"
-                className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-[#F3F2EE] border border-[#D4D4CF] rounded-[2px]"
+                className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-tint border border-rule rounded-control"
               >
                 <button
                   type="button"
                   onClick={() => setFilterBlok('Semua')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors whitespace-nowrap ${
                     filterBlok === 'Semua'
-                      ? 'bg-[#111111] text-white'
-                      : 'text-[#404040] hover:text-[#111111]'
+                      ? 'bg-inverse text-on-inverse'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   Semua Blok
@@ -1181,10 +1181,10 @@ export function DataWbpPage({
                     key={b}
                     type="button"
                     onClick={() => setFilterBlok(b)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors whitespace-nowrap ${
                       filterBlok === b
-                        ? 'bg-[#111111] text-white'
-                        : 'text-[#404040] hover:text-[#111111]'
+                        ? 'bg-inverse text-on-inverse'
+                        : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
                     Blok {b}
@@ -1192,7 +1192,7 @@ export function DataWbpPage({
                 ))}
               </div>
 
-              <p className="font-mono text-xs text-[#5C5C5C] tabular-nums">
+              <p className="font-mono text-xs text-ink-muted tabular-nums">
                 Menampilkan {filteredWbp.length} dari {wbpList.length} data WBP
               </p>
             </div>
@@ -1201,17 +1201,17 @@ export function DataWbpPage({
           <section className="swiss-panel overflow-hidden">
             {filteredWbp.length === 0 ? (
               <div className="px-6 py-12 text-center">
-                <p className="text-sm font-semibold text-[#111111]">
+                <p className="text-sm font-semibold text-ink">
                   Tidak ada data WBP yang cocok
                 </p>
-                <p className="mt-1 text-xs text-[#5C5C5C]">
+                <p className="mt-1 text-xs text-ink-muted">
                   Ubah kata kunci pencarian atau tambahkan data WBP baru ke Cloud
                   Firestore.
                 </p>
                 <button
                   type="button"
                   onClick={openAddModal}
-                  className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[2px] bg-[#111111] text-white text-xs font-medium hover:bg-[#C92A2A] transition-colors"
+                  className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-control bg-inverse text-on-inverse text-xs font-medium hover:bg-accent transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah Data WBP</span>
@@ -1222,7 +1222,7 @@ export function DataWbpPage({
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F3F2EE] border-b-2 border-[#111111] text-xs font-semibold text-[#111111]">
+                      <tr className="bg-tint theme-heading-rule text-xs font-semibold text-ink">
                         <th className="py-3 px-6 whitespace-nowrap">ID WBP</th>
                         <th className="py-3 px-4 whitespace-nowrap">
                           Nama Lengkap
@@ -1239,14 +1239,14 @@ export function DataWbpPage({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8E8E4] text-sm">
+                    <tbody className="divide-y divide-rule-light text-sm">
                       {filteredWbp.map((w) => {
                         const wbpPhones = phonesByWbp[w.id] || [];
                         const firstPhone = wbpPhones[0];
                         return (
                           <tr
                             key={w.id}
-                            className="hover:bg-[#F3F2EE]/60 transition-colors"
+                            className="hover:bg-tint/60 transition-colors"
                           >
                             <td className="py-3.5 px-6 whitespace-nowrap">
                               <button
@@ -1254,11 +1254,11 @@ export function DataWbpPage({
                                 onClick={() => setDetailWbpId(w.id)}
                                 className="text-left group"
                               >
-                                <div className="font-mono text-xs font-semibold text-[#111111] group-hover:text-[#C92A2A] group-hover:underline tabular-nums">
+                                <div className="font-mono text-xs font-semibold text-ink group-hover:text-accent group-hover:underline tabular-nums">
                                   {w.id}
                                 </div>
                                 {w.noRegistrasi && w.noRegistrasi !== w.id && (
-                                  <div className="font-mono text-[11px] text-[#5C5C5C] tabular-nums">
+                                  <div className="font-mono text-[11px] text-ink-muted tabular-nums">
                                     {w.noRegistrasi}
                                   </div>
                                 )}
@@ -1268,12 +1268,12 @@ export function DataWbpPage({
                               <button
                                 type="button"
                                 onClick={() => setDetailWbpId(w.id)}
-                                className="font-medium text-[#111111] hover:text-[#C92A2A] text-left"
+                                className="font-medium text-ink hover:text-accent text-left"
                               >
                                 {w.nama}
                               </button>
                             </td>
-                            <td className="py-3.5 px-4 text-[#404040] tabular-nums whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-ink-secondary tabular-nums whitespace-nowrap">
                               Blok {w.blok}
                               {w.kamar && w.kamar !== '-'
                                 ? ` · ${w.kamar}`
@@ -1282,9 +1282,9 @@ export function DataWbpPage({
                             <td className="py-3.5 px-4">
                               {firstPhone ? (
                                 <div>
-                                  <div className="font-mono text-xs text-[#111111] tabular-nums">
+                                  <div className="font-mono text-xs text-ink tabular-nums">
                                     {firstPhone.nomorTelepon}{' '}
-                                    <span className="font-sans text-[#5C5C5C]">
+                                    <span className="font-sans text-ink-muted">
                                       ({firstPhone.namaPenerima} ·{' '}
                                       {firstPhone.hubungan})
                                     </span>
@@ -1293,18 +1293,18 @@ export function DataWbpPage({
                                     <button
                                       type="button"
                                       onClick={() => setDetailWbpId(w.id)}
-                                      className="text-[11px] font-medium text-[#C92A2A] hover:underline tabular-nums"
+                                      className="text-[11px] font-medium text-accent hover:underline tabular-nums"
                                     >
                                       +{wbpPhones.length - 1} nomor lainnya
                                     </button>
                                   )}
                                 </div>
                               ) : w.teleponTujuan ? (
-                                <div className="font-mono text-xs text-[#404040] tabular-nums">
+                                <div className="font-mono text-xs text-ink-secondary tabular-nums">
                                   {w.teleponTujuan}
                                 </div>
                               ) : (
-                                <span className="text-xs text-[#737373]">
+                                <span className="text-xs text-ink-subtle">
                                   Belum ada nomor
                                 </span>
                               )}
@@ -1313,8 +1313,8 @@ export function DataWbpPage({
                               <span
                                 className={`text-xs font-semibold ${
                                   w.status === 'Aktif'
-                                    ? 'text-[#165B38]'
-                                    : 'text-[#A61E1E]'
+                                    ? 'text-success'
+                                    : 'text-danger-text'
                                 }`}
                               >
                                 {w.status}
@@ -1327,7 +1327,7 @@ export function DataWbpPage({
                                   onClick={() => setDetailWbpId(w.id)}
                                   title="Detail WBP, Daftar Nomor & QR"
                                   aria-label={`Detail ${w.nama}`}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] text-xs font-medium text-[#111111] hover:bg-[#111111] hover:text-white transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-control text-xs font-medium text-ink hover:bg-inverse hover:text-on-inverse transition-colors"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Detail</span>
@@ -1337,7 +1337,7 @@ export function DataWbpPage({
                                   onClick={() => openEditModal(w)}
                                   title="Edit WBP"
                                   aria-label={`Edit ${w.nama}`}
-                                  className="p-2 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#E8E8E4] transition-colors"
+                                  className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-rule-light transition-colors"
                                 >
                                   <Pencil className="w-4 h-4" />
                                 </button>
@@ -1357,10 +1357,10 @@ export function DataWbpPage({
                                       ? `Nonaktifkan ${w.nama}`
                                       : `Aktifkan ${w.nama}`
                                   }
-                                  className={`p-2 rounded-[2px] transition-colors ${
+                                  className={`p-2 rounded-control transition-colors ${
                                     w.status === 'Aktif'
-                                      ? 'text-[#5C5C5C] hover:text-[#C92A2A] hover:bg-[#FDF2F2]'
-                                      : 'text-[#165B38] hover:bg-[#EEF5F1]'
+                                      ? 'text-ink-muted hover:text-danger hover:bg-danger-soft'
+                                      : 'text-success hover:bg-success-soft'
                                   }`}
                                 >
                                   {w.status === 'Aktif' ? (
@@ -1379,17 +1379,17 @@ export function DataWbpPage({
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="md:hidden divide-y divide-[#E8E8E4]">
+                <div className="md:hidden divide-y divide-rule-light">
                   {filteredWbp.map((w) => {
                     const wbpPhones = phonesByWbp[w.id] || [];
                     return (
                       <div key={w.id} className="p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-[#111111]">
+                            <div className="text-sm font-semibold text-ink">
                               {w.nama}
                             </div>
-                            <div className="text-xs text-[#5C5C5C] font-mono tabular-nums">
+                            <div className="text-xs text-ink-muted font-mono tabular-nums">
                               {w.id}
                               {w.noRegistrasi && w.noRegistrasi !== w.id
                                 ? ` · ${w.noRegistrasi}`
@@ -1399,15 +1399,15 @@ export function DataWbpPage({
                           <span
                             className={`text-xs font-semibold shrink-0 ${
                               w.status === 'Aktif'
-                                ? 'text-[#165B38]'
-                                : 'text-[#A61E1E]'
+                                ? 'text-success'
+                                : 'text-danger-text'
                             }`}
                           >
                             {w.status}
                           </span>
                         </div>
 
-                        <div className="text-xs text-[#5C5C5C] tabular-nums">
+                        <div className="text-xs text-ink-muted tabular-nums">
                           Blok {w.blok}
                           {w.kamar && w.kamar !== '-' ? ` · ${w.kamar}` : ''} ·{' '}
                           {wbpPhones.length} nomor terdaftar
@@ -1417,7 +1417,7 @@ export function DataWbpPage({
                           <button
                             type="button"
                             onClick={() => setDetailWbpId(w.id)}
-                            className="min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[2px] bg-[#111111] text-xs font-medium text-white"
+                            className="min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-control bg-inverse text-xs font-medium text-on-inverse"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Detail</span>
@@ -1425,7 +1425,7 @@ export function DataWbpPage({
                           <button
                             type="button"
                             onClick={() => openEditModal(w)}
-                            className="min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[2px] border border-[#D4D4CF] text-xs font-medium text-[#111111]"
+                            className="min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-control border border-rule text-xs font-medium text-ink"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -1436,10 +1436,10 @@ export function DataWbpPage({
                               setStatusModalError(null);
                               setConfirmStatusWbp(w);
                             }}
-                            className={`min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-[2px] text-xs font-medium border ${
+                            className={`min-h-[40px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-control text-xs font-medium border ${
                               w.status === 'Aktif'
-                                ? 'border-[#EAB8B8] text-[#8F1D1D] bg-[#FDF2F2]'
-                                : 'border-[#BBD6C6] text-[#165B38] bg-[#EEF5F1]'
+                                ? 'border-danger-border text-danger-text bg-danger-soft'
+                                : 'border-success-border text-success bg-success-soft'
                             }`}
                           >
                             {w.status === 'Aktif' ? (
@@ -1471,13 +1471,13 @@ export function DataWbpPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-wbp-title"
-          className="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white w-full sm:max-w-xl border border-[#111111] border-t-4 border-t-[#111111] shadow-[0_20px_50px_rgba(17,17,17,0.18)] overflow-hidden max-h-[92vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-center justify-between">
+          <div className="theme-modal w-full sm:max-w-xl theme-panel-cap overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
               <h2
                 id="modal-wbp-title"
-                className="font-editorial text-2xl font-semibold text-[#111111]"
+                className="font-editorial text-2xl font-semibold text-ink"
               >
                 {editingWbp ? 'Edit Data WBP' : 'Tambah Data WBP Baru'}
               </h2>
@@ -1485,7 +1485,7 @@ export function DataWbpPage({
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Tutup form"
-                className="p-2 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE]"
+                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-tint"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1499,27 +1499,27 @@ export function DataWbpPage({
               {wbpFormError && (
                 <div
                   role="alert"
-                  className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+                  className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                   <span>{wbpFormError}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                  <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                     ID WBP (Otomatis Unik)
                   </label>
                   <input
                     type="text"
                     readOnly
                     value={generatedWbpId}
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#E8E8E4] bg-[#F3F2EE] text-sm font-mono font-semibold text-[#111111] tabular-nums"
+                    className="w-full h-11 px-3 rounded-control border border-rule-light bg-tint text-sm font-mono font-semibold text-ink tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                  <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                     Status WBP
                   </label>
                   <select
@@ -1527,7 +1527,7 @@ export function DataWbpPage({
                     onChange={(e) =>
                       setStatus(e.target.value as 'Aktif' | 'Nonaktif')
                     }
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   >
                     <option value="Aktif">Aktif</option>
                     <option value="Nonaktif">Nonaktif</option>
@@ -1536,7 +1536,7 @@ export function DataWbpPage({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                   Nama Lengkap WBP
                 </label>
                 <input
@@ -1550,19 +1550,19 @@ export function DataWbpPage({
                     if (wbpFormError) setWbpFormError(null);
                   }}
                   placeholder="Nama lengkap sesuai register"
-                  className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                  className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                  <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                     Blok Hunian
                   </label>
                   <select
                     value={blok}
                     onChange={(e) => setBlok(e.target.value)}
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   >
                     {Array.from(
                       new Set([
@@ -1580,7 +1580,7 @@ export function DataWbpPage({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                  <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                     Kamar (Opsional)
                   </label>
                   <input
@@ -1589,11 +1589,11 @@ export function DataWbpPage({
                     value={kamar}
                     onChange={(e) => setKamar(e.target.value)}
                     placeholder={`${blok}-01`}
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm text-[#111111] tabular-nums focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink tabular-nums focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#404040] mb-1.5">
+                  <label className="block text-xs font-medium text-ink-secondary mb-1.5">
                     No. Register (Opsional)
                   </label>
                   <input
@@ -1602,20 +1602,20 @@ export function DataWbpPage({
                     value={noRegistrasi}
                     onChange={(e) => setNoRegistrasi(e.target.value)}
                     placeholder="BI.04-2026..."
-                    className="w-full h-11 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-sm font-mono text-[#111111] focus:outline-none focus:border-[#111111] focus:ring-1 focus:ring-[#111111]"
+                    className="w-full h-11 px-3 rounded-control border border-rule bg-surface text-sm font-mono text-ink focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong"
                   />
                 </div>
               </div>
 
               {/* Multi-phone section on Add WBP */}
               {!editingWbp && (
-                <div className="pt-4 border-t border-[#D4D4CF] space-y-3">
+                <div className="pt-4 border-t border-rule space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-semibold text-[#111111]">
+                      <span className="text-xs font-semibold text-ink">
                         Nomor Telepon Tujuan (Dapat Lebih Dari Satu)
                       </span>
-                      <p className="text-[11px] text-[#5C5C5C]">
+                      <p className="text-[11px] text-ink-muted">
                         Dapat ditambahkan sekarang atau pada halaman detail WBP.
                       </p>
                     </div>
@@ -1623,7 +1623,7 @@ export function DataWbpPage({
                       type="button"
                       onClick={handleAddPhoneRow}
                       disabled={initialPhones.length >= 10}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] border border-[#111111] bg-white hover:bg-[#F3F2EE] text-xs font-medium text-[#111111]"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-control border border-rule-strong bg-surface hover:bg-tint text-xs font-medium text-ink"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Tambah Nomor</span>
@@ -1634,18 +1634,18 @@ export function DataWbpPage({
                     {initialPhones.map((row, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 bg-[#FAFAF8] border border-[#D4D4CF] space-y-2"
+                        className="p-3.5 bg-canvas border border-rule space-y-2"
                       >
-                        <div className="flex items-center justify-between text-[11px] font-medium text-[#404040]">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-ink-secondary">
                           <span className="inline-flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-[#111111]" /> Nomor #
+                            <Phone className="w-3 h-3 text-ink" /> Nomor #
                             {idx + 1}
                           </span>
                           {initialPhones.length > 1 && (
                             <button
                               type="button"
                               onClick={() => handleRemovePhoneRow(idx)}
-                              className="text-[#C92A2A] hover:underline"
+                              className="text-accent hover:underline"
                             >
                               Hapus Baris
                             </button>
@@ -1664,7 +1664,7 @@ export function DataWbpPage({
                               )
                             }
                             placeholder="08xx-xxxx-xxxx"
-                            className="h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs font-mono focus:outline-none focus:border-[#111111]"
+                            className="h-10 px-3 rounded-control border border-rule bg-surface text-xs font-mono focus:outline-none focus:border-rule-strong"
                           />
                           <input
                             type="text"
@@ -1678,7 +1678,7 @@ export function DataWbpPage({
                               )
                             }
                             placeholder="Nama pemilik nomor"
-                            className="h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs focus:outline-none focus:border-[#111111]"
+                            className="h-10 px-3 rounded-control border border-rule bg-surface text-xs focus:outline-none focus:border-rule-strong"
                           />
                           <select
                             value={row.hubunganSelect}
@@ -1689,7 +1689,7 @@ export function DataWbpPage({
                                 e.target.value
                               )
                             }
-                            className="h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs focus:outline-none focus:border-[#111111]"
+                            className="h-10 px-3 rounded-control border border-rule bg-surface text-xs focus:outline-none focus:border-rule-strong"
                           >
                             {HUBUNGAN_OPTIONS.map((h) => (
                               <option key={h} value={h}>
@@ -1713,7 +1713,7 @@ export function DataWbpPage({
                               )
                             }
                             placeholder="Masukkan hubungan secara manual..."
-                            className="w-full h-10 px-3 rounded-[2px] border border-[#D4D4CF] bg-white text-xs focus:outline-none focus:border-[#111111]"
+                            className="w-full h-10 px-3 rounded-control border border-rule bg-surface text-xs focus:outline-none focus:border-rule-strong"
                           />
                         )}
                       </div>
@@ -1722,18 +1722,18 @@ export function DataWbpPage({
                 </div>
               )}
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#D4D4CF]">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] px-5 py-2 rounded-[2px] border border-[#D4D4CF] text-sm font-medium text-[#111111] hover:border-[#111111] hover:bg-[#F3F2EE]"
+                  className="min-h-[44px] px-5 py-2 rounded-control border border-rule text-sm font-medium text-ink hover:border-rule-strong hover:bg-tint"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingWbp}
-                  className="min-h-[44px] px-6 py-2 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:bg-[#EBEAE6] disabled:text-[#999994] text-white text-sm font-medium transition-colors"
+                  className="min-h-[44px] px-6 py-2 rounded-control bg-inverse hover:bg-accent disabled:bg-surface-disabled disabled:text-ink-disabled text-on-inverse text-sm font-medium transition-colors"
                 >
                   {savingWbp
                     ? 'Menyimpan...'
@@ -1753,13 +1753,13 @@ export function DataWbpPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-status-title"
-          className="fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 theme-overlay backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white w-full sm:max-w-md border border-[#111111] border-t-4 border-t-[#C92A2A] shadow-[0_20px_50px_rgba(17,17,17,0.18)] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D4D4CF] flex items-center justify-between">
+          <div className="theme-modal w-full sm:max-w-md theme-panel-cap-accent overflow-hidden">
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
               <h2
                 id="modal-status-title"
-                className="font-editorial text-2xl font-semibold text-[#111111]"
+                className="font-editorial text-2xl font-semibold text-ink"
               >
                 {confirmStatusWbp.status === 'Aktif'
                   ? 'Nonaktifkan Data WBP'
@@ -1769,19 +1769,19 @@ export function DataWbpPage({
                 type="button"
                 onClick={() => setConfirmStatusWbp(null)}
                 aria-label="Tutup"
-                className="p-2 rounded-[2px] text-[#5C5C5C] hover:text-[#111111] hover:bg-[#F3F2EE]"
+                className="p-2 rounded-control text-ink-muted hover:text-ink hover:bg-tint"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-3 text-sm text-[#404040]">
+            <div className="p-6 space-y-3 text-sm text-ink-secondary">
               {statusModalError && (
                 <div
                   role="alert"
-                  className="p-3 bg-[#FDF2F2] border border-[#EAB8B8] text-xs text-[#8F1D1D] flex items-start gap-2"
+                  className="p-3 bg-danger-soft border border-danger-border text-xs text-danger-text flex items-start gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#C92A2A]" />
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-accent" />
                   <span>{statusModalError}</span>
                 </div>
               )}
@@ -1790,7 +1790,7 @@ export function DataWbpPage({
                 {confirmStatusWbp.status === 'Aktif' ? (
                   <>
                     Anda akan menonaktifkan{' '}
-                    <strong className="text-[#111111]">
+                    <strong className="text-ink">
                       {confirmStatusWbp.nama}
                     </strong>{' '}
                     (<span className="font-mono text-xs">{confirmStatusWbp.id}</span>
@@ -1799,7 +1799,7 @@ export function DataWbpPage({
                 ) : (
                   <>
                     Aktifkan kembali layanan wartelsus untuk{' '}
-                    <strong className="text-[#111111]">
+                    <strong className="text-ink">
                       {confirmStatusWbp.nama}
                     </strong>{' '}
                     (<span className="font-mono text-xs">{confirmStatusWbp.id}</span>
@@ -1809,7 +1809,7 @@ export function DataWbpPage({
               </p>
 
               {confirmStatusWbp.status === 'Aktif' && (
-                <div className="p-3.5 bg-[#FAFAF8] border border-[#D4D4CF] text-xs text-[#5C5C5C] leading-relaxed">
+                <div className="p-3.5 bg-canvas border border-rule text-xs text-ink-muted leading-relaxed">
                   Seluruh <strong>transaksi historis</strong> dan daftar nomor
                   telepon milik WBP ini <strong>tidak akan dihapus</strong> dan
                   tetap tercatat dalam riwayat maupun laporan.
@@ -1817,7 +1817,7 @@ export function DataWbpPage({
               )}
 
               {actionPinEnabled && (
-                <div className="p-3 bg-[#EEF5F1] border border-[#BBD6C6] text-xs text-[#165B38] flex items-center gap-2">
+                <div className="p-3 bg-success-soft border border-success-border text-xs text-success flex items-center gap-2">
                   <Lock className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     PIN Aksi akan diminta setelah Anda menekan tombol konfirmasi.
@@ -1826,14 +1826,14 @@ export function DataWbpPage({
               )}
             </div>
 
-            <div className="px-6 py-4 bg-[#FAFAF8] border-t border-[#D4D4CF] flex items-center justify-end gap-3">
+            <div className="px-6 py-4 bg-canvas border-t border-rule flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setStatusModalError(null);
                   setConfirmStatusWbp(null);
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] text-xs sm:text-sm font-medium text-[#111111]"
+                className="min-h-[42px] px-4 py-2 rounded-control border border-rule bg-surface hover:border-rule-strong text-xs sm:text-sm font-medium text-ink"
               >
                 Batal
               </button>
@@ -1841,10 +1841,10 @@ export function DataWbpPage({
                 type="button"
                 disabled={togglingStatus}
                 onClick={() => void handleConfirmToggleStatus()}
-                className={`min-h-[42px] px-5 py-2 rounded-[2px] text-xs sm:text-sm font-medium transition-colors ${
+                className={`min-h-[42px] px-5 py-2 rounded-control text-xs sm:text-sm font-medium transition-colors ${
                   confirmStatusWbp.status === 'Aktif'
-                    ? 'bg-[#C92A2A] hover:bg-[#A51E1E] text-white disabled:opacity-60'
-                    : 'bg-[#111111] hover:bg-[#165B38] text-white disabled:opacity-60'
+                    ? 'bg-danger hover:bg-danger-hover text-on-inverse disabled:opacity-60'
+                    : 'bg-inverse hover:bg-success text-on-inverse disabled:opacity-60'
                 }`}
               >
                 {togglingStatus

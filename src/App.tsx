@@ -59,6 +59,11 @@ import {
   exportMasterDataCsv,
   exportMasterDataJson,
 } from './utils/backupExport';
+import {
+  applyThemeToDocument,
+  getInitialTheme,
+  ThemeId,
+} from './config/themes';
 
 const DEFAULT_PENGATURAN: PengaturanRecord = {
   namaInstansi: 'Lembaga Pemasyarakatan',
@@ -160,6 +165,7 @@ function WartelsusAppContent() {
     null
   );
   const [pageScale, setPageScale] = useState<number>(getInitialPageScale);
+  const [theme, setTheme] = useState<ThemeId>(getInitialTheme);
   const [activePetugas, setActivePetugas] = useState<string>(
     getInitialActivePetugas
   );
@@ -209,6 +215,15 @@ function WartelsusAppContent() {
       // Ignore storage write failures
     }
   }, [pageScale]);
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  const handleChangeTheme = useCallback((nextTheme: ThemeId) => {
+    setTheme(nextTheme);
+    applyThemeToDocument(nextTheme);
+  }, []);
 
   const handleChangeActivePetugas = useCallback((name: string) => {
     const clean = name.trim();
@@ -888,6 +903,8 @@ function WartelsusAppContent() {
           onBackupJson={handleBackupMasterJson}
           pageScale={pageScale}
           onChangePageScale={handleChangePageScale}
+          theme={theme}
+          onChangeTheme={handleChangeTheme}
           onSavePengaturan={handleSavePengaturan}
           onSeedInitialData={handleSeedInitialData}
         />

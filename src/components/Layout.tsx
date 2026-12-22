@@ -107,22 +107,22 @@ export function Layout({
   const currentTitle = PAGE_TITLES[activePage];
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 bg-white border-r border-[#D4D4CF] z-30">
-        {/* Swiss Editorial Brand Header */}
-        <div className="h-20 px-6 flex items-center gap-3.5 border-b border-[#111111] shrink-0">
-          <div className="w-8 h-8 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0 relative">
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 theme-sidebar z-30">
+        {/* Brand Header */}
+        <div className="h-20 px-6 flex items-center gap-3.5 theme-heading-rule border-b shrink-0">
+          <div className="w-8 h-8 theme-brand-mark flex items-center justify-center shrink-0 relative">
             <span className="font-editorial text-lg font-semibold leading-none">
               W
             </span>
-            <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-[#C92A2A]" />
+            <span className="theme-brand-dot absolute -bottom-0.5 -right-0.5 w-2 h-2" />
           </div>
           <div className="min-w-0">
-            <div className="font-editorial text-lg font-semibold leading-tight tracking-tight text-[#111111] whitespace-nowrap truncate">
+            <div className="font-editorial text-lg font-semibold leading-tight tracking-tight text-ink whitespace-nowrap truncate">
               Wartelsus Digital
             </div>
-            <div className="text-[11px] text-[#5C5C5C] whitespace-nowrap truncate">
+            <div className="text-[11px] text-ink-muted whitespace-nowrap truncate">
               {namaInstansi}
             </div>
           </div>
@@ -136,16 +136,18 @@ export function Layout({
           <button
             type="button"
             onClick={() => onNavigate('menu')}
-            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-control text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule-strong ${
               activePage === 'menu'
-                ? 'bg-[#111111] text-white font-semibold'
-                : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
+                ? 'theme-nav-active font-semibold'
+                : 'text-ink-secondary hover:bg-tint hover:text-ink font-medium'
             }`}
           >
             <span className="flex items-center gap-3 min-w-0">
               <Home
                 className={`w-4 h-4 shrink-0 ${
-                  activePage === 'menu' ? 'text-[#C92A2A]' : 'text-[#5C5C5C]'
+                  activePage === 'menu'
+                    ? 'theme-nav-active-icon'
+                    : 'text-ink-muted'
                 }`}
               />
               <span className="text-sm whitespace-nowrap truncate">
@@ -154,14 +156,16 @@ export function Layout({
             </span>
             <span
               className={`font-mono text-[11px] tabular-nums shrink-0 ${
-                activePage === 'menu' ? 'text-[#D4D4CF]' : 'text-[#737373]'
+                activePage === 'menu'
+                  ? 'theme-nav-active-index'
+                  : 'text-ink-subtle'
               }`}
             >
               00
             </span>
           </button>
 
-          <div className="my-3 border-t border-[#E8E8E4]" />
+          <div className="my-3 border-t border-rule-light" />
 
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -171,16 +175,16 @@ export function Layout({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-control text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule-strong ${
                   isActive
-                    ? 'bg-[#111111] text-white font-semibold'
-                    : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
+                    ? 'theme-nav-active font-semibold'
+                    : 'text-ink-secondary hover:bg-tint hover:text-ink font-medium'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isActive ? 'text-[#C92A2A]' : 'text-[#5C5C5C]'
+                      isActive ? 'theme-nav-active-icon' : 'text-ink-muted'
                     }`}
                   />
                   <span className="text-sm whitespace-nowrap truncate">
@@ -189,7 +193,7 @@ export function Layout({
                 </span>
                 <span
                   className={`font-mono text-[11px] tabular-nums shrink-0 ${
-                    isActive ? 'text-[#D4D4CF]' : 'text-[#737373]'
+                    isActive ? 'theme-nav-active-index' : 'text-ink-subtle'
                   }`}
                 >
                   {item.index}
@@ -200,23 +204,23 @@ export function Layout({
         </nav>
 
         {/* Pengaturan & PWA Footer */}
-        <div className="px-4 py-4 border-t border-[#D4D4CF] space-y-2">
+        <div className="px-4 py-4 border-t border-rule space-y-2">
           <PWAInstallButton variant="sidebar" />
           <button
             type="button"
             onClick={() => onNavigate('pengaturan')}
-            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[2px] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-control text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule-strong ${
               activePage === 'pengaturan'
-                ? 'bg-[#111111] text-white font-semibold'
-                : 'text-[#404040] hover:bg-[#F3F2EE] hover:text-[#111111] font-medium'
+                ? 'theme-nav-active font-semibold'
+                : 'text-ink-secondary hover:bg-tint hover:text-ink font-medium'
             }`}
           >
             <span className="flex items-center gap-3 min-w-0">
               <Settings
                 className={`w-4 h-4 shrink-0 ${
                   activePage === 'pengaturan'
-                    ? 'text-[#C92A2A]'
-                    : 'text-[#5C5C5C]'
+                    ? 'theme-nav-active-icon'
+                    : 'text-ink-muted'
                 }`}
               />
               <span className="text-sm whitespace-nowrap truncate">
@@ -229,7 +233,7 @@ export function Layout({
 
       {/* Main Content Wrapper */}
       <div className="flex-1 lg:pl-68 print:pl-0 flex flex-col min-w-0">
-        {/* Top Bar — Swiss Editorial Masthead Rule */}
+        {/* Top Bar */}
         <header className="no-print sticky top-0 z-20 h-16 swiss-header px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {activePage !== 'menu' ? (
@@ -237,23 +241,23 @@ export function Layout({
                 type="button"
                 onClick={() => onNavigate('menu')}
                 aria-label="Kembali ke menu utama"
-                className="lg:hidden min-h-[40px] min-w-[40px] rounded-[2px] border border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111] flex items-center justify-center shrink-0 transition-colors"
+                className="lg:hidden min-h-[40px] min-w-[40px] rounded-control border border-rule bg-surface hover:border-rule-strong hover:bg-tint text-ink flex items-center justify-center shrink-0 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             ) : (
-              <div className="lg:hidden w-8 h-8 rounded-[2px] bg-[#111111] text-white flex items-center justify-center shrink-0 relative">
+              <div className="lg:hidden w-8 h-8 theme-brand-mark flex items-center justify-center shrink-0 relative">
                 <span className="font-editorial text-lg font-semibold leading-none">
                   W
                 </span>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-[#C92A2A]" />
+                <span className="theme-brand-dot absolute -bottom-0.5 -right-0.5 w-2 h-2" />
               </div>
             )}
             <div className="min-w-0">
-              <h1 className="font-editorial text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-[#111111] truncate">
+              <h1 className="font-editorial text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-ink truncate">
                 {currentTitle}
               </h1>
-              <p className="hidden sm:block text-[11px] text-[#5C5C5C] truncate">
+              <p className="hidden sm:block text-[11px] text-ink-muted truncate">
                 Wartelsus Digital · {namaInstansi}
               </p>
             </div>
@@ -265,10 +269,10 @@ export function Layout({
             aria-label="Pengaturan"
             title="Pengaturan"
             aria-current={activePage === 'pengaturan' ? 'page' : undefined}
-            className={`w-10 h-10 rounded-[2px] border flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+            className={`w-10 h-10 rounded-control border flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rule-strong ${
               activePage === 'pengaturan'
-                ? 'bg-[#111111] border-[#111111] text-white'
-                : 'border-[#D4D4CF] bg-white hover:border-[#111111] hover:bg-[#F3F2EE] text-[#111111]'
+                ? 'bg-inverse border-inverse text-on-inverse'
+                : 'border-rule bg-surface hover:border-rule-strong hover:bg-tint text-ink'
             }`}
           >
             <Settings className="w-[18px] h-[18px]" />
@@ -281,10 +285,10 @@ export function Layout({
           {(!isOnline || offlineCount > 0) && (
             <div
               role="status"
-              className={`no-print px-4 py-3 rounded-[2px] border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3 ${
+              className={`no-print px-4 py-3 rounded-control border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3 ${
                 !isOnline
-                  ? 'bg-[#FAF5EB] border-[#E5D0A8] text-[#8A5308]'
-                  : 'bg-[#F3F2EE] border-[#111111] text-[#111111]'
+                  ? 'bg-warning-soft border-warning-border text-warning-text'
+                  : 'bg-tint border-rule-strong text-ink'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -302,7 +306,7 @@ export function Layout({
                   type="button"
                   disabled={syncingOffline}
                   onClick={onSyncOffline}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-[#111111] hover:bg-[#C92A2A] disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-inverse hover:bg-accent disabled:opacity-50 text-on-inverse text-xs font-medium transition-colors"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${
@@ -321,17 +325,17 @@ export function Layout({
           {toastMessage && (
             <div
               role="status"
-              className="no-print px-4 py-3 rounded-[2px] bg-[#EEF5F1] border border-[#BBD6C6] text-[#165B38] text-xs sm:text-sm flex items-center justify-between gap-3"
+              className="no-print px-4 py-3 rounded-control bg-success-soft border border-success-border text-success text-xs sm:text-sm flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="w-4 h-4 text-[#165B38] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                 <span className="font-medium">{toastMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissToast}
                 aria-label="Tutup notifikasi"
-                className="p-1.5 rounded-[2px] text-[#165B38] hover:bg-[#165B38]/10 shrink-0 transition-colors"
+                className="p-1.5 rounded-control text-success hover:bg-tint shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -341,17 +345,17 @@ export function Layout({
           {errorMessage && (
             <div
               role="alert"
-              className="no-print px-4 py-3 rounded-[2px] bg-[#FDF2F2] border border-[#EAB8B8] text-[#8F1D1D] text-xs sm:text-sm flex items-center justify-between gap-3"
+              className="no-print px-4 py-3 rounded-control bg-danger-soft border border-danger-border text-danger-text text-xs sm:text-sm flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-[#C92A2A] shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-danger shrink-0" />
                 <span>{errorMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissError}
                 aria-label="Tutup pesan kesalahan"
-                className="p-1.5 rounded-[2px] text-[#8F1D1D] hover:bg-[#C92A2A]/10 shrink-0 transition-colors"
+                className="p-1.5 rounded-control text-danger-text hover:bg-tint shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
