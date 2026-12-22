@@ -599,17 +599,17 @@ export function ScanQrPage({
   };
 
   const displayedManualList = useMemo(() => {
-    if (manualResults !== null) return manualResults.slice(0, 8);
+    if (manualResults !== null) return manualResults;
     const q = manualQuery.trim().toLowerCase();
-    if (!q) return wbpList.slice(0, 6);
-    return wbpList
-      .filter(
-        (w) =>
-          w.id.toLowerCase().includes(q) ||
-          w.noRegistrasi.toLowerCase().includes(q) ||
-          w.nama.toLowerCase().includes(q)
-      )
-      .slice(0, 8);
+    if (!q) return wbpList;
+    return wbpList.filter(
+      (w) =>
+        w.id.toLowerCase().includes(q) ||
+        w.noRegistrasi.toLowerCase().includes(q) ||
+        w.nama.toLowerCase().includes(q) ||
+        w.blok.toLowerCase().includes(q) ||
+        w.kamar.toLowerCase().includes(q)
+    );
   }, [manualResults, manualQuery, wbpList]);
 
   const activePhones = useMemo(
@@ -1146,7 +1146,7 @@ export function ScanQrPage({
                 <span className="font-medium text-ink-secondary">
                   {manualResults !== null
                     ? `Hasil Pencarian Firestore (${manualResults.length})`
-                    : 'Daftar Cepat WBP'}
+                    : `Daftar Cepat WBP (${displayedManualList.length})`}
                 </span>
                 <span className="text-ink-subtle">Ketuk untuk muat data</span>
               </div>
@@ -1156,7 +1156,7 @@ export function ScanQrPage({
                   Tidak ada WBP yang cocok.
                 </div>
               ) : (
-                <div className="divide-y divide-rule-light border border-rule max-h-[280px] overflow-y-auto">
+                <div className="divide-y divide-rule-light border border-rule max-h-[340px] overflow-y-auto">
                   {displayedManualList.map((wbp) => {
                     const isSelected = selectedWbp?.id === wbp.id;
                     return (

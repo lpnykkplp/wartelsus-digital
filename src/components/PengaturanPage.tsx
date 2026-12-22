@@ -18,6 +18,7 @@ import {
   Smartphone,
   FileText,
   Download,
+  ExternalLink,
 } from 'lucide-react';
 import { PengaturanRecord } from '../types';
 import { ThemeId } from '../config/themes';
@@ -37,18 +38,24 @@ interface PengaturanPageProps {
   hasAnyData: boolean;
   wbpCount: number;
   phoneCount: number;
+  transaksiCount?: number;
+  actionPinEnabled?: boolean;
   onBackupCsv: () => void;
   onBackupJson: () => void;
   pageScale: number;
   onChangePageScale: (scale: number) => void;
   theme: ThemeId;
   onChangeTheme: (theme: ThemeId) => void;
+  hasLegacyBloks?: boolean;
+  legacyBlokWbpCount?: number;
+  onMigrateLegacyBloks?: () => Promise<void>;
   onSavePengaturan: (
     payload: Omit<PengaturanRecord, 'updatedByUid'>,
     actionLabel?: string,
     skipPinCheck?: boolean
   ) => Promise<boolean>;
   onSeedInitialData: () => Promise<void>;
+  onResetAndSeedDummy?: () => Promise<void>;
 }
 
 const SCALE_PRESETS = [
@@ -67,14 +74,20 @@ export function PengaturanPage({
   hasAnyData,
   wbpCount,
   phoneCount,
+  transaksiCount = 0,
+  actionPinEnabled = false,
   onBackupCsv,
   onBackupJson,
   pageScale,
   onChangePageScale,
   theme,
   onChangeTheme,
+  hasLegacyBloks = false,
+  legacyBlokWbpCount = 0,
+  onMigrateLegacyBloks,
   onSavePengaturan,
   onSeedInitialData,
+  onResetAndSeedDummy,
 }: PengaturanPageProps) {
   const [namaInstansi, setNamaInstansi] = useState(pengaturan.namaInstansi);
   const [kodeLapas, setKodeLapas] = useState(pengaturan.kodeLapas);
@@ -111,6 +124,9 @@ export function PengaturanPage({
   const [nipPejabat, setNipPejabat] = useState(pengaturan.nipPejabat || '');
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [resettingDummy, setResettingDummy] = useState(false);
+  const [migratingBloks, setMigratingBloks] = useState(false);
 
   // Action PIN management state
   const [pinMode, setPinMode] = useState<'idle' | 'setup' | 'change'>('idle');
@@ -324,6 +340,19 @@ export function PengaturanPage({
     }
   };
 
+  const handleConfirmResetDummy = async () => {
+    if (!onResetAndSeedDummy) return;
+    setResettingDummy(true);
+    try {
+      await onResetAndSeedDummy();
+      setConfirmResetOpen(false);
+    } catch {
+      // Ditangani oleh banner error global di App
+    } finally {
+      setResettingDummy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <ThemePicker activeTheme={theme} onChangeTheme={onChangeTheme} />
@@ -464,7 +493,7 @@ export function PengaturanPage({
                       handleAddBlok();
                     }
                   }}
-                  placeholder="Contoh: F, Wanita, Tipikor, Isolasi..."
+                  placeholder="Contoh: Flamboyan, Wanita, Tipikor, Isolasi..."
                   maxLength={24}
                   className="flex-1 h-11 px-3 rounded-control border border-rule bg-surface text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-rule-strong focus:ring-1 focus:ring-rule-strong transition-colors"
                 />
@@ -480,6 +509,39 @@ export function PengaturanPage({
                   <span>Tambah</span>
                 </button>
               </div>
+
+              {hasLegacyBloks && onMigrateLegacyBloks && (
+                <div className="p-3.5 rounded-control bg-warning-soft border border-warning-border text-xs text-warning-text flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span>
+                    Terdeteksi nama blok lama (A–E)
+                    {legacyBlokWbpCount > 0
+                      ? ` pada ${legacyBlokWbpCount} data WBP`
+                      : ''}
+                    . Perbarui sekali klik menjadi{' '}
+                    <strong>
+                      Anggrek, Bougenville, Cempaka, Dahlia, Edelweiss
+                    </strong>
+                    .
+                  </span>
+                  <button
+                    type="button"
+                    disabled={migratingBloks}
+                    onClick={async () => {
+                      setMigratingBloks(true);
+                      try {
+                        await onMigrateLegacyBloks();
+                      } finally {
+                        setMigratingBloks(false);
+                      }
+                    }}
+                    className="min-h-[36px] px-3.5 py-1.5 rounded-control bg-inverse hover:bg-accent disabled:opacity-50 text-on-inverse text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    {migratingBloks
+                      ? 'Memperbarui...'
+                      : 'Perbarui ke Anggrek–Edelweiss'}
+                  </button>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 {daftarBlok.map((b, idx) => (
@@ -1141,36 +1203,137 @@ export function PengaturanPage({
           </dl>
         </div>
 
-        {!hasAnyData && (
-          <div className="swiss-panel theme-panel-cap-thin-accent p-6 space-y-3">
-            <div className="flex items-start gap-3">
-              <Database className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-              <div>
-                <h3 className="text-sm font-semibold text-ink">
-                  Inisialisasi Data Awal Firestore
-                </h3>
-                <p className="mt-1 text-xs text-ink-muted leading-relaxed">
-                  Database masih kosong. Anda dapat mengisi data contoh awal (8
-                  WBP, 11 nomor telepon aktif/nonaktif, catatan awal, dan
-                  konfigurasi) ke Cloud Firestore.
-                </p>
-              </div>
+        <div className="swiss-panel theme-panel-cap-thin-accent p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-control bg-accent-soft text-accent flex items-center justify-center shrink-0">
+              <Database className="w-4 h-4" />
             </div>
+            <div>
+              <h3 className="font-editorial text-lg font-semibold text-ink leading-tight">
+                Reset Transaksi &amp; Muat 25 Data Dummy WBP
+              </h3>
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
+                Menghapus seluruh riwayat transaksi panggilan &amp; antrean
+                offline, lalu mengisi ulang{' '}
+                <strong className="text-ink">20 WBP Aktif</strong> dan{' '}
+                <strong className="text-ink">5 WBP Nonaktif</strong> secara
+                merata (4 Aktif &amp; 1 Nonaktif per blok{' '}
+                <span className="font-mono text-ink">
+                  Anggrek–Edelweiss
+                </span>
+                ) dengan 0 transaksi awal.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
+            <div className="p-2.5 rounded-control border border-rule bg-tint">
+              <div className="font-mono font-bold text-ink text-sm">
+                {transaksiCount}
+              </div>
+              <div className="text-[11px] text-ink-muted">Transaksi Kini</div>
+            </div>
+            <div className="p-2.5 rounded-control border border-rule bg-tint">
+              <div className="font-mono font-bold text-success text-sm">20</div>
+              <div className="text-[11px] text-ink-muted">Dummy Aktif</div>
+            </div>
+            <div className="p-2.5 rounded-control border border-rule bg-tint">
+              <div className="font-mono font-bold text-ink-secondary text-sm">
+                5
+              </div>
+              <div className="text-[11px] text-ink-muted">Dummy Nonaktif</div>
+            </div>
+          </div>
+
+          {!hasAnyData && (
             <button
               type="button"
               onClick={handleSeed}
-              disabled={seeding}
+              disabled={seeding || resettingDummy}
               className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-control bg-inverse hover:bg-accent disabled:opacity-60 text-on-inverse text-xs sm:text-sm font-medium transition-colors"
             >
               <Database className="w-4 h-4" />
               <span>
                 {seeding
-                  ? 'Mengisi Data Awal ke Firestore...'
-                  : 'Isi Data Awal ke Firestore'}
+                  ? 'Mengisi 25 Data Dummy ke Firestore...'
+                  : 'Isi 25 Data Dummy (20 Aktif, 5 Nonaktif)'}
               </span>
             </button>
-          </div>
-        )}
+          )}
+
+          {onResetAndSeedDummy && !confirmResetOpen && (
+            <button
+              type="button"
+              onClick={() => setConfirmResetOpen(true)}
+              disabled={seeding || resettingDummy}
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control border border-danger-border bg-danger-soft hover:bg-danger hover:text-on-accent disabled:opacity-60 text-danger-text text-xs sm:text-sm font-semibold transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Hapus Transaksi &amp; Muat 25 Dummy</span>
+            </button>
+          )}
+
+          {onResetAndSeedDummy && confirmResetOpen && (
+            <div className="p-3.5 rounded-control border border-danger-border bg-danger-soft space-y-3">
+              <div className="flex items-start gap-2 text-xs text-ink">
+                <AlertTriangle className="w-4 h-4 text-danger-text shrink-0 mt-0.5" />
+                <p className="leading-relaxed">
+                  Konfirmasi: <strong>{transaksiCount} transaksi</strong> di
+                  Firestore akan dihapus permanen dan daftar blok akan diatur ke{' '}
+                  <span className="font-mono">Anggrek–Edelweiss</span> bersama
+                  25 data dummy (WBP-001 s/d WBP-025).
+                  {actionPinEnabled
+                    ? ' Anda akan diminta memasukkan PIN Aksi.'
+                    : ''}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleConfirmResetDummy}
+                  disabled={resettingDummy}
+                  className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-control bg-danger hover:bg-danger-hover disabled:opacity-60 text-on-accent text-xs font-semibold transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>
+                    {resettingDummy
+                      ? 'Menghapus & Memuat Ulang...'
+                      : 'Ya, Hapus & Muat Ulang'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetOpen(false)}
+                  disabled={resettingDummy}
+                  className="min-h-[40px] px-4 py-2 rounded-control border border-rule-strong bg-surface hover:bg-tint text-ink text-xs font-medium transition-colors"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          )}
+
+          <p className="text-[11px] text-ink-muted leading-relaxed pt-2 border-t border-rule-light">
+            Catatan keamanan: Aturan database mengunci penghapusan koleksi{' '}
+            <span className="font-mono text-ink">wbp</span>,{' '}
+            <span className="font-mono text-ink">nomor_telepon</span>, dan{' '}
+            <span className="font-mono text-ink">audit_logs</span> agar riwayat
+            tetap aman. Data lama di luar{' '}
+            <span className="font-mono text-ink">WBP-001</span>–
+            <span className="font-mono text-ink">WBP-025</span> dapat dihapus
+            langsung melalui{' '}
+            <a
+              href="https://console.firebase.google.com/project/gen-lang-client-0157100841/firestore/databases/ai-studio-wartelsusdigital-6fd5dd84-3cbf-4999-a8c6-10329a191160/data"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-accent underline underline-offset-2 hover:opacity-80"
+            >
+              <span>Firebase Console</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            .
+          </p>
+        </div>
       </section>
       </div>
     </div>

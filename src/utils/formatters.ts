@@ -1,6 +1,25 @@
 import { BlokType } from '../types';
 
-export const BLOK_LIST: BlokType[] = ['A', 'B', 'C', 'D', 'E'];
+export const BLOK_LIST: BlokType[] = [
+  'Anggrek',
+  'Bougenville',
+  'Cempaka',
+  'Dahlia',
+  'Edelweiss',
+];
+
+export const LEGACY_BLOK_RENAME_MAP: Record<string, string> = {
+  A: 'Anggrek',
+  B: 'Bougenville',
+  C: 'Cempaka',
+  D: 'Dahlia',
+  E: 'Edelweiss',
+};
+
+export function mapLegacyBlokName(blok: string): string {
+  const trimmed = blok.trim();
+  return LEGACY_BLOK_RENAME_MAP[trimmed] ?? trimmed;
+}
 
 export function getLocalTodayISO(): string {
   const now = new Date();

@@ -1,4 +1,10 @@
-export type ThemeId = 'swiss' | 'minimalism' | 'neobrutalism' | 'cyberpunk';
+export type ThemeId =
+  | 'swiss'
+  | 'minimalism'
+  | 'neobrutalism'
+  | 'cyberpunk'
+  | 'bento'
+  | 'retrowin';
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -83,6 +89,38 @@ export const THEME_OPTIONS: ThemeDefinition[] = [
       accent: '#FF4D94',
       radius: '3px',
       fontSampleClass: 'font-mono font-bold',
+    },
+  },
+  {
+    id: 'bento',
+    name: 'Bento Grid',
+    tagline: 'Kompartemen modular membulat di atas nampan abu sejuk, aksen indigo.',
+    available: true,
+    metaColor: '#ECEEF2',
+    preview: {
+      canvas: '#ECEEF2',
+      surface: '#FFFFFF',
+      border: '#DFE3EA',
+      ink: '#111827',
+      accent: '#4F46E5',
+      radius: '12px',
+      fontSampleClass: 'font-sans font-bold',
+    },
+  },
+  {
+    id: 'retrowin',
+    name: 'Retro Windows',
+    tagline: 'Klasik era 95/98 dengan panel bevel 3D, bilah biru tua & aksen teal.',
+    available: true,
+    metaColor: '#000080',
+    preview: {
+      canvas: '#008080',
+      surface: '#C0C0C0',
+      border: '#404040',
+      ink: '#000000',
+      accent: '#000080',
+      radius: '0px',
+      fontSampleClass: 'font-sans font-bold',
     },
   },
 ];

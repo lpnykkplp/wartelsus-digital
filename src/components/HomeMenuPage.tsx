@@ -88,7 +88,7 @@ export function HomeMenuPage({ namaInstansi, onNavigate }: HomeMenuPageProps) {
 
       {/* 6-Cell Theme-Adaptive Grid (Swiss Hairline Matrix / Minimalism Airy Cards) */}
       <section aria-label="Menu utama aplikasi">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 theme-matrix">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 theme-matrix home-menu-matrix">
           {MENU_CARDS.map((card) => {
             const Icon = card.icon;
             const isPrimaryScan = card.id === 'scan';

@@ -35,6 +35,8 @@ import {
   deleteTransaksiDoc,
   InitialPhoneInput,
   markWbpQrPrintedBatchDocs,
+  migrateLegacyBlokWbpDocs,
+  resetAllTransaksiAndSeedDummy,
   resetWbpQrPrintedBatchDocs,
   savePengaturanDoc,
   seedInitialFirestoreData,
@@ -42,6 +44,10 @@ import {
   updateNomorTeleponDoc,
   updateWbpDoc,
 } from './services/firestoreService';
+import {
+  LEGACY_BLOK_RENAME_MAP,
+  mapLegacyBlokName,
+} from './utils/formatters';
 import {
   NavPage,
   NomorTeleponRecord,
@@ -324,7 +330,7 @@ function WartelsusAppContent() {
             id: d.id,
             noRegistrasi: String(data.noRegistrasi || ''),
             nama: String(data.nama || ''),
-            blok: String(data.blok || 'A'),
+            blok: String(data.blok || 'Anggrek'),
             kamar: String(data.kamar || ''),
             teleponTujuan: String(data.teleponTujuan || ''),
             namaPenerima: String(data.namaPenerima || ''),
@@ -402,7 +408,7 @@ function WartelsusAppContent() {
             wbpId: String(data.wbpId || ''),
             noRegistrasi: String(data.noRegistrasi || ''),
             namaWbp: String(data.namaWbp || ''),
-            blok: String(data.blok || 'A'),
+            blok: String(data.blok || 'Anggrek'),
             kamar: String(data.kamar || ''),
             nomorTeleponId: String(data.nomorTeleponId || ''),
             nomorTujuan: String(data.nomorTujuan || ''),
@@ -738,10 +744,119 @@ function WartelsusAppContent() {
   };
 
   const handleSeedInitialData = async () => {
-    await runWithFeedback(
+    const res = await runWithFeedback(
       () => seedInitialFirestoreData(),
-      'Data awal WBP, nomor telepon, transaksi, dan pengaturan berhasil diisi ke Firestore.'
+      'Data dummy 25 WBP (20 Aktif, 5 Nonaktif) dan nomor tujuan berhasil diisi.'
     );
+    if (res.extraOldWbp > 0) {
+      showToast(
+        `25 WBP dummy (${res.seededAktif} Aktif, ${res.seededNonaktif} Nonaktif) dimuat. Terdapat ${res.extraOldWbp} data WBP lama yang perlu dihapus manual di Firebase Console jika tidak digunakan.`
+      );
+    }
+  };
+
+  const handleResetAndSeedDummy = async () => {
+    if (isActionPinEnabled) {
+      const allowed = await requestPinVerification(
+        'Hapus semua transaksi & muat 25 WBP dummy',
+        'Seluruh transaksi Wartelsus dan antrean offline akan dihapus, lalu 20 WBP Aktif dan 5 WBP Nonaktif (Anggrek–Edelweiss) akan dimuat.'
+      );
+      if (!allowed) return;
+    }
+
+    const res = await runWithFeedback(async () => {
+      const summary = await resetAllTransaksiAndSeedDummy();
+
+      const pendingIds = new Set(readOfflineQueue().map((item) => item.id));
+      if (pendingIds.size > 0) {
+        removeOfflineQueueIds(pendingIds);
+      }
+      setOfflineCount(0);
+
+      await createAuditLogDoc({
+        action: 'UBAH_PENGATURAN',
+        targetType: 'pengaturan',
+        targetId: 'reset-dummy-wbp',
+        targetLabel: 'Reset transaksi & muat ulang 25 WBP dummy',
+        reason: 'Pembersihan data transaksi dan pengisian ulang dataset dummy blok Anggrek–Edelweiss',
+        petugas: activePetugas,
+        metadata: `${summary.deletedTransaksi} transaksi dihapus · ${summary.seededAktif} WBP Aktif & ${summary.seededNonaktif} Nonaktif · ${summary.seededPhones} nomor tujuan`,
+      });
+
+      return summary;
+    }, 'Transaksi dihapus dan 25 WBP dummy (20 Aktif, 5 Nonaktif) berhasil dimuat.');
+
+    if (res.extraOldWbp > 0) {
+      showToast(
+        `Reset selesai: ${res.deletedTransaksi} transaksi dihapus, ${res.seededAktif} WBP Aktif & ${res.seededNonaktif} Nonaktif dimuat. Ada ${res.extraOldWbp} WBP lama yang terkunci aturan — hapus manual lewat Firebase Console bila perlu.`
+      );
+    } else {
+      showToast(
+        `Reset selesai: ${res.deletedTransaksi} transaksi dihapus, ${res.seededAktif} WBP Aktif & ${res.seededNonaktif} Nonaktif (${res.seededPhones} nomor) siap digunakan.`
+      );
+    }
+  };
+
+  const hasLegacyBloksInSettings = useMemo(
+    () =>
+      blokList.some((b) =>
+        Object.prototype.hasOwnProperty.call(LEGACY_BLOK_RENAME_MAP, b.trim())
+      ),
+    [blokList]
+  );
+
+  const legacyBlokWbpCount = useMemo(
+    () =>
+      wbpList.filter((w) =>
+        Object.prototype.hasOwnProperty.call(
+          LEGACY_BLOK_RENAME_MAP,
+          w.blok.trim()
+        )
+      ).length,
+    [wbpList]
+  );
+
+  const displayTransaksiList = useMemo(() => {
+    if (hasLegacyBloksInSettings) return transaksiList;
+    return transaksiList.map((t) => {
+      const mapped = mapLegacyBlokName(t.blok);
+      return mapped === t.blok ? t : { ...t, blok: mapped };
+    });
+  }, [transaksiList, hasLegacyBloksInSettings]);
+
+  const handleMigrateLegacyBloks = async () => {
+    const allowed = await requestPinVerification(
+      'Ganti nama blok A–E menjadi Anggrek–Edelweiss',
+      'Memperbarui daftar blok di Pengaturan dan seluruh data WBP yang masih memakai nama blok A–E.'
+    );
+    if (!allowed) return;
+
+    const renamedBlokList = Array.from(
+      new Set(blokList.map((b) => mapLegacyBlokName(b)))
+    );
+    const updatedWbpCount = await runWithFeedback(async () => {
+      const count = await migrateLegacyBlokWbpDocs(wbpList);
+      await savePengaturanDoc({
+        ...pengaturan,
+        daftarBlok: renamedBlokList,
+      });
+      await createAuditLogDoc({
+        action: 'UBAH_PENGATURAN',
+        targetType: 'pengaturan',
+        targetId: 'pengaturan-umum',
+        targetLabel: 'Migrasi nama blok A–E ke Anggrek–Edelweiss',
+        reason: 'Pembaruan penamaan blok hunian menjadi nama bunga',
+        petugas: activePetugas,
+        metadata: `${count} data WBP diperbarui · Blok: ${renamedBlokList.join(', ')}`,
+      });
+      return count;
+    }, 'Nama blok A–E berhasil diperbarui menjadi Anggrek, Bougenville, Cempaka, Dahlia, dan Edelweiss.');
+
+    if (updatedWbpCount > 0) {
+      showToast(
+        `Migrasi selesai: ${updatedWbpCount} data WBP dan daftar blok telah diperbarui ke Anggrek–Edelweiss.`
+      );
+    }
   };
 
   const handleMarkQrPrinted = async (cards: WbpRecord[]) => {
@@ -812,7 +927,7 @@ function WartelsusAppContent() {
       {activePage === 'dashboard' && (
         <DashboardPage
           wbpList={wbpList}
-          transaksiList={transaksiList}
+          transaksiList={displayTransaksiList}
           blokList={blokList}
           dataLoading={dataLoading}
           onSeedInitialData={handleSeedInitialData}
@@ -838,7 +953,7 @@ function WartelsusAppContent() {
         <DataWbpPage
           wbpList={wbpList}
           nomorTeleponList={nomorTeleponList}
-          transaksiList={transaksiList}
+          transaksiList={displayTransaksiList}
           blokList={blokList}
           activePetugas={activePetugas}
           actionPinEnabled={isActionPinEnabled}
@@ -869,7 +984,7 @@ function WartelsusAppContent() {
 
       {activePage === 'riwayat' && (
         <RiwayatPage
-          transaksiList={transaksiList}
+          transaksiList={displayTransaksiList}
           petugasList={pengaturan.daftarPetugas}
           blokList={blokList}
           dataLoading={dataLoading}
@@ -881,7 +996,7 @@ function WartelsusAppContent() {
 
       {activePage === 'laporan' && (
         <LaporanPage
-          transaksiList={transaksiList}
+          transaksiList={displayTransaksiList}
           blokList={blokList}
           namaInstansi={pengaturan.namaInstansi}
           pengaturan={pengaturan}
@@ -899,14 +1014,20 @@ function WartelsusAppContent() {
           hasAnyData={wbpList.length > 0 || transaksiList.length > 0}
           wbpCount={wbpList.length}
           phoneCount={nomorTeleponList.length}
+          transaksiCount={transaksiList.length}
+          actionPinEnabled={isActionPinEnabled}
           onBackupCsv={handleBackupMasterCsv}
           onBackupJson={handleBackupMasterJson}
           pageScale={pageScale}
           onChangePageScale={handleChangePageScale}
           theme={theme}
           onChangeTheme={handleChangeTheme}
+          hasLegacyBloks={hasLegacyBloksInSettings || legacyBlokWbpCount > 0}
+          legacyBlokWbpCount={legacyBlokWbpCount}
+          onMigrateLegacyBloks={handleMigrateLegacyBloks}
           onSavePengaturan={handleSavePengaturan}
           onSeedInitialData={handleSeedInitialData}
+          onResetAndSeedDummy={handleResetAndSeedDummy}
         />
       )}
 

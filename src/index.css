@@ -434,6 +434,202 @@
   --theme-primary-card-border: 1px solid #00E5FF;
 }
 
+/* =====================================================================
+   Theme 5: Bento Grid
+   Cool stone tray backdrop, pure-white rounded-squircle compartments,
+   subtle inner edge & layered shadows, Plus Jakarta Sans display,
+   electric indigo hero accent, asymmetric desktop bento mosaic.
+   ===================================================================== */
+[data-theme="bento"] {
+  --theme-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-font-heading: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --theme-heading-tracking: -0.03em;
+
+  --theme-canvas: #ECEEF2;
+  --theme-surface: #FFFFFF;
+  --theme-tint: #F4F5F8;
+  --theme-surface-disabled: #E5E7EB;
+
+  --theme-rule: #DFE3EA;
+  --theme-rule-light: #EBEEF3;
+  --theme-rule-strong: #111827;
+
+  --theme-ink: #111827;
+  --theme-ink-secondary: #374151;
+  --theme-ink-muted: #556070;
+  --theme-ink-subtle: #6B7280;
+  --theme-ink-disabled: #9CA3AF;
+
+  --theme-inverse: #111827;
+  --theme-inverse-hover: #1F2937;
+  --theme-on-inverse: #FFFFFF;
+
+  --theme-accent: #4F46E5;
+  --theme-accent-hover: #4338CA;
+  --theme-accent-soft: #EEF2FF;
+  --theme-accent-border: #C7D2FE;
+  --theme-on-accent: #FFFFFF;
+
+  --theme-danger: #DC2626;
+  --theme-danger-hover: #B91C1C;
+  --theme-danger-text: #991B1B;
+  --theme-danger-soft: #FEF2F2;
+  --theme-danger-border: #FECACA;
+
+  --theme-success: #047857;
+  --theme-success-soft: #ECFDF5;
+  --theme-success-border: #A7F3D0;
+
+  --theme-warning-text: #92400E;
+  --theme-warning-soft: #FFFBEB;
+  --theme-warning-border: #FDE68A;
+
+  --theme-overlay: rgba(17, 24, 39, 0.38);
+
+  --theme-header-bg: rgba(236, 238, 242, 0.86);
+  --theme-header-border-width: 1px;
+  --theme-header-border-color: rgba(17, 24, 39, 0.08);
+  --theme-header-blur: 14px;
+  --theme-shadow-header: none;
+
+  --theme-border-width: 1px;
+  --theme-radius-panel: 22px;
+  --theme-radius-control: 14px;
+  --theme-radius-badge: 8px;
+  --theme-shadow-panel: 0 2px 4px rgba(15, 23, 42, 0.03), 0 12px 24px -16px rgba(15, 23, 42, 0.12);
+  --theme-shadow-modal: 0 28px 56px -14px rgba(15, 23, 42, 0.22);
+  --theme-shadow-card-hover: 0 6px 14px rgba(15, 23, 42, 0.05), 0 18px 34px -18px rgba(79, 70, 229, 0.24);
+
+  --theme-heading-rule-width: 1px;
+  --theme-heading-rule-color: rgba(17, 24, 39, 0.09);
+  --theme-cap-width: 1px;
+  --theme-cap-width-thin: 1px;
+  --theme-cap-color: #DFE3EA;
+  --theme-cap-accent-color: #C7D2FE;
+
+  --theme-sidebar-border-color: rgba(17, 24, 39, 0.08);
+  --theme-brand-box-radius: 12px;
+  --theme-brand-dot-display: none;
+
+  --theme-nav-active-bg: #EEF2FF;
+  --theme-nav-active-text: #312E81;
+  --theme-nav-active-icon: #4F46E5;
+  --theme-nav-active-index: #4F46E5;
+
+  --theme-matrix-gap: 1.125rem;
+  --theme-matrix-bg: transparent;
+  --theme-matrix-border: 0px solid transparent;
+  --theme-matrix-cell-border: 1px solid #DFE3EA;
+  --theme-matrix-cell-radius: 22px;
+  --theme-matrix-cell-shadow: 0 2px 4px rgba(15, 23, 42, 0.03), 0 12px 24px -16px rgba(15, 23, 42, 0.12);
+
+  --theme-primary-card-bg: #4F46E5;
+  --theme-primary-card-hover: #4338CA;
+  --theme-primary-card-text: #FFFFFF;
+  --theme-primary-card-muted: #E0E7FF;
+  --theme-primary-card-index: #C7D2FE;
+  --theme-primary-card-border: 1px solid #4338CA;
+}
+
+/* =====================================================================
+   Theme 6: Retro Windows (95/98)
+   Classic battleship grey workspace, razor-sharp 0px geometry, 3D raised
+   bevel panels, sunken input wells, navy-to-cerulean title bar header,
+   and iconic teal Scan QR tile.
+   ===================================================================== */
+[data-theme="retrowin"] {
+  --theme-font-body: Tahoma, "Segoe UI", "DM Sans", sans-serif;
+  --theme-font-display: Tahoma, "Segoe UI", "DM Sans", sans-serif;
+  --theme-font-heading: Tahoma, "Segoe UI", "DM Sans", sans-serif;
+  --theme-heading-tracking: -0.01em;
+
+  --theme-canvas: #D4D0C8;
+  --theme-surface: #FFFFFF;
+  --theme-tint: #ECE9D8;
+  --theme-surface-disabled: #D4D0C8;
+
+  --theme-rule: #808080;
+  --theme-rule-light: #C0C0C0;
+  --theme-rule-strong: #000000;
+
+  --theme-ink: #000000;
+  --theme-ink-secondary: #1F1F1F;
+  --theme-ink-muted: #404040;
+  --theme-ink-subtle: #555555;
+  --theme-ink-disabled: #808080;
+
+  --theme-inverse: #000080;
+  --theme-inverse-hover: #104E8B;
+  --theme-on-inverse: #FFFFFF;
+
+  --theme-accent: #000080;
+  --theme-accent-hover: #104E8B;
+  --theme-accent-soft: #DCE7F7;
+  --theme-accent-border: #000080;
+  --theme-on-accent: #FFFFFF;
+
+  --theme-danger: #B00020;
+  --theme-danger-hover: #8E001A;
+  --theme-danger-text: #8E001A;
+  --theme-danger-soft: #FDE8E8;
+  --theme-danger-border: #8E001A;
+
+  --theme-success: #006B3C;
+  --theme-success-soft: #E3F4EC;
+  --theme-success-border: #006B3C;
+
+  --theme-warning-text: #6B4400;
+  --theme-warning-soft: #FFFFE1;
+  --theme-warning-border: #808000;
+
+  --theme-overlay: rgba(0, 0, 0, 0.45);
+
+  --theme-header-bg: linear-gradient(90deg, #000080 0%, #1084D0 100%);
+  --theme-header-border-width: 2px;
+  --theme-header-border-color: #404040;
+  --theme-header-blur: 0px;
+  --theme-shadow-header: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --theme-border-width: 1px;
+  --theme-radius-panel: 0px;
+  --theme-radius-control: 0px;
+  --theme-radius-badge: 0px;
+  --theme-shadow-panel: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080;
+  --theme-shadow-modal: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #000000, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080, 4px 4px 0 rgba(0, 0, 0, 0.35);
+  --theme-shadow-card-hover: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #000080, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #008080;
+
+  --theme-heading-rule-width: 2px;
+  --theme-heading-rule-color: #808080;
+  --theme-cap-width: 3px;
+  --theme-cap-width-thin: 2px;
+  --theme-cap-color: #000080;
+  --theme-cap-accent-color: #008080;
+
+  --theme-sidebar-border-color: #404040;
+  --theme-brand-box-radius: 0px;
+  --theme-brand-dot-display: none;
+
+  --theme-nav-active-bg: #000080;
+  --theme-nav-active-text: #FFFFFF;
+  --theme-nav-active-icon: #FFFFE1;
+  --theme-nav-active-index: #DCE7F7;
+
+  --theme-matrix-gap: 0.75rem;
+  --theme-matrix-bg: transparent;
+  --theme-matrix-border: 0px solid transparent;
+  --theme-matrix-cell-border: 1px solid #404040;
+  --theme-matrix-cell-radius: 0px;
+  --theme-matrix-cell-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080;
+
+  --theme-primary-card-bg: #008080;
+  --theme-primary-card-hover: #006B6B;
+  --theme-primary-card-text: #FFFFFF;
+  --theme-primary-card-muted: #E0F5F5;
+  --theme-primary-card-index: #FFFFE1;
+  --theme-primary-card-border: 1px solid #000000;
+}
+
 @layer base {
   html {
     font-family: var(--theme-font-body);
@@ -679,6 +875,134 @@
 
 [data-theme="minimalism"] .theme-modal {
   border-color: var(--theme-rule);
+}
+
+[data-theme="bento"] .theme-brand-mark {
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.6);
+}
+
+[data-theme="bento"] .theme-nav-active {
+  border: 1px solid #C7D2FE;
+  box-shadow: 0 2px 6px -2px rgba(79, 70, 229, 0.16);
+}
+
+[data-theme="bento"] .theme-matrix-cell-interactive:hover {
+  background-color: var(--theme-surface);
+  border-color: #C7D2FE;
+  transform: translateY(-3px);
+}
+
+[data-theme="bento"] .theme-primary-scan {
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 65%, #3730A3 100%);
+  box-shadow: 0 14px 28px -14px rgba(79, 70, 229, 0.55);
+}
+
+[data-theme="bento"] .theme-primary-scan:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 36px -14px rgba(79, 70, 229, 0.62);
+}
+
+[data-theme="bento"] .theme-modal {
+  border-color: var(--theme-rule);
+}
+
+[data-theme="retrowin"] .swiss-header {
+  background: var(--theme-header-bg);
+}
+
+[data-theme="retrowin"] .swiss-header h1 {
+  color: #FFFFFF;
+}
+
+[data-theme="retrowin"] .swiss-header p {
+  color: #E2E8F0;
+}
+
+[data-theme="retrowin"] .swiss-header button {
+  background-color: #C0C0C0;
+  color: #000000;
+  border-color: #404040;
+  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080;
+}
+
+[data-theme="retrowin"] .swiss-header button:hover {
+  background-color: #D4D0C8;
+}
+
+[data-theme="retrowin"] .swiss-header button:active {
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #FFFFFF;
+}
+
+[data-theme="retrowin"] .theme-sidebar {
+  background-color: #D4D0C8;
+  box-shadow: inset -1px 0 0 #808080, inset -2px 0 0 #FFFFFF;
+}
+
+[data-theme="retrowin"] .theme-brand-mark {
+  background-color: #008080;
+  color: #FFFFFF;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #004040;
+}
+
+[data-theme="retrowin"] .font-editorial {
+  font-weight: 700;
+}
+
+[data-theme="retrowin"] .theme-panel-cap,
+[data-theme="retrowin"] .theme-panel-cap-accent,
+[data-theme="retrowin"] .theme-panel-cap-thin-accent,
+[data-theme="retrowin"] .theme-panel-cap-success {
+  border-top-width: 1px;
+}
+
+[data-theme="retrowin"] .theme-matrix-cell-interactive:active,
+[data-theme="retrowin"] .theme-primary-scan:active {
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #FFFFFF, inset 2px 2px 0 #808080;
+  transform: translate(1px, 1px);
+}
+
+[data-theme="retrowin"] .theme-primary-scan {
+  box-shadow: inset 1px 1px 0 #66C2C2, inset -1px -1px 0 #003333, inset 2px 2px 0 #33A3A3, inset -2px -2px 0 #005555;
+}
+
+[data-theme="retrowin"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="retrowin"] select,
+[data-theme="retrowin"] textarea {
+  background-color: #FFFFFF;
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF, inset 2px 2px 0 #404040;
+}
+
+[data-theme="retrowin"] .theme-modal {
+  background-color: #D4D0C8;
+  border: 1px solid #000000;
+}
+
+@media (min-width: 1024px) {
+  [data-theme="bento"] .home-menu-matrix > button:nth-child(2) {
+    grid-column: span 2 / span 2;
+  }
+
+  [data-theme="bento"] .home-menu-matrix > button:nth-child(6) {
+    grid-column: span 3 / span 3;
+    min-height: 120px;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  [data-theme="bento"] .home-menu-matrix > button:nth-child(6) > div:first-child {
+    width: auto;
+    flex-shrink: 0;
+    gap: 1rem;
+  }
+
+  [data-theme="bento"] .home-menu-matrix > button:nth-child(6) > div:last-child {
+    margin-top: 0;
+    flex: 1;
+  }
 }
 
 .theme-overlay {

@@ -133,7 +133,7 @@ export function DataWbpPage({
   // WBP Form states
   const [noRegistrasi, setNoRegistrasi] = useState('');
   const [nama, setNama] = useState('');
-  const [blok, setBlok] = useState<string>(blokList[0] || 'A');
+  const [blok, setBlok] = useState<string>(blokList[0] || 'Anggrek');
   const [kamar, setKamar] = useState('');
   const [status, setStatus] = useState<'Aktif' | 'Nonaktif'>('Aktif');
   const [initialPhones, setInitialPhones] = useState<InitialPhoneRowState[]>([
@@ -169,7 +169,7 @@ export function DataWbpPage({
     setGeneratedWbpId(generateUniqueWbpId());
     setNoRegistrasi('');
     setNama('');
-    setBlok(blokList[0] || 'A');
+    setBlok(blokList[0] || 'Anggrek');
     setKamar('');
     setStatus('Aktif');
     setWbpFormError(null);
@@ -1861,7 +1861,7 @@ export function DataWbpPage({
       <ImportWbpModal
         open={importOpen}
         existingWbpList={wbpList}
-        defaultBlok={blokList[0] || 'A'}
+        defaultBlok={blokList[0] || 'Anggrek'}
         activePetugas={activePetugas}
         onClose={() => setImportOpen(false)}
         onImported={(message) => {

@@ -9,6 +9,142 @@ interface ThemePickerProps {
 
 function ThemeMiniPreview({ def }: { def: ThemeDefinition }) {
   const { canvas, surface, border, ink, accent, radius } = def.preview;
+
+  if (def.id === 'bento') {
+    return (
+      <div
+        className="w-full h-20 p-2 grid grid-cols-3 grid-rows-2 gap-1.5 overflow-hidden"
+        style={{
+          backgroundColor: canvas,
+          border: `1px solid ${border}`,
+          borderRadius: radius,
+        }}
+        aria-hidden="true"
+      >
+        <div
+          className="px-2 py-1 flex items-center"
+          style={{
+            backgroundColor: surface,
+            border: `1px solid ${border}`,
+            borderRadius: '7px',
+          }}
+        >
+          <span
+            className={`text-xs leading-none ${def.preview.fontSampleClass}`}
+            style={{ color: ink }}
+          >
+            Aa
+          </span>
+        </div>
+        <div
+          className="col-span-2 px-2 flex items-center justify-end"
+          style={{
+            backgroundColor: accent,
+            borderRadius: '7px',
+          }}
+        >
+          <span className="h-1.5 w-8 rounded-full bg-white/75" />
+        </div>
+        <div
+          style={{
+            backgroundColor: surface,
+            border: `1px solid ${border}`,
+            borderRadius: '7px',
+          }}
+        />
+        <div
+          style={{
+            backgroundColor: surface,
+            border: `1px solid ${border}`,
+            borderRadius: '7px',
+          }}
+        />
+        <div
+          style={{
+            backgroundColor: '#E0E7FF',
+            border: '1px solid #C7D2FE',
+            borderRadius: '7px',
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (def.id === 'retrowin') {
+    return (
+      <div
+        className="w-full h-20 p-2 flex items-center justify-center overflow-hidden"
+        style={{
+          backgroundColor: '#008080',
+          border: '1px solid #404040',
+          borderRadius: '0px',
+        }}
+        aria-hidden="true"
+      >
+        <div
+          className="w-full h-full flex flex-col"
+          style={{
+            backgroundColor: '#C0C0C0',
+            boxShadow:
+              'inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040, inset 2px 2px 0 #DFDFDF, inset -2px -2px 0 #808080',
+            padding: '3px',
+          }}
+        >
+          <div
+            className="h-4 px-1.5 flex items-center justify-between"
+            style={{
+              background: 'linear-gradient(90deg, #000080 0%, #1084D0 100%)',
+            }}
+          >
+            <span className="text-[9px] font-bold text-white leading-none tracking-tight">
+              Wartelsus.exe
+            </span>
+            <span className="flex gap-0.5">
+              <span
+                className="w-2.5 h-2.5 block"
+                style={{
+                  backgroundColor: '#C0C0C0',
+                  boxShadow:
+                    'inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040',
+                }}
+              />
+              <span
+                className="w-2.5 h-2.5 block"
+                style={{
+                  backgroundColor: '#C0C0C0',
+                  boxShadow:
+                    'inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040',
+                }}
+              />
+            </span>
+          </div>
+          <div
+            className="mt-1 flex-1 bg-white px-2 flex items-center justify-between"
+            style={{
+              boxShadow:
+                'inset 1px 1px 0 #808080, inset -1px -1px 0 #FFFFFF',
+            }}
+          >
+            <span
+              className={`text-xs leading-none ${def.preview.fontSampleClass}`}
+              style={{ color: '#000000' }}
+            >
+              Aa
+            </span>
+            <span
+              className="h-3 w-7 block"
+              style={{
+                backgroundColor: '#C0C0C0',
+                boxShadow:
+                  'inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #404040',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="w-full h-20 p-2.5 flex flex-col justify-between overflow-hidden"
@@ -81,7 +217,7 @@ export function ThemePicker({ activeTheme, onChangeTheme }: ThemePickerProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {THEME_OPTIONS.map((item) => {
           const isSelected = activeTheme === item.id;
           const isDisabled = !item.available;

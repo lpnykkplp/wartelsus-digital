@@ -216,7 +216,7 @@ export function DashboardPage({
         </div>
       </section>
 
-      {/* Main Content Grid: Statistik Blok A-E + Aksi Cepat */}
+      {/* Main Content Grid: Statistik Blok + Aksi Cepat */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-7 swiss-panel p-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 theme-heading-rule">

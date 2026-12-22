@@ -1191,7 +1191,7 @@ export function LaporanPage({
             </section>
           )}
 
-          {/* Rekap Per Blok (A-E) */}
+          {/* Rekap Per Blok */}
           {showSection('blok') && (
             <section className="print-section swiss-panel overflow-hidden">
               <div className="px-6 py-4 theme-heading-rule">

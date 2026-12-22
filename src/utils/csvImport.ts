@@ -233,7 +233,7 @@ export function parseWbpCsvImport(
     const explicitId = get(idx.wbpId).replace(/[^a-zA-Z0-9_-]/g, '');
     const noRegistrasi = get(idx.noRegistrasi);
     const blokRaw = get(idx.blok);
-    const blok = (blokRaw || defaultBlok || 'A').slice(0, 24);
+    const blok = (blokRaw || defaultBlok || 'Anggrek').slice(0, 24);
     const kamar = (get(idx.kamar) || '-').slice(0, 20);
     const statusRaw = get(idx.status).toLowerCase();
     const status: 'Aktif' | 'Nonaktif' =
@@ -341,7 +341,7 @@ export function parseWbpCsvImport(
   };
 }
 
-export function downloadWbpCsvTemplate(sampleBlok = 'A'): void {
+export function downloadWbpCsvTemplate(sampleBlok = 'Anggrek'): void {
   const header = [
     'nama',
     'no_registrasi',
